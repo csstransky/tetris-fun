@@ -4,9 +4,13 @@ import { Tetromino } from './types.ts';
 import type { Board, Cell } from './types.ts';
 
 /**
- * Builds a board from a picture of its bottom rows, e.g. `'##########'` for a full row and
- * `'#########.'` for a row with a gap at the right. Rows are aligned to the bottom of the board.
- * Filled cells use a placeholder tetromino since tests rarely care which piece locked there.
+ * Builds a board from a picture of its bottom rows. `.` is empty and any other character is
+ * filled with a placeholder T, since tests rarely care which piece locked there.
+ *
+ * @param bottomRows - Exactly `BOARD_COLUMNS` characters each, aligned to the board's bottom.
+ * @throws Error when a row has the wrong width or there are more rows than the board has.
+ * @example
+ * boardFromRows(['#########.', '##########']); // a full bottom row, a gap at the right above it
  */
 export function boardFromRows(bottomRows: readonly string[]): Board {
   const board = createEmptyBoard().map((row) => [...row]);
@@ -27,7 +31,7 @@ export function boardFromRows(bottomRows: readonly string[]): Board {
   return board;
 }
 
-/** Renders a board back to a picture of its rows ('.' empty, letter = tetromino). */
+/** @returns One string per row: `.` for empty, otherwise the tetromino letter. */
 export function boardToRows(board: Board): string[] {
   return board.map((row) => row.map((cell) => cell ?? '.').join(''));
 }

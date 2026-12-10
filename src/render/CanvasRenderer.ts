@@ -17,13 +17,22 @@ import {
 } from './palette.ts';
 import type { Renderer } from './Renderer.ts';
 
-/** Draws the visible 10×20 field with flat coloured blocks. */
+/**
+ * Draws the visible part of the board to a 2D canvas as bevelled blocks, with a ghost piece
+ * showing where the active piece will land. Hidden spawn rows are never drawn.
+ *
+ * @example
+ * const renderer: Renderer = new CanvasRenderer(canvas);
+ * renderer.resize(width, height, window.devicePixelRatio);
+ * renderer.draw(controller.getSnapshot());
+ */
 export class CanvasRenderer implements Renderer {
   readonly #canvas: HTMLCanvasElement;
   readonly #context: CanvasRenderingContext2D;
   #cellSize = 0;
   #lastDrawnState: GameState | null = null;
 
+  /** @throws Error when the browser cannot provide a 2D context for `canvas`. */
   constructor(canvas: HTMLCanvasElement) {
     const context = canvas.getContext('2d');
     if (context === null) {
@@ -33,8 +42,11 @@ export class CanvasRenderer implements Renderer {
     this.#context = context;
   }
 
+  /**
+   * Picks the largest cell size, in whole CSS pixels, that fits the space, so block edges land
+   * on pixel boundaries and stay crisp. Sizes the canvas to the resulting board.
+   */
   resize(cssWidth: number, cssHeight: number, devicePixelRatio: number): void {
-    // Whole CSS pixels per cell keep block edges crisp (and suit pixel art later).
     this.#cellSize = Math.max(
       1,
       Math.floor(Math.min(cssWidth / BOARD_COLUMNS, cssHeight / VISIBLE_ROWS)),
@@ -104,7 +116,7 @@ export class CanvasRenderer implements Renderer {
     }
   }
 
-  /** Draws one block at a board position; blocks in the hidden rows are skipped. */
+  /** @param boardRow - A row on the full board; rows in the hidden buffer are skipped. */
   #drawBlock(boardRow: number, column: number, tetromino: Tetromino, alpha: number): void {
     const visibleRow = boardRow - HIDDEN_ROWS;
     if (visibleRow < 0) {

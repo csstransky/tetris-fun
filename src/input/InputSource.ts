@@ -7,6 +7,7 @@ export const InputIntent = {
   MoveRight: 'moveRight',
   RotateClockwise: 'rotateClockwise',
   RotateCounterClockwise: 'rotateCounterClockwise',
+  /** Soft drop is held until the matching `SoftDropEnd`. Devices must always send both. */
   SoftDropStart: 'softDropStart',
   SoftDropEnd: 'softDropEnd',
   HardDrop: 'hardDrop',
@@ -26,5 +27,14 @@ export type DetachInput = () => void;
  * The rest of the app depends only on this interface, never on a concrete device.
  */
 export interface InputSource {
+  /**
+   * Starts listening. Several sources can be attached at once; each reacts only to its own
+   * device's events.
+   *
+   * @param target - The play area. A device may listen more widely (the keyboard listens on
+   *   the target's whole window).
+   * @param onIntent - Called with each intent as the player expresses it.
+   * @returns A function that stops listening.
+   */
   attach(target: HTMLElement, onIntent: IntentHandler): DetachInput;
 }

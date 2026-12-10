@@ -1,11 +1,13 @@
 import { InputIntent } from './InputSource.ts';
 import type { DetachInput, InputSource, IntentHandler } from './InputSource.ts';
 
+/** A point in viewport CSS pixels, as in `PointerEvent.clientX` / `clientY`. */
 export interface ScreenPoint {
   readonly x: number;
   readonly y: number;
 }
 
+/** A rectangle in viewport CSS pixels, compatible with `getBoundingClientRect()`. */
 export interface Area {
   readonly left: number;
   readonly top: number;
@@ -13,6 +15,7 @@ export interface Area {
   readonly height: number;
 }
 
+/** One finished pointer press, from pointer down to pointer up. */
 export interface Gesture {
   readonly start: ScreenPoint;
   readonly end: ScreenPoint;
@@ -29,12 +32,15 @@ export const SWIPE_MAXIMUM_DURATION_MILLISECONDS = 500;
 export const SWIPE_MINIMUM_VERTICAL_RATIO = 2;
 
 /**
- * Turns a finished touch into an intent (pure, unit-tested).
+ * Turns a finished touch into an intent.
  *
  * - A quick downward swipe hard-drops.
- * - A tap is classified by which triangle of the area it lands in, split by the diagonals:
- *   left/right move, top rotates clockwise, bottom rotates counter-clockwise.
+ * - A tap is classified by which triangle of `area` it lands in. The triangles are split by
+ *   the area's own diagonals, not 45° lines, so they stretch with its aspect ratio: left/right
+ *   move, top rotates clockwise, bottom rotates counter-clockwise.
  * - Anything else (a slow drag, a sideways swipe) is ignored.
+ *
+ * @returns The intent, or `null` when the gesture means nothing.
  */
 export function classifyGesture(gesture: Gesture, area: Area): InputIntent | null {
   const horizontalDistance = gesture.end.x - gesture.start.x;
@@ -53,7 +59,6 @@ export function classifyGesture(gesture: Gesture, area: Area): InputIntent | nul
     return null;
   }
 
-  // Normalise to [-1, 1] on both axes so the zones follow the area's real diagonals.
   const horizontalPosition = (gesture.start.x - (area.left + area.width / 2)) / (area.width / 2);
   const verticalPosition = (gesture.start.y - (area.top + area.height / 2)) / (area.height / 2);
 
@@ -65,14 +70,21 @@ export function classifyGesture(gesture: Gesture, area: Area): InputIntent | nul
 
 const INTERACTIVE_ELEMENTS = 'button, a, input, select, textarea';
 
+function isInsideInteractiveElement(eventTarget: EventTarget | null): boolean {
+  return eventTarget instanceof Element && eventTarget.closest(INTERACTIVE_ELEMENTS) !== null;
+}
+
 interface ActivePointer {
   readonly start: ScreenPoint;
   readonly startTimeMilliseconds: number;
 }
 
 /**
- * Touch controls on the play area, built on Pointer Events so touch, pen and mouse all work
- * (which also makes the touch controls testable with a mouse on desktop).
+ * Touch controls on the play area, using {@link classifyGesture}.
+ *
+ * Built on Pointer Events, so touch, pen and mouse all work and the controls can be tried with a
+ * mouse on desktop. Presses that start on a button or link inside the play area (such as Start or
+ * Resume) are left to the element.
  */
 export class TouchInputSource implements InputSource {
   attach(target: HTMLElement, onIntent: IntentHandler): DetachInput {
@@ -82,8 +94,7 @@ export class TouchInputSource implements InputSource {
       if (event.pointerType === 'mouse' && event.button !== 0) {
         return;
       }
-      // Leave buttons inside the play area (start, resume) to behave like normal buttons.
-      if (event.target instanceof Element && event.target.closest(INTERACTIVE_ELEMENTS) !== null) {
+      if (isInsideInteractiveElement(event.target)) {
         return;
       }
       event.preventDefault();

@@ -3,8 +3,9 @@ import { RotationDirection, RotationState, Tetromino } from './types.ts';
 import type { ActivePiece, Board, Offset } from './types.ts';
 
 /**
- * Kick tests in the order they're tried. Written as (x, y) with y pointing UP, exactly as
- * published in the Tetris Guideline / Tetris Wiki tables, then converted to board offsets.
+ * Kick tests in the order they are tried, as (x, y) with y pointing UP. That is the notation of
+ * the published guideline tables, so the tables below can be checked against them line by line.
+ * {@link getKickOffsets} converts them to board offsets.
  */
 type GuidelineKickTests = readonly (readonly [x: number, y: number])[];
 
@@ -57,6 +58,7 @@ const I_KICKS: Readonly<Record<RotationState, KicksForState>> = {
 /** The O piece rotates in place and never kicks. */
 const NO_KICKS: GuidelineKickTests = [[0, 0]];
 
+/** @returns The orientation one quarter turn from `rotation` in `rotationDirection`. */
 export function getNextRotationState(
   rotation: RotationState,
   rotationDirection: RotationDirection,
@@ -65,7 +67,10 @@ export function getNextRotationState(
   return ((rotation + quarterTurns) % 4) as RotationState;
 }
 
-/** Kick tests for a rotation, converted to board offsets (rows grow downward). */
+/**
+ * @returns The kick tests for rotating `piece` from its current orientation, in the order to
+ *   try them, as board offsets (rows grow downward). The first is always no kick.
+ */
 export function getKickOffsets(
   piece: ActivePiece,
   rotationDirection: RotationDirection,
@@ -85,7 +90,12 @@ export interface RotationResult {
   readonly kickOffset: Offset;
 }
 
-/** Tries each kick in order and returns the first placement that fits, or `null`. */
+/**
+ * Rotates a piece using the Super Rotation System: tries each kick in order and keeps the first
+ * placement that does not collide.
+ *
+ * @returns The rotated piece and the kick used, or `null` when every kick is blocked.
+ */
 export function tryRotate(
   board: Board,
   piece: ActivePiece,
@@ -108,6 +118,7 @@ export function tryRotate(
   return null;
 }
 
+/** @returns `true` unless the offset is (0, 0), meaning the rotation needed no kick. */
 export function isKicked(kickOffset: Offset): boolean {
   return kickOffset.rowOffset !== 0 || kickOffset.columnOffset !== 0;
 }

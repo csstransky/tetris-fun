@@ -77,7 +77,6 @@ const SHAPE_DEFINITIONS: Readonly<Record<Tetromino, ShapeDefinition>> = {
   },
 };
 
-/** Rotates a cell a quarter turn clockwise within a square bounding box. */
 function rotateCellClockwise(cell: Position, boundingBoxSize: number): Position {
   return { row: cell.column, column: boundingBoxSize - 1 - cell.row };
 }
@@ -90,8 +89,8 @@ function rotateShapeClockwise(
 }
 
 /**
- * Super Rotation System orientations are true rotations of the spawn shape within its
- * bounding box, so every orientation is derived from the spawn cells.
+ * Derives all four orientations from the spawn cells. This works because Super Rotation
+ * System orientations are true rotations within the bounding box, with no offsets.
  */
 function buildRotations(
   definition: ShapeDefinition,
@@ -120,12 +119,12 @@ const SHAPE_CELLS: Readonly<
   L: buildRotations(SHAPE_DEFINITIONS.L),
 };
 
-/** Cells a tetromino occupies in an orientation, relative to its bounding box. */
+/** @returns Cells the tetromino occupies, relative to the top-left of its bounding box. */
 export function getShapeCells(tetromino: Tetromino, rotation: RotationState): readonly Position[] {
   return SHAPE_CELLS[tetromino][rotation];
 }
 
-/** Absolute board positions occupied by a piece. */
+/** @returns The board positions the piece covers, which may be outside the board. */
 export function getPieceCells(piece: ActivePiece): readonly Position[] {
   return getShapeCells(piece.tetromino, piece.rotation).map((cell) => ({
     row: piece.position.row + cell.row,
@@ -133,7 +132,10 @@ export function getPieceCells(piece: ActivePiece): readonly Position[] {
   }));
 }
 
-/** A new piece in spawn orientation, centred (rounding left) at the top of the field. */
+/**
+ * @returns The piece in spawn orientation, centred (rounding left) with its bounding box at
+ *   `SPAWN_ROW`. It may overlap the stack; the caller checks for block out.
+ */
 export function createSpawnPiece(tetromino: Tetromino): ActivePiece {
   const boundingBoxSize = SHAPE_DEFINITIONS[tetromino].boundingBoxSize;
   const column = Math.floor((BOARD_COLUMNS - boundingBoxSize) / 2);

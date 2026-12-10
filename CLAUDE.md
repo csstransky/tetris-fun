@@ -51,5 +51,6 @@ components → hooks → runtime / input / render → engine
 - **Engine state is immutable.** Return the same object when nothing changed (a no-op `Tick` must return the identical reference).
 - **Selector rule for `useSyncExternalStore`:** selector hooks must return a primitive or a reference that already exists in state. Never build a new object or array inside a selector or `getSnapshot` — it causes an infinite render loop.
 - Grid reads go through `getCell()` in `engine/board.ts` (handles `noUncheckedIndexedAccess` in one place).
+- **Comments:** document the contract in JSDoc on the declaration (behaviour, units, edge cases, `@returns`, `@throws`, `@example`); add `@param` only when it says more than the name and type. Avoid inline `//` comments: rename, extract a function or write a test instead. Keep one only for a fact the code cannot show, such as a browser quirk. Never write a comment justifying a workaround; fix the cause or add a lint rule.
 - Tests are colocated as `*.test.ts` next to the code they cover.
 - Commits: one per logical block, short plain-sentence messages.

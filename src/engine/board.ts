@@ -6,24 +6,31 @@ function createEmptyRow(): BoardRow {
   return Array.from({ length: BOARD_COLUMNS }, (): Cell => null);
 }
 
+/** @returns A board of `TOTAL_ROWS` × `BOARD_COLUMNS` empty cells. */
 export function createEmptyBoard(): Board {
   return Array.from({ length: TOTAL_ROWS }, createEmptyRow);
 }
 
 /**
- * The single place grid cells are read. Returns `undefined` for positions outside the board,
- * which keeps `noUncheckedIndexedAccess` handling in one spot.
+ * Reads one cell. Use this instead of indexing `board` directly so out-of-range handling
+ * (`noUncheckedIndexedAccess`) lives in one place.
+ *
+ * @returns The cell, or `undefined` when the position is outside the board.
  */
 export function getCell(board: Board, position: Position): Cell | undefined {
   return board[position.row]?.[position.column];
 }
 
-/** True when any cell is outside the board or overlaps a locked block. */
+/** @returns `true` when any of the piece's cells is outside the board or on a locked block. */
 export function collides(board: Board, piece: ActivePiece): boolean {
   return getPieceCells(piece).some((position) => getCell(board, position) !== null);
 }
 
-/** Writes the piece's cells into a copy of the board. */
+/**
+ * Locks a piece into the board.
+ *
+ * @returns A new board with the piece's cells filled. Cells outside the board are dropped.
+ */
 export function mergePiece(board: Board, piece: ActivePiece): Board {
   const rows = board.map((row) => [...row]);
   for (const position of getPieceCells(piece)) {
@@ -41,7 +48,12 @@ export interface LineClearResult {
   readonly clearedRowIndexes: readonly number[];
 }
 
-/** Removes full rows and drops everything above them, adding empty rows at the top. */
+/**
+ * Removes full rows and drops everything above them, adding empty rows at the top.
+ *
+ * @returns The original `board` reference when no row is full, so callers can compare by
+ *   reference.
+ */
 export function clearCompletedLines(board: Board): LineClearResult {
   const clearedRowIndexes: number[] = [];
   const remainingRows: BoardRow[] = [];

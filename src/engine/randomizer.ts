@@ -1,6 +1,7 @@
 import { ALL_TETROMINOES } from './tetrominoes.ts';
 import type { SevenBag, Tetromino } from './types.ts';
 
+/** One step of {@link nextRandom}. */
 export interface RandomResult {
   /** Uniform value in [0, 1). */
   readonly value: number;
@@ -8,8 +9,13 @@ export interface RandomResult {
 }
 
 /**
- * Mulberry32: a tiny, fast, seedable generator. Pure — the seed is threaded through state
- * instead of hidden in a closure, so games replay identically from the same seed.
+ * Mulberry32, a small seedable generator. It is pure: the caller stores `nextSeed` and passes
+ * it back in, so a game replays identically from the same seed.
+ *
+ * @param seed - Any 32-bit integer; the previous call's `nextSeed`.
+ * @example
+ * const first = nextRandom(seed);
+ * const second = nextRandom(first.nextSeed);
  */
 export function nextRandom(seed: number): RandomResult {
   const nextSeed = (seed + 0x6d2b79f5) | 0;
@@ -20,7 +26,11 @@ export function nextRandom(seed: number): RandomResult {
   return { value, nextSeed };
 }
 
-/** Fisher–Yates shuffle driven by the seeded generator. */
+/**
+ * Fisher–Yates shuffle driven by {@link nextRandom}.
+ *
+ * @returns A shuffled copy of `items` and the seed to continue from.
+ */
 function shuffle(
   items: readonly Tetromino[],
   seed: number,
@@ -41,6 +51,7 @@ function shuffle(
   return { shuffled, nextSeed: currentSeed };
 }
 
+/** @returns An empty bag; the first {@link drawFromBag} shuffles a full set using `seed`. */
 export function createSevenBag(seed: number): SevenBag {
   return { remaining: [], randomSeed: seed };
 }
@@ -50,7 +61,11 @@ export interface DrawResult {
   readonly bag: SevenBag;
 }
 
-/** Deals the next piece, refilling with a freshly shuffled set of all seven when empty. */
+/**
+ * Deals the next piece, refilling with a freshly shuffled set of all seven when empty.
+ *
+ * @returns The piece and the bag to draw from next time. The input bag is not changed.
+ */
 export function drawFromBag(bag: SevenBag): DrawResult {
   let { remaining, randomSeed } = bag;
   if (remaining.length === 0) {

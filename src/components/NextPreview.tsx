@@ -9,7 +9,7 @@ interface NextPreviewProps {
   readonly controller: GameController;
 }
 
-/** A tetromino drawn as a small CSS grid, trimmed to the cells it occupies. */
+/** A tetromino in spawn orientation, drawn as a small CSS grid trimmed to the cells it occupies. */
 function PiecePreview({ tetromino }: { readonly tetromino: Tetromino }) {
   const cells = getShapeCells(tetromino, RotationState.Spawn);
   const firstRow = Math.min(...cells.map((cell) => cell.row));
@@ -38,8 +38,8 @@ function PiecePreview({ tetromino }: { readonly tetromino: Tetromino }) {
   );
 }
 
+/** The upcoming pieces, soonest first. */
 export function NextPreview({ controller }: NextPreviewProps) {
-  // `upcomingPieces` is an existing array in state, so this selector is stable between frames.
   const upcomingPieces = useGameSelector(controller, (state) => state.upcomingPieces);
 
   return (

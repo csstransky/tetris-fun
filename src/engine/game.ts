@@ -31,7 +31,11 @@ import type {
 /** Shared empty list so states without events never allocate one. */
 const NO_EVENTS: readonly GameEvent[] = [];
 
-/** A fresh game waiting for `Start`. The seed fixes the whole piece sequence. */
+/**
+ * Creates a game in the `Ready` state, with the preview queue already dealt.
+ *
+ * @param seed - Fixes the whole piece sequence: the same seed and actions give the same game.
+ */
 export function createGame(seed: number): GameState {
   let bag = createSevenBag(seed);
   const upcomingPieces: Tetromino[] = [];
@@ -60,8 +64,13 @@ export function createGame(seed: number): GameState {
 }
 
 /**
- * The whole game as a pure function. Returns the same state object when an action changes
- * nothing, so subscribers can skip work by comparing references.
+ * The whole game as a pure function.
+ *
+ * @returns The next state, or the identical `state` object when the action changes nothing
+ *   (for example a `Tick` while paused), so subscribers can skip work by comparing references.
+ * @example
+ * const next = reduceGame(state, { type: GameActionType.Tick, elapsedMilliseconds: 16 });
+ * if (next !== state) redraw(next);
  */
 export function reduceGame(state: GameState, action: GameAction): GameState {
   switch (action.type) {
@@ -84,7 +93,7 @@ export function reduceGame(state: GameState, action: GameAction): GameState {
   }
 }
 
-/** Where the active piece would land if hard-dropped (used for the ghost piece). */
+/** @returns Where `piece` would land if hard-dropped. Drawn as the ghost piece. */
 export function getGhostPiece(board: Board, piece: ActivePiece): ActivePiece {
   let landed = piece;
   for (;;) {
@@ -107,7 +116,7 @@ function isGrounded(board: Board, piece: ActivePiece): boolean {
   return collides(board, moveBy(piece, 1, 0));
 }
 
-/** The active piece, but only while the game is running. */
+/** @returns The active piece while `Playing`, otherwise `null` so input is ignored. */
 function getControllablePiece(state: GameState): ActivePiece | null {
   return state.status === GameStatus.Playing ? state.activePiece : null;
 }
@@ -124,11 +133,14 @@ function togglePause(state: GameState): GameState {
   }
 }
 
+/**
+ * Turns soft drop on or off. Either way the gravity timer restarts, so time banked at one speed
+ * is never spent at the other.
+ */
 function setSoftDrop(state: GameState, isActive: boolean): GameState {
   if (state.isSoftDropActive === isActive) {
     return state;
   }
-  // Restart the gravity timer so time banked at normal speed isn't spent at soft-drop speed.
   return {
     ...state,
     isSoftDropActive: isActive,
@@ -229,8 +241,10 @@ function hardDrop(state: GameState): GameState {
 }
 
 /**
- * A successful move or rotation. While the piece rests on the stack, each one restarts the
- * lock delay, up to MAXIMUM_LOCK_RESETS times ("extended placement").
+ * Applies a successful move or rotation. While the piece rests on the stack, each one restarts
+ * the lock delay, up to {@link MAXIMUM_LOCK_RESETS} times (guideline "extended placement").
+ *
+ * @param previousPiece - The piece before the movement; resets only count if it was grounded.
  */
 function applyPlayerMovement(
   state: GameState,
@@ -258,6 +272,13 @@ function trackLowestRow(state: GameState): GameState {
   return { ...state, lowestRowReached: row, lockResetCount: 0, lockDelayElapsedMilliseconds: 0 };
 }
 
+/**
+ * Locks the active piece into the board, clears lines, scores them and spawns the next piece.
+ *
+ * Ends the game on a guideline "lock out": the piece came to rest entirely in the hidden rows.
+ *
+ * @param events - Events from the action that caused the lock, emitted before `PieceLocked`.
+ */
 function lockActivePiece(state: GameState, events: readonly GameEvent[]): GameState {
   const piece = state.activePiece;
   if (piece === null) {
@@ -270,7 +291,6 @@ function lockActivePiece(state: GameState, events: readonly GameEvent[]): GameSt
   ];
   const mergedBoard = mergePiece(state.board, piece);
 
-  // Lock out: the piece came to rest entirely above the visible field.
   const isLockedAboveField = getPieceCells(piece).every((cell) => cell.row < HIDDEN_ROWS);
   if (isLockedAboveField) {
     return endGame({ ...state, board: mergedBoard, activePiece: null }, lockEvents);
@@ -299,6 +319,13 @@ function lockActivePiece(state: GameState, events: readonly GameEvent[]): GameSt
   );
 }
 
+/**
+ * Moves the first upcoming piece onto the board and deals a new one into the preview.
+ *
+ * Ends the game on a guideline "block out": the new piece overlaps the stack where it spawns.
+ *
+ * @throws Error if the preview queue is empty, which would mean a broken state.
+ */
 function spawnNextPiece(state: GameState, events: readonly GameEvent[]): GameState {
   const [nextTetromino, ...remainingUpcoming] = state.upcomingPieces;
   if (nextTetromino === undefined) {
@@ -316,8 +343,8 @@ function spawnNextPiece(state: GameState, events: readonly GameEvent[]): GameSta
     lowestRowReached: piece.position.row,
   };
 
-  // Block out: the new piece overlaps the stack the moment it appears.
-  if (collides(state.board, piece)) {
+  const isBlockedAtSpawn = collides(state.board, piece);
+  if (isBlockedAtSpawn) {
     return endGame({ ...spawned, activePiece: null }, events);
   }
   return { ...spawned, activePiece: piece, events };

@@ -29,10 +29,11 @@ type KeyBinding =
   /** Fires once per press; holding the key never repeats it. */
   | { readonly kind: 'press'; readonly intent: InputIntent };
 
-// ---------------------------------------------------------------------------------------------
-// Delayed auto shift (pure, unit-tested)
-// ---------------------------------------------------------------------------------------------
-
+/**
+ * Which left/right keys are held and for how long, for delayed auto shift (DAS): a held key
+ * moves once, waits `delayedAutoShiftMilliseconds`, then repeats every
+ * `autoRepeatRateMilliseconds`.
+ */
 export interface AutoShiftState {
   /** Held directions in the order they were pressed; the last one is the active direction. */
   readonly heldDirections: readonly HorizontalDirection[];
@@ -42,11 +43,15 @@ export interface AutoShiftState {
 
 export const INITIAL_AUTO_SHIFT: AutoShiftState = { heldDirections: [], heldMilliseconds: 0 };
 
+/** @returns The most recently pressed direction still held, or `undefined` if none is held. */
 export function getActiveDirection(state: AutoShiftState): HorizontalDirection | undefined {
   return state.heldDirections.at(-1);
 }
 
-/** A newly pressed direction takes over immediately (the caller moves once right away). */
+/**
+ * Records a pressed direction. It becomes the active direction and starts charging from zero.
+ * This only tracks timing: the caller sends the first move itself.
+ */
 export function pressDirection(
   state: AutoShiftState,
   direction: HorizontalDirection,
@@ -57,7 +62,10 @@ export function pressDirection(
   };
 }
 
-/** Releasing the active direction hands control back to the other one, which re-charges. */
+/**
+ * Records a released direction. If it was active and the other direction is still held, that
+ * one takes over and starts charging from zero.
+ */
 export function releaseDirection(
   state: AutoShiftState,
   direction: HorizontalDirection,
@@ -70,7 +78,10 @@ export function releaseDirection(
   };
 }
 
-/** Number of automatic repeats that have happened after holding for a duration. */
+/**
+ * @returns Automatic repeats due after holding for `heldMilliseconds`; `Infinity` once the
+ *   delay has passed if the repeat rate is 0.
+ */
 function repeatsAfter(heldMilliseconds: number, handling: HandlingSettings): number {
   if (heldMilliseconds < handling.delayedAutoShiftMilliseconds) {
     return 0;
@@ -88,7 +99,12 @@ export interface AutoShiftAdvance {
   readonly moveCount: number;
 }
 
-/** Advances the held-key timer and reports how many repeat moves are now due. */
+/**
+ * Advances the held-key timer.
+ *
+ * @returns The new state, and how many repeat moves became due during `elapsedMilliseconds`.
+ *   The count does not depend on how the time is split into frames.
+ */
 export function advanceAutoShift(
   state: AutoShiftState,
   elapsedMilliseconds: number,
@@ -109,10 +125,6 @@ export function advanceAutoShift(
   return { state: { ...state, heldMilliseconds }, moveCount };
 }
 
-// ---------------------------------------------------------------------------------------------
-// Keyboard device
-// ---------------------------------------------------------------------------------------------
-
 /** Enough moves to cross the board, used when the auto repeat rate is instant. */
 const SLIDE_TO_WALL_MOVES = 10;
 
@@ -121,8 +133,10 @@ function intentForDirection(direction: HorizontalDirection): InputIntent {
 }
 
 /**
- * Keyboard controls (arrows + WASD). Listens on the whole window so focus doesn't matter, and
- * times held left/right keys itself instead of trusting the operating system's key repeat.
+ * Keyboard controls (arrows + WASD). Listens on the whole window so focus doesn't matter.
+ *
+ * Ignores the operating system's key repeat and times held left/right keys itself with
+ * {@link advanceAutoShift}, so repeat speed is the same on every machine.
  */
 export class KeyboardInputSource implements InputSource {
   readonly #handling: HandlingSettings;
@@ -175,7 +189,7 @@ export class KeyboardInputSource implements InputSource {
       }
       event.preventDefault();
       if (event.repeat) {
-        return; // We time repeats ourselves.
+        return;
       }
       switch (binding.kind) {
         case 'horizontal':

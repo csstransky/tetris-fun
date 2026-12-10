@@ -11,8 +11,8 @@ interface GameCanvasProps {
 }
 
 /**
- * The play area: a canvas the renderer draws into every frame (outside React), wrapped in the
- * surface that receives touch gestures.
+ * The play area: a canvas the renderer draws into every frame outside React, wrapped in the
+ * surface that receives touch gestures. Also hosts the {@link Overlay}.
  */
 export function GameCanvas({ controller }: GameCanvasProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);

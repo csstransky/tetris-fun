@@ -9,7 +9,7 @@ import {
 import type { GameAction, GameEvent, GameState } from '../engine/index.ts';
 import { InputIntent } from '../input/InputSource.ts';
 
-/** Longest frame we simulate, so a stalled tab doesn't fast-forward the game. */
+/** Longest frame the loop simulates, so a stalled background tab doesn't fast-forward the game. */
 export const MAXIMUM_FRAME_MILLISECONDS = 100;
 
 /** Abstraction over `requestAnimationFrame` so the loop can be driven manually in tests. */
@@ -30,8 +30,9 @@ export type FrameListener = (state: GameState) => void;
 export type EventListener = (events: readonly GameEvent[]) => void;
 
 export interface GameControllerOptions {
+  /** Drives the loop. Defaults to `requestAnimationFrame`; tests pass a manual one. */
   readonly scheduler?: FrameScheduler;
-  /** Produces the seed for each new game. */
+  /** Produces the seed for each new game. Defaults to a random 32-bit seed. */
   readonly createSeed?: () => number;
 }
 
@@ -42,9 +43,14 @@ function createRandomSeed(): number {
 /**
  * Owns the game state outside React and runs the game loop.
  *
- * It is an external store for `useSyncExternalStore`: `subscribe` and `getSnapshot` are
- * stable, pre-bound functions, and `getSnapshot` returns the same object until an action
- * actually changes the state.
+ * It is an external store for `useSyncExternalStore`: `subscribe` and `getSnapshot` are stable,
+ * pre-bound functions, and `getSnapshot` returns the same object until an action actually
+ * changes the state.
+ *
+ * @example
+ * const controller = new GameController();
+ * const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
+ * controller.startLoop();
  */
 export class GameController {
   #state: GameState;
@@ -62,25 +68,42 @@ export class GameController {
     this.#state = createGame(this.#createSeed());
   }
 
+  /** @returns The current state. The same object until an action changes it. */
   readonly getSnapshot = (): GameState => this.#state;
 
+  /**
+   * Calls `listener` after every state change.
+   *
+   * @returns A function that unsubscribes.
+   */
   readonly subscribe = (listener: StateListener): (() => void) => {
     this.#stateListeners.add(listener);
     return () => this.#stateListeners.delete(listener);
   };
 
-  /** Called once per animation frame with the latest state, for drawing. */
+  /**
+   * Calls `listener` once per animation frame with the latest state, whether or not it
+   * changed. Use it for drawing; use {@link GameController.subscribe} for React.
+   *
+   * @returns A function that unsubscribes.
+   */
   onFrame(listener: FrameListener): () => void {
     this.#frameListeners.add(listener);
     return () => this.#frameListeners.delete(listener);
   }
 
-  /** Called whenever an action produces game events (wall kicks, line clears, ...). */
+  /**
+   * Calls `listener` whenever an action produces game events (wall kicks, line clears, ...),
+   * before state subscribers are notified.
+   *
+   * @returns A function that unsubscribes.
+   */
   onEvents(listener: EventListener): () => void {
     this.#eventListeners.add(listener);
     return () => this.#eventListeners.delete(listener);
   }
 
+  /** Applies an action. Listeners are only notified if the state actually changed. */
   dispatch(action: GameAction): void {
     const nextState = reduceGame(this.#state, action);
     if (nextState === this.#state) {
@@ -145,16 +168,19 @@ export class GameController {
     }
   }
 
+  /** Discards the current game and starts a new one with a fresh seed. */
   restart(): void {
     this.#replaceState(reduceGame(createGame(this.#createSeed()), { type: GameActionType.Start }));
   }
 
+  /** Pauses a running game. Unlike `TogglePause`, it never resumes. */
   pause(): void {
     if (this.#state.status === GameStatus.Playing) {
       this.dispatch({ type: GameActionType.TogglePause });
     }
   }
 
+  /** Starts ticking the game every frame. Calling it while running does nothing. */
   startLoop(): void {
     if (this.#frameHandle !== null) {
       return;

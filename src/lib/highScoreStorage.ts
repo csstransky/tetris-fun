@@ -1,18 +1,23 @@
 export const HIGH_SCORE_STORAGE_KEY = 'tetris-fun:high-score';
 
-/** The subset of the Web Storage API we use, so tests can pass an in-memory version. */
+/** The subset of the Web Storage API this module uses, so tests can pass an in-memory version. */
 export type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
+/** @returns `localStorage`, or `null` where reading it throws (some privacy modes do). */
 function getBrowserStorage(): KeyValueStorage | null {
   try {
     return globalThis.localStorage;
   } catch {
-    // Accessing localStorage throws in some privacy modes.
     return null;
   }
 }
 
-/** Reads the saved high score, treating anything missing or malformed as 0. */
+/**
+ * Reads the saved high score. Never throws.
+ *
+ * @param storage - Defaults to `localStorage`; `null` means no storage is available.
+ * @returns The stored score, or `0` when it is missing, malformed or unreadable.
+ */
 export function readHighScore(storage: KeyValueStorage | null = getBrowserStorage()): number {
   if (storage === null) {
     return 0;
@@ -29,7 +34,13 @@ export function readHighScore(storage: KeyValueStorage | null = getBrowserStorag
   }
 }
 
-/** Saves the score if it beats the stored one. Returns the high score after saving. */
+/**
+ * Saves the score if it beats the stored one. Never throws: if storage is full or missing,
+ * the score still counts as the best for this session.
+ *
+ * @param storage - Defaults to `localStorage`; `null` means no storage is available.
+ * @returns The best score, `score` or the stored one, whether or not it could be saved.
+ */
 export function saveHighScore(
   score: number,
   storage: KeyValueStorage | null = getBrowserStorage(),

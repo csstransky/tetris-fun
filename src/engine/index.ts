@@ -1,4 +1,8 @@
-/** Public API of the game engine. Code outside `engine/` imports from here only. */
+/**
+ * Public API of the game engine. Code outside `engine/` imports from here only.
+ *
+ * @packageDocumentation
+ */
 export * from './types.ts';
 export * from './constants.ts';
 export { createGame, reduceGame, getGhostPiece } from './game.ts';

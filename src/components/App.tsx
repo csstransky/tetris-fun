@@ -5,6 +5,7 @@ import { GameCanvas } from './GameCanvas.tsx';
 import { Hud } from './Hud.tsx';
 import { NextPreview } from './NextPreview.tsx';
 
+/** The whole game screen. Owns the `GameController` for the page's lifetime. */
 export function App() {
   const controller = useGameController();
   const highScore = useHighScore(controller);
