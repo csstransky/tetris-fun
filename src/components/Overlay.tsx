@@ -1,6 +1,7 @@
 import { GameStatus } from '@/engine/index.ts';
 import { useGameSelector, useIsTouchPrimary } from '@/hooks/useGame.ts';
 import type { GameController } from '@/runtime/GameController.ts';
+import frames from '@/components/PixelFrame.module.css';
 import styles from '@/components/Overlay.module.css';
 
 interface OverlayProps {
@@ -24,7 +25,7 @@ export const Overlay = ({ controller }: OverlayProps) => {
       return (
         <div className={styles.overlay}>
           <h2 className={styles.heading}>Tetris Fun</h2>
-          <button type="button" className={styles.button} onClick={confirm}>
+          <button type="button" className={`${frames.button} ${styles.button}`} onClick={confirm}>
             Start
           </button>
           {isTouchPrimary ? (
@@ -44,7 +45,7 @@ export const Overlay = ({ controller }: OverlayProps) => {
       return (
         <div className={styles.overlay}>
           <h2 className={styles.heading}>Paused</h2>
-          <button type="button" className={styles.button} onClick={confirm}>
+          <button type="button" className={`${frames.button} ${styles.button}`} onClick={confirm}>
             Resume
           </button>
         </div>
@@ -54,7 +55,7 @@ export const Overlay = ({ controller }: OverlayProps) => {
         <div className={styles.overlay}>
           <h2 className={styles.heading}>Game over</h2>
           <p className={styles.score}>Score {score.toLocaleString()}</p>
-          <button type="button" className={styles.button} onClick={confirm}>
+          <button type="button" className={`${frames.button} ${styles.button}`} onClick={confirm}>
             Play again
           </button>
         </div>

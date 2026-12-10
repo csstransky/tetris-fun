@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useInputSources } from '@/hooks/useGame.ts';
-import { CanvasRenderer } from '@/render/CanvasRenderer.ts';
+import { PixelArtRenderer } from '@/render/PixelArtRenderer.ts';
 import type { Renderer } from '@/render/Renderer.ts';
 import type { GameController } from '@/runtime/GameController.ts';
 import styles from '@/components/GameCanvas.module.css';
@@ -9,6 +9,29 @@ import { Overlay } from '@/components/Overlay.tsx';
 interface GameCanvasProps {
   readonly controller: GameController;
 }
+
+/**
+ * Calls `onChange` whenever the device pixel ratio changes, for example when the window moves to
+ * another monitor or the page is zoomed.
+ *
+ * @returns A function that stops watching.
+ */
+const watchDevicePixelRatio = (onChange: () => void): (() => void) => {
+  let query: MediaQueryList | null = null;
+  const handleChange = (): void => {
+    onChange();
+    listen();
+  };
+  const listen = (): void => {
+    query?.removeEventListener('change', handleChange);
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener('change', handleChange);
+  };
+  listen();
+  return () => {
+    query?.removeEventListener('change', handleChange);
+  };
+};
 
 /**
  * The play area: a canvas the renderer draws into every frame outside React, wrapped in the
@@ -27,7 +50,7 @@ export const GameCanvas = ({ controller }: GameCanvasProps) => {
       return;
     }
 
-    const renderer: Renderer = new CanvasRenderer(canvas);
+    const renderer: Renderer = new PixelArtRenderer(canvas);
     const resize = (): void => {
       const { width, height } = surface.getBoundingClientRect();
       renderer.resize(width, height, window.devicePixelRatio);
@@ -35,6 +58,7 @@ export const GameCanvas = ({ controller }: GameCanvasProps) => {
     };
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(surface);
+    const stopWatchingPixelRatio = watchDevicePixelRatio(resize);
     resize();
 
     const stopDrawing = controller.onFrame((state) => {
@@ -43,14 +67,17 @@ export const GameCanvas = ({ controller }: GameCanvasProps) => {
 
     return () => {
       resizeObserver.disconnect();
+      stopWatchingPixelRatio();
       stopDrawing();
     };
   }, [controller]);
 
   return (
     <div ref={surfaceRef} className={styles.surface}>
-      <canvas ref={canvasRef} className={styles.canvas} aria-label="Tetris board" role="img" />
-      <Overlay controller={controller} />
+      <div className={styles.stage}>
+        <canvas ref={canvasRef} className={styles.canvas} aria-label="Tetris board" role="img" />
+        <Overlay controller={controller} />
+      </div>
     </div>
   );
 };

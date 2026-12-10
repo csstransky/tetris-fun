@@ -1,19 +1,20 @@
 import { useIsTouchPrimary } from '@/hooks/useGame.ts';
+import frames from '@/components/PixelFrame.module.css';
 import styles from '@/components/ControlsHint.module.css';
 
 const KEYBOARD_CONTROLS: readonly (readonly [keys: string, action: string])[] = [
-  ['← → / A D', 'Move'],
-  ['↓ / S', 'Soft drop'],
+  ['Left Right, A D', 'Move'],
+  ['Down, S', 'Soft drop'],
   ['Space', 'Hard drop'],
-  ['↑ / W', 'Rotate ↻'],
-  ['Z / Q', 'Rotate ↺'],
-  ['Esc / P', 'Pause'],
+  ['Up, W', 'Rotate right'],
+  ['Z, Q', 'Rotate left'],
+  ['Esc, P', 'Pause'],
 ];
 
 const TOUCH_CONTROLS: readonly (readonly [gesture: string, action: string])[] = [
-  ['Tap left / right', 'Move'],
-  ['Tap top', 'Rotate ↻'],
-  ['Tap bottom', 'Rotate ↺'],
+  ['Tap left, right', 'Move'],
+  ['Tap top', 'Rotate right'],
+  ['Tap bottom', 'Rotate left'],
   ['Swipe down', 'Hard drop'],
 ];
 
@@ -23,8 +24,8 @@ export const ControlsHint = () => {
   const controls = isTouchPrimary ? TOUCH_CONTROLS : KEYBOARD_CONTROLS;
 
   return (
-    <section className={styles.hint} aria-label="Controls">
-      <h2 className={styles.heading}>Controls</h2>
+    <section className={`${frames.panel} ${styles.hint}`} aria-label="Controls">
+      <h2 className={frames.heading}>Controls</h2>
       <dl className={styles.list}>
         {controls.map(([input, action]) => (
           <div key={input} className={styles.row}>

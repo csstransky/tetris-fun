@@ -1,13 +1,16 @@
+/*
+ * Colours and sprites arrive as custom properties from src/render/installTheme.ts. Press Start 2P
+ * is drawn on an 8-pixel grid, so font sizes stay multiples of 8px to keep its pixels square.
+ */
 :root {
   color-scheme: dark;
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-  color: #e8e8f0;
-  background-color: #0b0d17;
+  font-family: 'Press Start 2P', ui-monospace, monospace;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-sky);
+  image-rendering: pixelated;
+  -webkit-font-smoothing: none;
 }
 
 *,
@@ -23,6 +26,18 @@ body,
   margin: 0;
 }
 
+/*
+ * The forest strip sits on the bottom edge and repeats sideways at 4× on every screen; the sky
+ * colour fills above it on tall screens, and short ones crop sky off the top first.
+ */
 body {
   overscroll-behavior: none;
+  background-image: var(--sprite-landscape);
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  background-size: 512px auto;
+}
+
+button {
+  font: inherit;
 }

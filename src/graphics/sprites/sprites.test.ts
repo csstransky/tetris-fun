@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { Tetromino } from '@/engine/index.ts';
+import { TETROMINO_RAMPS, UI_COLORS } from '@/graphics/palette.ts';
+import { BLOCK_SIZE, BLOCK_SPRITES, GHOST_SPRITES } from '@/graphics/sprites/blocks.ts';
+import {
+  LANDSCAPE_COLORS,
+  LANDSCAPE_HEIGHT,
+  LANDSCAPE_LAYERS,
+  LANDSCAPE_WIDTH,
+} from '@/graphics/sprites/landscape.ts';
+import { BOARD_FRAME, BUTTON_FRAME, PANEL_FRAME, WELL_TILE } from '@/graphics/sprites/scenery.ts';
+
+const HEX_COLOR = /^#[0-9a-f]{6}$/;
+
+describe('sprites', () => {
+  it.each(Object.values(Tetromino))('draws the %s block and ghost at one cell', (tetromino) => {
+    for (const sprite of [BLOCK_SPRITES[tetromino], GHOST_SPRITES[tetromino]]) {
+      expect(sprite).toMatchObject({ width: BLOCK_SIZE, height: BLOCK_SIZE });
+    }
+  });
+
+  it('sizes the empty-cell tile to one cell', () => {
+    expect(WELL_TILE).toMatchObject({ width: BLOCK_SIZE, height: BLOCK_SIZE });
+  });
+
+  it.each([BOARD_FRAME, PANEL_FRAME, BUTTON_FRAME])('cuts $name into equal slices', (frame) => {
+    expect(frame.width).toBe(frame.slice * 3);
+    expect(frame.height).toBe(frame.slice * 3);
+  });
+
+  it('frames the board with a border that fits whole cells inside', () => {
+    expect(BLOCK_SIZE % BOARD_FRAME.slice).toBe(0);
+  });
+});
+
+describe('landscape', () => {
+  it('repeats each tiling layer a whole number of times across the strip', () => {
+    for (const layer of LANDSCAPE_LAYERS.filter((candidate) => candidate.repeat)) {
+      expect(LANDSCAPE_WIDTH % layer.sprite.width, layer.sprite.name).toBe(0);
+    }
+  });
+
+  it('keeps every layer inside the strip vertically', () => {
+    for (const layer of LANDSCAPE_LAYERS) {
+      expect(layer.row, layer.sprite.name).toBeGreaterThanOrEqual(0);
+      expect(layer.row + layer.sprite.height, layer.sprite.name).toBeLessThanOrEqual(
+        LANDSCAPE_HEIGHT,
+      );
+    }
+  });
+
+  it('ends at the bottom with ground that covers the full width', () => {
+    const ground = LANDSCAPE_LAYERS.at(-1);
+
+    expect(ground?.repeat).toBe(true);
+    expect((ground?.row ?? 0) + (ground?.sprite.height ?? 0)).toBe(LANDSCAPE_HEIGHT);
+  });
+});
+
+describe('palette', () => {
+  it('writes every colour as a six-digit lowercase hex code', () => {
+    const rampColors = Object.values(TETROMINO_RAMPS).flatMap((ramp) => [
+      ramp.outline,
+      ramp.shadow,
+      ramp.base,
+      ramp.light,
+      ramp.shine,
+    ]);
+
+    const otherColors = [...Object.values(UI_COLORS), ...Object.values(LANDSCAPE_COLORS)];
+
+    for (const color of [...rampColors, ...otherColors]) {
+      expect(color).toMatch(HEX_COLOR);
+    }
+  });
+});

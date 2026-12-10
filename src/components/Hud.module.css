@@ -1,64 +1,74 @@
 .hud {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, auto);
+  grid-template-columns: repeat(2, auto);
   gap: 4px 16px;
   margin: 0;
+  min-width: 0;
 }
 
 .stat {
   display: flex;
   flex-direction: column;
-}
-
-.label {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  opacity: 0.65;
+  gap: 4px;
 }
 
 .value {
   margin: 0;
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 
 .pauseButton {
-  width: 44px;
-  height: 44px;
-  border: 2px solid #3a4080;
-  border-radius: 8px;
-  background: #1a1e40;
-  color: inherit;
-  font-size: 1rem;
-  cursor: pointer;
-  touch-action: manipulation;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
 }
 
-.pauseButton:disabled {
-  opacity: 0.35;
-  cursor: default;
+.pauseIcon,
+.playIcon {
+  width: 16px;
+  height: 16px;
+  background-size: 100% 100%;
 }
 
-@media (min-width: 720px) {
+.pauseIcon {
+  background-image: var(--sprite-icon-pause);
+}
+
+.playIcon {
+  background-image: var(--sprite-icon-play);
+}
+
+@media (min-width: 800px) {
   .hud {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    gap: 16px;
   }
 
   .stats {
     grid-template-columns: auto;
-    gap: 12px;
+    gap: 16px;
+  }
+
+  .stat {
+    gap: 8px;
   }
 
   .value {
-    font-size: 1.5rem;
+    font-size: 24px;
+  }
+
+  .pauseButton {
+    width: 64px;
+    height: 64px;
   }
 }

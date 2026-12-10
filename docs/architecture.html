@@ -434,8 +434,9 @@
             <li>
               <span class="chip" style="--c: var(--render)">render</span>
               <p>
-                <code>onFrame</code> hands the state to <code>CanvasRenderer</code>, which draws the
-                board, ghost and falling piece, or skips the frame if the object is unchanged.
+                <code>onFrame</code> hands the state to <code>PixelArtRenderer</code>, which draws
+                the board, ghost and falling piece from sprites, or skips the frame if the object is
+                unchanged.
               </p>
             </li>
             <li>
@@ -516,6 +517,12 @@
                   The loop and store, the devices, the canvas. Each talks to the others only through
                   an interface or the engine's types.
                 </p>
+              </div>
+              <div class="layer">
+                <div class="chips">
+                  <span class="chip" style="--c: var(--render)">graphics/</span>
+                </div>
+                <p>Pure data: the palette and every sprite as text pixel maps. No DOM, no React.</p>
               </div>
               <div class="layer" style="border-color: var(--engine)">
                 <div class="chips">
@@ -735,8 +742,8 @@
             h: 72,
             layer: 'render',
             folder: 'src/render',
-            title: 'CanvasRenderer',
-            sub: 'board, ghost, piece',
+            title: 'PixelArtRenderer',
+            sub: 'sprites, ghost, frame',
           },
           react: {
             col: 2,

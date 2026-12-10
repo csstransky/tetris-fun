@@ -1,6 +1,10 @@
-/* Mobile first: a compact info bar on top, the board filling the rest of the screen. */
+/* Mobile first: scores and the next pieces side by side on top, the board filling the rest. */
 .app {
   display: grid;
+  grid-template-areas:
+    'status upcoming'
+    'board board';
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 8px;
   height: 100dvh;
@@ -8,51 +12,63 @@
     max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
 }
 
-.sidePanel {
+.status {
+  grid-area: status;
+  min-width: 0;
+}
+
+.upcoming {
+  grid-area: upcoming;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
+  flex-direction: column;
+  gap: 24px;
 }
 
 .title {
   display: none;
-  margin: 0;
-  font-size: 1.5rem;
-  letter-spacing: 0.05em;
+  margin: 0 0 24px;
+  color: var(--color-accent);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.25;
+  text-shadow:
+    -3px 0 0 var(--color-ink),
+    3px 0 0 var(--color-ink),
+    0 -3px 0 var(--color-ink),
+    0 3px 0 var(--color-ink),
+    3px 6px 0 var(--color-ink);
 }
 
 .board {
+  grid-area: board;
   min-height: 0;
   display: flex;
 }
 
-/* Wide screens: board in the centre, information beside it. */
-@media (min-width: 720px) {
+/*
+ * Wide screens: scores left of the board, what comes next on its right. The side columns always
+ * fit their panels and share the leftover space equally, keeping the board centred; the board
+ * column gives way first when the window narrows.
+ */
+@media (min-width: 800px) {
   .app {
+    grid-template-areas: 'status board upcoming';
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, 55vh) minmax(max-content, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    grid-template-columns: 1fr minmax(0, auto) 1fr;
     gap: 24px;
     padding: 24px;
   }
 
-  .sidePanel {
-    grid-column: 3;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: flex-start;
-    justify-content: flex-start;
-    gap: 24px;
+  .status {
+    justify-self: end;
+  }
+
+  .upcoming {
+    justify-self: start;
   }
 
   .title {
     display: block;
-  }
-
-  .board {
-    grid-column: 2;
-    grid-row: 1;
-    width: min(50vh, 60vw);
+    width: min-content;
   }
 }
