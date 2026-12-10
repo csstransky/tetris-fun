@@ -26,19 +26,16 @@ body,
   margin: 0;
 }
 
-/* The forest strip sits on the bottom edge and repeats sideways; the sky colour fills above it. */
+/*
+ * The forest strip sits on the bottom edge and repeats sideways at 4× on every screen; the sky
+ * colour fills above it on tall screens, and short ones crop sky off the top first.
+ */
 body {
   overscroll-behavior: none;
   background-image: var(--sprite-landscape);
   background-repeat: repeat-x;
   background-position: left bottom;
   background-size: 512px auto;
-}
-
-@media (max-width: 799px) {
-  body {
-    background-size: 256px auto;
-  }
 }
 
 button {
