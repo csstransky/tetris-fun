@@ -1,7 +1,8 @@
 import { RotationState, getShapeCells } from '@/engine/index.ts';
 import type { Tetromino } from '@/engine/index.ts';
 import { useGameSelector } from '@/hooks/useGame.ts';
-import { TETROMINO_COLORS } from '@/render/palette.ts';
+import { BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
+import { getSpriteDataUrl } from '@/render/spriteAtlas.ts';
 import type { GameController } from '@/runtime/GameController.ts';
 import styles from '@/components/NextPreview.module.css';
 
@@ -9,12 +10,16 @@ interface NextPreviewProps {
   readonly controller: GameController;
 }
 
-/** A tetromino in spawn orientation, drawn as a small CSS grid trimmed to the cells it occupies. */
+/**
+ * A tetromino in spawn orientation, drawn as a small CSS grid of its block sprite, trimmed to the
+ * cells it occupies.
+ */
 const PiecePreview = ({ tetromino }: { readonly tetromino: Tetromino }) => {
   const cells = getShapeCells(tetromino, RotationState.Spawn);
   const firstRow = Math.min(...cells.map((cell) => cell.row));
   const firstColumn = Math.min(...cells.map((cell) => cell.column));
   const columnCount = Math.max(...cells.map((cell) => cell.column)) - firstColumn + 1;
+  const blockImage = `url("${getSpriteDataUrl(BLOCK_SPRITES[tetromino])}")`;
 
   return (
     <div
@@ -30,7 +35,7 @@ const PiecePreview = ({ tetromino }: { readonly tetromino: Tetromino }) => {
           style={{
             gridRow: cell.row - firstRow + 1,
             gridColumn: cell.column - firstColumn + 1,
-            backgroundColor: TETROMINO_COLORS[tetromino],
+            backgroundImage: blockImage,
           }}
         />
       ))}

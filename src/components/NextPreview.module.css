@@ -1,5 +1,6 @@
 .next {
-  --preview-cell-size: 10px;
+  /* A multiple of the 16-pixel block, so every art pixel stays the same size. */
+  --preview-cell-size: 16px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -23,16 +24,16 @@
 .piece {
   display: grid;
   grid-auto-rows: var(--preview-cell-size);
-  gap: 1px;
 }
 
 .cell {
-  border-radius: 2px;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
 }
 
 @media (min-width: 720px) {
   .next {
-    --preview-cell-size: 18px;
+    --preview-cell-size: 32px;
     flex-direction: column;
     align-items: flex-start;
   }
