@@ -2,14 +2,20 @@
  * Mobile first: the desktop layout folded onto one side. A phone's board is limited by the
  * screen's width, so bars above or below it end up as thin strips; instead the board takes most
  * of the width and one narrow column beside it holds the held piece, the next pieces, the scores
- * and the pause button. The column runs exactly from the board's top edge to its bottom edge, its
- * panels sharing the height. The header and sidebar step aside (`display: contents`) so their
- * panels sit directly in this grid.
+ * and a square pause button. The column runs exactly from the board's top edge to its bottom
+ * edge; the panels stretch to share equally whatever height their contents and the pause button
+ * leave. The header and sidebar step aside (`display: contents`) so their panels sit directly in
+ * this grid.
  *
  * CSS can't measure the board, but its height follows from the page: the renderer makes it as
  * large as fits, keeping its 176 × 336 art-pixel shape, so it is the smaller of the height
- * available and what the width beside the column allows. The board is centred in that height,
- * so the rows above and below the column take the same margin, less the grid gap.
+ * available and what the width beside the side columns allows. The board is centred in that
+ * height, so the column starts and ends the same margin away from the page's edges.
+ *
+ * Panels come in two sizes. Small panels draw the art at one screen pixel per art pixel; large
+ * ones, at two, are the desktop's. Large panels are used on wide screens and on screens on their
+ * side that are tall enough for them, a query each panel's stylesheet repeats:
+ * `(min-width: 800px), (orientation: landscape) and (min-height: 560px)`.
  */
 .app {
   --page-top: max(8px, env(safe-area-inset-top));
@@ -26,23 +32,16 @@
 
   display: grid;
   grid-template-areas:
-    'board .'
     'board hold'
     'board next'
     'board stats'
-    'board pause'
-    'board .';
+    'board pause';
   grid-template-columns: minmax(0, 1fr) var(--column-width);
-  grid-template-rows:
-    calc(var(--page-top) + var(--board-margin) - var(--gap))
-    minmax(min-content, 2fr)
-    minmax(min-content, 5fr)
-    minmax(min-content, 4fr)
-    minmax(min-content, 2fr)
-    calc(var(--page-bottom) + var(--board-margin) - var(--gap));
+  grid-template-rows: auto auto auto var(--column-width);
   gap: var(--gap);
   height: 100dvh;
-  padding: 0 var(--page-right) 0 var(--page-left);
+  padding: calc(var(--page-top) + var(--board-margin)) var(--page-right)
+    calc(var(--page-bottom) + var(--board-margin)) var(--page-left);
 }
 
 .status,
@@ -66,39 +65,55 @@
     3px 6px 0 var(--color-ink);
 }
 
-/* The page's top and bottom padding, kept on the board so the column's rows can reach the edge. */
 .board {
   grid-area: board;
   min-height: 0;
   display: flex;
-  margin-block: var(--page-top) var(--page-bottom);
 }
 
 /*
- * Phones on their side are short and wide, so they get the desktop arrangement: the held piece
- * and scores left of the board, the next pieces on its right. The board column is exactly as wide
- * as the full-height board (176 × 336 art pixels).
+ * Screens on their side below desktop width: the desktop arrangement without the title and the
+ * controls. The held piece, the scores and the pause button stack left of the board, the next
+ * pieces sit on its right, and both columns start level with the board's top edge.
  */
 @media (max-width: 799px) and (orientation: landscape) {
   .app {
-    --board-width: calc((100dvh - var(--page-top) - var(--page-bottom)) * 176 / 336);
-    grid-template-areas:
-      '. board .'
-      'hold board next'
-      'stats board next'
-      'pause board next'
-      '. board .';
-    grid-template-columns: minmax(0, 1fr) minmax(0, var(--board-width)) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+    --board-height: min(
+      100dvh - var(--page-top) - var(--page-bottom),
+      (100vw - var(--page-left) - var(--page-right) - 2 * (var(--column-width) + var(--gap))) *
+        336 / 176
+    );
+    grid-template-areas: 'status board upcoming';
+    grid-template-columns:
+      minmax(max-content, 1fr)
+      minmax(0, calc(var(--board-height) * 176 / 336))
+      minmax(max-content, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
 
-  .app .status > * {
+  .status,
+  .upcoming {
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+
+  .status {
+    grid-area: status;
     justify-self: end;
   }
 
-  .app .upcoming > * {
+  .upcoming {
+    grid-area: upcoming;
     justify-self: start;
-    align-self: start;
+  }
+}
+
+@media (max-width: 799px) and (orientation: landscape) and (min-height: 560px) {
+  .app {
+    --gap: 16px;
+    --column-width: 160px;
   }
 }
 
@@ -114,10 +129,6 @@
     grid-template-rows: minmax(0, 1fr);
     gap: 24px;
     padding: 24px;
-  }
-
-  .board {
-    margin-block: 0;
   }
 
   /* The title, the held piece, the scores and the pause button stacked, all one width. */

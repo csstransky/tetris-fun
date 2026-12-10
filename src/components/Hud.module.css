@@ -1,4 +1,4 @@
-/* Stacked in a column on every screen; phones use NES-sized 8px numbers to keep it narrow. */
+/* Stacked in a column on every screen; small panels use NES-sized 8px numbers to stay narrow. */
 .stats {
   grid-area: stats;
   display: grid;
@@ -20,43 +20,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Small screens: as wide as the panels above it and as tall as its share of the column. */
-.pauseButton {
-  grid-area: pause;
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-
-.pauseIcon,
-.playIcon {
-  width: 32px;
-  height: 32px;
-  background-size: 100% 100%;
-}
-
-.pauseIcon {
-  background-image: var(--sprite-icon-pause);
-}
-
-.playIcon {
-  background-image: var(--sprite-icon-play);
-}
-
-@media (min-width: 800px) {
+/* Large panels: wide screens, and screens on their side with room for them (see App.module.css). */
+@media (min-width: 800px), (orientation: landscape) and (min-height: 560px) {
   .value {
     font-size: 24px;
-  }
-
-  .pauseButton {
-    justify-self: start;
-    width: 64px;
-    height: 64px;
-  }
-
-  .pauseIcon,
-  .playIcon {
-    width: 16px;
-    height: 16px;
   }
 }

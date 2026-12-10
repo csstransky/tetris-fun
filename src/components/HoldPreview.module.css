@@ -24,7 +24,8 @@
   filter: grayscale(1) brightness(0.6);
 }
 
-@media (min-width: 800px) {
+/* Large panels: wide screens, and screens on their side with room for them (see App.module.css). */
+@media (min-width: 800px), (orientation: landscape) and (min-height: 560px) {
   .hold {
     --preview-cell-size: 32px;
     gap: 16px;

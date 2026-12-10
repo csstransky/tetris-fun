@@ -1,12 +1,15 @@
-/* Nine-slice frames from src/graphics/sprites/scenery.ts, drawn at two screen pixels per art pixel. */
+/*
+ * Nine-slice frames from src/graphics/sprites/scenery.ts, drawn at one screen pixel per art pixel
+ * on small screens and two where panels are large.
+ */
 .panel {
-  border: 16px solid transparent;
-  border-image: var(--sprite-panel) 8 fill / 16px round;
+  border: 8px solid transparent;
+  border-image: var(--sprite-panel) 8 fill / 8px round;
 }
 
 .button {
-  border: 16px solid transparent;
-  border-image: var(--sprite-button) 8 fill / 16px round;
+  border: 8px solid transparent;
+  border-image: var(--sprite-button) 8 fill / 8px round;
   color: var(--color-ink);
   cursor: pointer;
   touch-action: manipulation;
@@ -31,7 +34,7 @@
 .heading {
   margin: 0;
   color: var(--color-accent);
-  font-size: 16px;
+  font-size: 8px;
   font-weight: 400;
   text-transform: uppercase;
   white-space: nowrap;
@@ -42,14 +45,15 @@
   content: '-';
 }
 
-@media (max-width: 799px) {
+/* Large panels: wide screens, and screens on their side with room for them (see App.module.css). */
+@media (min-width: 800px), (orientation: landscape) and (min-height: 560px) {
   .panel,
   .button {
-    border-width: 8px;
-    border-image-width: 8px;
+    border-width: 16px;
+    border-image-width: 16px;
   }
 
   .heading {
-    font-size: 8px;
+    font-size: 16px;
   }
 }
