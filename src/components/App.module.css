@@ -1,39 +1,25 @@
 /*
- * Mobile first: a top bar with the held piece over the pause button, the scores and the next
- * pieces, and the board filling the rest.
+ * Mobile first: the held and next pieces along the top, the board, then a flat score bar with
+ * the pause button along the bottom, away from the pieces. The header and sidebar step aside
+ * (`display: contents`) so their panels sit directly in this grid.
  */
 .app {
   display: grid;
   grid-template-areas:
-    'status upcoming'
-    'board board';
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto minmax(0, 1fr);
+    'hold next next'
+    'board board board'
+    'stats stats pause';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 8px;
   height: 100dvh;
   padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
     max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
 }
 
-.status {
-  grid-area: status;
-  min-width: 0;
-  display: grid;
-  grid-template-areas:
-    'hold stats'
-    'pause stats';
-  grid-template-columns: auto auto;
-  grid-template-rows: auto 1fr;
-  align-items: start;
-  justify-content: start;
-  gap: 8px;
-}
-
+.status,
 .upcoming {
-  grid-area: upcoming;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  display: contents;
 }
 
 .title {
@@ -74,7 +60,9 @@
 
   /* The title, the held piece, the scores and the pause button stacked, all one width. */
   .status {
+    grid-area: status;
     justify-self: end;
+    display: grid;
     grid-template-areas:
       'title'
       'hold'
@@ -87,7 +75,11 @@
   }
 
   .upcoming {
+    grid-area: upcoming;
     justify-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
   }
 
   .title {

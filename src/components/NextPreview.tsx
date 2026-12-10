@@ -8,7 +8,7 @@ interface NextPreviewProps {
   readonly controller: GameController;
 }
 
-/** The upcoming pieces, soonest first. Small screens show only the first three. */
+/** The upcoming pieces, soonest first. */
 export const NextPreview = ({ controller }: NextPreviewProps) => {
   const upcomingPieces = useGameSelector(controller, (state) => state.upcomingPieces);
 
