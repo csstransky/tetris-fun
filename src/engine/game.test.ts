@@ -6,6 +6,7 @@ import {
   MAXIMUM_LOCK_RESETS,
   NEXT_PREVIEW_COUNT,
   TOTAL_ROWS,
+  VISIBLE_ROWS,
 } from './constants.ts';
 import { createGame, getGhostPiece, reduceGame } from './game.ts';
 import { boardFromRows, boardToRows } from './testHelpers.ts';
@@ -121,6 +122,12 @@ describe('gravity', () => {
     expect(after.activePiece?.position.row).toBe(startRow + 2);
     expect(after.score).toBe(2);
   });
+
+  it('does not spend time banked at normal speed once soft drop starts', () => {
+    const game = play(startedGame(), tick(900), softDrop(true));
+    const startRow = game.activePiece?.position.row ?? 0;
+    expect(reduceGame(game, tick(49)).activePiece?.position.row).toBe(startRow);
+  });
 });
 
 describe('moving and rotating', () => {
@@ -234,6 +241,14 @@ describe('game over', () => {
     expect(over.activePiece).toBeNull();
     expect(over.events).toContainEqual({ type: GameEventType.GameOver });
     expect(reduceGame(over, hardDrop)).toBe(over);
+  });
+
+  it('ends the game when a piece locks entirely above the visible field', () => {
+    const oPieceInHiddenRows: ActivePiece = { ...groundedOPiece, position: { row: 0, column: 0 } };
+    const leftColumnsStackedToTheTop = Array.from({ length: VISIBLE_ROWS }, () => '##........');
+    const over = reduceGame(playingWith(oPieceInHiddenRows, leftColumnsStackedToTheTop), hardDrop);
+    expect(over.status).toBe(GameStatus.GameOver);
+    expect(getCell(over.board, { row: 0, column: 0 })).toBe(Tetromino.O);
   });
 });
 
