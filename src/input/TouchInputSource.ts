@@ -42,7 +42,7 @@ export const SWIPE_MINIMUM_VERTICAL_RATIO = 2;
  *
  * @returns The intent, or `null` when the gesture means nothing.
  */
-export function classifyGesture(gesture: Gesture, area: Area): InputIntent | null {
+export const classifyGesture = (gesture: Gesture, area: Area): InputIntent | null => {
   const horizontalDistance = gesture.end.x - gesture.start.x;
   const verticalDistance = gesture.end.y - gesture.start.y;
 
@@ -66,13 +66,13 @@ export function classifyGesture(gesture: Gesture, area: Area): InputIntent | nul
     return horizontalPosition < 0 ? InputIntent.MoveLeft : InputIntent.MoveRight;
   }
   return verticalPosition < 0 ? InputIntent.RotateClockwise : InputIntent.RotateCounterClockwise;
-}
+};
 
 const INTERACTIVE_ELEMENTS = 'button, a, input, select, textarea';
 
-function isInsideInteractiveElement(eventTarget: EventTarget | null): boolean {
+const isInsideInteractiveElement = (eventTarget: EventTarget | null): boolean => {
   return eventTarget instanceof Element && eventTarget.closest(INTERACTIVE_ELEMENTS) !== null;
-}
+};
 
 interface ActivePointer {
   readonly start: ScreenPoint;

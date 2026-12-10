@@ -50,6 +50,7 @@ components → hooks → runtime / input / render → engine
 - **Discriminated unions + exhaustive `switch`** for actions, events and intents (`switch-exhaustiveness-check` is on).
 - **Engine state is immutable.** Return the same object when nothing changed (a no-op `Tick` must return the identical reference).
 - **Selector rule for `useSyncExternalStore`:** selector hooks must return a primitive or a reference that already exists in state. Never build a new object or array inside a selector or `getSnapshot` — it causes an infinite render loop.
+- **`const` arrow functions, never the `function` keyword:** `const repeatsAfter = (heldMilliseconds: number): number => { ... };`, components included. Class and object methods stay methods. ESLint enforces it.
 - **Imports use the `@/` alias for `src/`** (`import { getCell } from '@/engine/index.ts'`), never relative paths. Code outside `engine/` imports from `@/engine/index.ts` only. ESLint enforces both.
 - Grid reads go through `getCell()` in `engine/board.ts` (handles `noUncheckedIndexedAccess` in one place).
 - **Comments:** document the contract in JSDoc on the declaration (behaviour, units, edge cases, `@returns`, `@throws`, `@example`); add `@param` only when it says more than the name and type. Avoid inline `//` comments: rename, extract a function or write a test instead. Keep one only for a fact the code cannot show, such as a browser quirk. Never write a comment justifying a workaround; fix the cause or add a lint rule.

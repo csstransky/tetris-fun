@@ -17,7 +17,7 @@ const handling: HandlingSettings = {
 };
 
 /** Advances in steps and returns the total moves produced. */
-function holdFor(state: AutoShiftState, ...steps: number[]): number {
+const holdFor = (state: AutoShiftState, ...steps: number[]): number => {
   let current = state;
   let moves = 0;
   for (const step of steps) {
@@ -26,7 +26,7 @@ function holdFor(state: AutoShiftState, ...steps: number[]): number {
     moves += advance.moveCount;
   }
   return moves;
-}
+};
 
 const holdingLeft = pressDirection(INITIAL_AUTO_SHIFT, HorizontalDirection.Left);
 

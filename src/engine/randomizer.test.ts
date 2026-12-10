@@ -3,7 +3,7 @@ import { createSevenBag, drawFromBag, nextRandom } from '@/engine/randomizer.ts'
 import { ALL_TETROMINOES } from '@/engine/tetrominoes.ts';
 import type { SevenBag, Tetromino } from '@/engine/types.ts';
 
-function drawMany(seed: number, count: number): Tetromino[] {
+const drawMany = (seed: number, count: number): Tetromino[] => {
   const pieces: Tetromino[] = [];
   let bag: SevenBag = createSevenBag(seed);
   for (let drawIndex = 0; drawIndex < count; drawIndex += 1) {
@@ -12,7 +12,7 @@ function drawMany(seed: number, count: number): Tetromino[] {
     bag = result.bag;
   }
   return pieces;
-}
+};
 
 describe('nextRandom', () => {
   it('produces values in [0, 1) and is deterministic for a seed', () => {

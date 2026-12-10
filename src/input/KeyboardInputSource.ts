@@ -44,45 +44,45 @@ export interface AutoShiftState {
 export const INITIAL_AUTO_SHIFT: AutoShiftState = { heldDirections: [], heldMilliseconds: 0 };
 
 /** @returns The most recently pressed direction still held, or `undefined` if none is held. */
-export function getActiveDirection(state: AutoShiftState): HorizontalDirection | undefined {
+export const getActiveDirection = (state: AutoShiftState): HorizontalDirection | undefined => {
   return state.heldDirections.at(-1);
-}
+};
 
 /**
  * Records a pressed direction. It becomes the active direction and starts charging from zero.
  * This only tracks timing: the caller sends the first move itself.
  */
-export function pressDirection(
+export const pressDirection = (
   state: AutoShiftState,
   direction: HorizontalDirection,
-): AutoShiftState {
+): AutoShiftState => {
   return {
     heldDirections: [...state.heldDirections.filter((held) => held !== direction), direction],
     heldMilliseconds: 0,
   };
-}
+};
 
 /**
  * Records a released direction. If it was active and the other direction is still held, that
  * one takes over and starts charging from zero.
  */
-export function releaseDirection(
+export const releaseDirection = (
   state: AutoShiftState,
   direction: HorizontalDirection,
-): AutoShiftState {
+): AutoShiftState => {
   const heldDirections = state.heldDirections.filter((held) => held !== direction);
   const activeChanged = getActiveDirection(state) === direction;
   return {
     heldDirections,
     heldMilliseconds: activeChanged ? 0 : state.heldMilliseconds,
   };
-}
+};
 
 /**
  * @returns Automatic repeats due after holding for `heldMilliseconds`; `Infinity` once the
  *   delay has passed if the repeat rate is 0.
  */
-function repeatsAfter(heldMilliseconds: number, handling: HandlingSettings): number {
+const repeatsAfter = (heldMilliseconds: number, handling: HandlingSettings): number => {
   if (heldMilliseconds < handling.delayedAutoShiftMilliseconds) {
     return 0;
   }
@@ -91,7 +91,7 @@ function repeatsAfter(heldMilliseconds: number, handling: HandlingSettings): num
   }
   const repeatingMilliseconds = heldMilliseconds - handling.delayedAutoShiftMilliseconds;
   return Math.floor(repeatingMilliseconds / handling.autoRepeatRateMilliseconds) + 1;
-}
+};
 
 export interface AutoShiftAdvance {
   readonly state: AutoShiftState;
@@ -105,11 +105,11 @@ export interface AutoShiftAdvance {
  * @returns The new state, and how many repeat moves became due during `elapsedMilliseconds`.
  *   The count does not depend on how the time is split into frames.
  */
-export function advanceAutoShift(
+export const advanceAutoShift = (
   state: AutoShiftState,
   elapsedMilliseconds: number,
   handling: HandlingSettings = DEFAULT_HANDLING,
-): AutoShiftAdvance {
+): AutoShiftAdvance => {
   if (state.heldDirections.length === 0 || elapsedMilliseconds <= 0) {
     return { state, moveCount: 0 };
   }
@@ -123,14 +123,14 @@ export function advanceAutoShift(
         : Number.POSITIVE_INFINITY
       : repeatsNow - repeatsBefore;
   return { state: { ...state, heldMilliseconds }, moveCount };
-}
+};
 
 /** Enough moves to cross the board, used when the auto repeat rate is instant. */
 const SLIDE_TO_WALL_MOVES = 10;
 
-function intentForDirection(direction: HorizontalDirection): InputIntent {
+const intentForDirection = (direction: HorizontalDirection): InputIntent => {
   return direction === HorizontalDirection.Left ? InputIntent.MoveLeft : InputIntent.MoveRight;
-}
+};
 
 /**
  * Keyboard controls (arrows + WASD). Listens on the whole window so focus doesn't matter.

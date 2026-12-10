@@ -33,11 +33,11 @@ class ManualScheduler implements FrameScheduler {
   }
 }
 
-function createController() {
+const createController = () => {
   const scheduler = new ManualScheduler();
   const controller = new GameController({ scheduler, createSeed: () => 7 });
   return { scheduler, controller };
-}
+};
 
 describe('GameController as an external store', () => {
   it('keeps the same snapshot until something changes', () => {

@@ -12,7 +12,7 @@ import { GameController } from '@/runtime/GameController.ts';
  * Creates one controller for the component's lifetime and runs its loop while mounted.
  * The game pauses itself when the page is hidden (the player switches tabs or apps).
  */
-export function useGameController(): GameController {
+export const useGameController = (): GameController => {
   const [controller] = useState(() => new GameController());
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export function useGameController(): GameController {
   }, [controller]);
 
   return controller;
-}
+};
 
 /**
  * Subscribes a component to one value from the game state. React re-renders only when that
@@ -47,12 +47,12 @@ export function useGameController(): GameController {
  * // Infinite loop: a new object on every call.
  * useGameSelector(controller, (state) => ({ score: state.score }));
  */
-export function useGameSelector<Selected>(
+export const useGameSelector = <Selected>(
   controller: GameController,
   selector: (state: GameState) => Selected,
-): Selected {
+): Selected => {
   return useSyncExternalStore(controller.subscribe, () => selector(controller.getSnapshot()));
-}
+};
 
 /**
  * Attaches every input device for as long as the component is mounted. All of them stay
@@ -61,10 +61,10 @@ export function useGameSelector<Selected>(
  *
  * @param touchTargetRef - The play area. Must be set by the time effects run.
  */
-export function useInputSources(
+export const useInputSources = (
   controller: GameController,
   touchTargetRef: RefObject<HTMLElement | null>,
-): void {
+): void => {
   useEffect(() => {
     const target = touchTargetRef.current;
     if (target === null) {
@@ -82,13 +82,13 @@ export function useInputSources(
       }
     };
   }, [controller, touchTargetRef]);
-}
+};
 
 /**
  * @returns The best score from earlier games. Updated, and saved to local storage, when a game
  *   ends with a new record. It does not include the game in progress.
  */
-export function useHighScore(controller: GameController): number {
+export const useHighScore = (controller: GameController): number => {
   const [highScore, setHighScore] = useState(() => readHighScore());
 
   useEffect(
@@ -102,25 +102,25 @@ export function useHighScore(controller: GameController): number {
   );
 
   return highScore;
-}
+};
 
 const COARSE_POINTER_QUERY = '(pointer: coarse)';
 
-function subscribeToPointerType(onChange: () => void): () => void {
+const subscribeToPointerType = (onChange: () => void): (() => void) => {
   const query = window.matchMedia(COARSE_POINTER_QUERY);
   query.addEventListener('change', onChange);
   return () => {
     query.removeEventListener('change', onChange);
   };
-}
+};
 
 /**
  * @returns `true` when the primary pointer is a finger. Updates if that changes. For choosing
  *   which control hints to show only: input handling must not depend on it.
  */
-export function useIsTouchPrimary(): boolean {
+export const useIsTouchPrimary = (): boolean => {
   return useSyncExternalStore(
     subscribeToPointerType,
     () => window.matchMedia(COARSE_POINTER_QUERY).matches,
   );
-}
+};

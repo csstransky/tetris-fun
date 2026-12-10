@@ -77,24 +77,24 @@ const SHAPE_DEFINITIONS: Readonly<Record<Tetromino, ShapeDefinition>> = {
   },
 };
 
-function rotateCellClockwise(cell: Position, boundingBoxSize: number): Position {
+const rotateCellClockwise = (cell: Position, boundingBoxSize: number): Position => {
   return { row: cell.column, column: boundingBoxSize - 1 - cell.row };
-}
+};
 
-function rotateShapeClockwise(
+const rotateShapeClockwise = (
   cells: readonly Position[],
   boundingBoxSize: number,
-): readonly Position[] {
+): readonly Position[] => {
   return cells.map((cell) => rotateCellClockwise(cell, boundingBoxSize));
-}
+};
 
 /**
  * Derives all four orientations from the spawn cells. This works because Super Rotation
  * System orientations are true rotations within the bounding box, with no offsets.
  */
-function buildRotations(
+const buildRotations = (
   definition: ShapeDefinition,
-): Readonly<Record<RotationState, readonly Position[]>> {
+): Readonly<Record<RotationState, readonly Position[]>> => {
   const { spawnCells, boundingBoxSize } = definition;
   const right = rotateShapeClockwise(spawnCells, boundingBoxSize);
   const reverse = rotateShapeClockwise(right, boundingBoxSize);
@@ -105,7 +105,7 @@ function buildRotations(
     [RotationState.Reverse]: reverse,
     [RotationState.Left]: left,
   };
-}
+};
 
 const SHAPE_CELLS: Readonly<
   Record<Tetromino, Readonly<Record<RotationState, readonly Position[]>>>
@@ -120,23 +120,26 @@ const SHAPE_CELLS: Readonly<
 };
 
 /** @returns Cells the tetromino occupies, relative to the top-left of its bounding box. */
-export function getShapeCells(tetromino: Tetromino, rotation: RotationState): readonly Position[] {
+export const getShapeCells = (
+  tetromino: Tetromino,
+  rotation: RotationState,
+): readonly Position[] => {
   return SHAPE_CELLS[tetromino][rotation];
-}
+};
 
 /** @returns The board positions the piece covers, which may be outside the board. */
-export function getPieceCells(piece: ActivePiece): readonly Position[] {
+export const getPieceCells = (piece: ActivePiece): readonly Position[] => {
   return getShapeCells(piece.tetromino, piece.rotation).map((cell) => ({
     row: piece.position.row + cell.row,
     column: piece.position.column + cell.column,
   }));
-}
+};
 
 /**
  * @returns The piece in spawn orientation, centred (rounding left) with its bounding box at
  *   `SPAWN_ROW`. It may overlap the stack; the caller checks for block out.
  */
-export function createSpawnPiece(tetromino: Tetromino): ActivePiece {
+export const createSpawnPiece = (tetromino: Tetromino): ActivePiece => {
   const boundingBoxSize = SHAPE_DEFINITIONS[tetromino].boundingBoxSize;
   const column = Math.floor((BOARD_COLUMNS - boundingBoxSize) / 2);
   return {
@@ -144,4 +147,4 @@ export function createSpawnPiece(tetromino: Tetromino): ActivePiece {
     rotation: RotationState.Spawn,
     position: { row: SPAWN_ROW, column },
   };
-}
+};

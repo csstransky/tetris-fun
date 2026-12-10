@@ -59,22 +59,22 @@ const I_KICKS: Readonly<Record<RotationState, KicksForState>> = {
 const NO_KICKS: GuidelineKickTests = [[0, 0]];
 
 /** @returns The orientation one quarter turn from `rotation` in `rotationDirection`. */
-export function getNextRotationState(
+export const getNextRotationState = (
   rotation: RotationState,
   rotationDirection: RotationDirection,
-): RotationState {
+): RotationState => {
   const quarterTurns = rotationDirection === RotationDirection.Clockwise ? 1 : 3;
   return ((rotation + quarterTurns) % 4) as RotationState;
-}
+};
 
 /**
  * @returns The kick tests for rotating `piece` from its current orientation, in the order to
  *   try them, as board offsets (rows grow downward). The first is always no kick.
  */
-export function getKickOffsets(
+export const getKickOffsets = (
   piece: ActivePiece,
   rotationDirection: RotationDirection,
-): readonly Offset[] {
+): readonly Offset[] => {
   const tests =
     piece.tetromino === Tetromino.O
       ? NO_KICKS
@@ -82,7 +82,7 @@ export function getKickOffsets(
           rotationDirection
         ];
   return tests.map(([x, y]) => ({ columnOffset: x, rowOffset: 0 - y }));
-}
+};
 
 export interface RotationResult {
   readonly piece: ActivePiece;
@@ -96,11 +96,11 @@ export interface RotationResult {
  *
  * @returns The rotated piece and the kick used, or `null` when every kick is blocked.
  */
-export function tryRotate(
+export const tryRotate = (
   board: Board,
   piece: ActivePiece,
   rotationDirection: RotationDirection,
-): RotationResult | null {
+): RotationResult | null => {
   const rotation = getNextRotationState(piece.rotation, rotationDirection);
   for (const kickOffset of getKickOffsets(piece, rotationDirection)) {
     const candidate: ActivePiece = {
@@ -116,9 +116,9 @@ export function tryRotate(
     }
   }
   return null;
-}
+};
 
 /** @returns `true` unless the offset is (0, 0), meaning the rotation needed no kick. */
-export function isKicked(kickOffset: Offset): boolean {
+export const isKicked = (kickOffset: Offset): boolean => {
   return kickOffset.rowOffset !== 0 || kickOffset.columnOffset !== 0;
-}
+};

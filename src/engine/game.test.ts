@@ -41,23 +41,23 @@ const softDrop = (isActive: boolean): GameAction => ({
   isActive,
 });
 
-function play(state: GameState, ...actions: GameAction[]): GameState {
+const play = (state: GameState, ...actions: GameAction[]): GameState => {
   return actions.reduce(reduceGame, state);
-}
+};
 
-function startedGame(): GameState {
+const startedGame = (): GameState => {
   return reduceGame(createGame(SEED), start);
-}
+};
 
 /** A running game with a chosen piece and board, for testing one rule in isolation. */
-function playingWith(activePiece: ActivePiece, bottomRows: readonly string[] = []): GameState {
+const playingWith = (activePiece: ActivePiece, bottomRows: readonly string[] = []): GameState => {
   return {
     ...startedGame(),
     board: boardFromRows(bottomRows),
     activePiece,
     lowestRowReached: activePiece.position.row,
   };
-}
+};
 
 /** An O piece resting on the floor in the middle columns. */
 const groundedOPiece: ActivePiece = {

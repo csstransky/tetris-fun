@@ -6,7 +6,7 @@ import { Hud } from '@/components/Hud.tsx';
 import { NextPreview } from '@/components/NextPreview.tsx';
 
 /** The whole game screen. Owns the `GameController` for the page's lifetime. */
-export function App() {
+export const App = () => {
   const controller = useGameController();
   const highScore = useHighScore(controller);
 
@@ -23,4 +23,4 @@ export function App() {
       </main>
     </div>
   );
-}
+};

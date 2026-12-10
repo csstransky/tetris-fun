@@ -41,6 +41,18 @@ export default defineConfig([
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
       'no-restricted-imports': ['error', { patterns: [RELATIVE_IMPORT, ENGINE_INTERNALS_IMPORT] }],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'FunctionDeclaration',
+          message: 'Use a const arrow function: `const name = (...) => { ... };`',
+        },
+        {
+          selector:
+            'FunctionExpression:not(MethodDefinition > FunctionExpression, Property[method=true] > FunctionExpression, Property[kind=/^(get|set)$/] > FunctionExpression)',
+          message: 'Use an arrow function.',
+        },
+      ],
     },
   },
 

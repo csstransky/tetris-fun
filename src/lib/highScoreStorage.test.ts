@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HIGH_SCORE_STORAGE_KEY, readHighScore, saveHighScore } from '@/lib/highScoreStorage.ts';
 import type { KeyValueStorage } from '@/lib/highScoreStorage.ts';
 
-function createMemoryStorage(initial: Record<string, string> = {}): KeyValueStorage {
+const createMemoryStorage = (initial: Record<string, string> = {}): KeyValueStorage => {
   const values = new Map(Object.entries(initial));
   return {
     getItem: (key) => values.get(key) ?? null,
@@ -10,7 +10,7 @@ function createMemoryStorage(initial: Record<string, string> = {}): KeyValueStor
       values.set(key, value);
     },
   };
-}
+};
 
 describe('readHighScore', () => {
   it('returns 0 when nothing is stored or storage is unavailable', () => {

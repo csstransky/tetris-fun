@@ -8,14 +8,14 @@ import {
 import { RotationState, Tetromino } from '@/engine/types.ts';
 import type { Position, Tetromino as TetrominoType } from '@/engine/types.ts';
 
-function picture(cells: readonly Position[], size: number): string[] {
+const picture = (cells: readonly Position[], size: number): string[] => {
   const rows = Array.from({ length: size }, () => Array.from({ length: size }, () => '.'));
   for (const cell of cells) {
     const row = rows[cell.row];
     if (row !== undefined) row[cell.column] = '#';
   }
   return rows.map((row) => row.join(''));
-}
+};
 
 describe('tetromino shapes', () => {
   it('defines all seven tetrominoes with four cells in every orientation', () => {

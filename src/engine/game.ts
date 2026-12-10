@@ -36,7 +36,7 @@ const NO_EVENTS: readonly GameEvent[] = [];
  *
  * @param seed - Fixes the whole piece sequence: the same seed and actions give the same game.
  */
-export function createGame(seed: number): GameState {
+export const createGame = (seed: number): GameState => {
   let bag = createSevenBag(seed);
   const upcomingPieces: Tetromino[] = [];
   for (let previewIndex = 0; previewIndex < NEXT_PREVIEW_COUNT; previewIndex += 1) {
@@ -61,7 +61,7 @@ export function createGame(seed: number): GameState {
     lowestRowReached: 0,
     events: NO_EVENTS,
   };
-}
+};
 
 /**
  * The whole game as a pure function.
@@ -72,7 +72,7 @@ export function createGame(seed: number): GameState {
  * const next = reduceGame(state, { type: GameActionType.Tick, elapsedMilliseconds: 16 });
  * if (next !== state) redraw(next);
  */
-export function reduceGame(state: GameState, action: GameAction): GameState {
+export const reduceGame = (state: GameState, action: GameAction): GameState => {
   switch (action.type) {
     case GameActionType.Start:
       return state.status === GameStatus.Ready
@@ -91,10 +91,10 @@ export function reduceGame(state: GameState, action: GameAction): GameState {
     case GameActionType.HardDrop:
       return hardDrop(state);
   }
-}
+};
 
 /** @returns Where `piece` would land if hard-dropped. Drawn as the ghost piece. */
-export function getGhostPiece(board: Board, piece: ActivePiece): ActivePiece {
+export const getGhostPiece = (board: Board, piece: ActivePiece): ActivePiece => {
   let landed = piece;
   for (;;) {
     const lower = moveBy(landed, 1, 0);
@@ -103,25 +103,25 @@ export function getGhostPiece(board: Board, piece: ActivePiece): ActivePiece {
     }
     landed = lower;
   }
-}
+};
 
-function moveBy(piece: ActivePiece, rowOffset: number, columnOffset: number): ActivePiece {
+const moveBy = (piece: ActivePiece, rowOffset: number, columnOffset: number): ActivePiece => {
   return {
     ...piece,
     position: { row: piece.position.row + rowOffset, column: piece.position.column + columnOffset },
   };
-}
+};
 
-function isGrounded(board: Board, piece: ActivePiece): boolean {
+const isGrounded = (board: Board, piece: ActivePiece): boolean => {
   return collides(board, moveBy(piece, 1, 0));
-}
+};
 
 /** @returns The active piece while `Playing`, otherwise `null` so input is ignored. */
-function getControllablePiece(state: GameState): ActivePiece | null {
+const getControllablePiece = (state: GameState): ActivePiece | null => {
   return state.status === GameStatus.Playing ? state.activePiece : null;
-}
+};
 
-function togglePause(state: GameState): GameState {
+const togglePause = (state: GameState): GameState => {
   switch (state.status) {
     case GameStatus.Playing:
       return { ...state, status: GameStatus.Paused, isSoftDropActive: false, events: NO_EVENTS };
@@ -131,13 +131,13 @@ function togglePause(state: GameState): GameState {
     case GameStatus.GameOver:
       return state;
   }
-}
+};
 
 /**
  * Turns soft drop on or off. Either way the gravity timer restarts, so time banked at one speed
  * is never spent at the other.
  */
-function setSoftDrop(state: GameState, isActive: boolean): GameState {
+const setSoftDrop = (state: GameState, isActive: boolean): GameState => {
   if (state.isSoftDropActive === isActive) {
     return state;
   }
@@ -147,9 +147,9 @@ function setSoftDrop(state: GameState, isActive: boolean): GameState {
     gravityElapsedMilliseconds: 0,
     events: NO_EVENTS,
   };
-}
+};
 
-function tick(state: GameState, elapsedMilliseconds: number): GameState {
+const tick = (state: GameState, elapsedMilliseconds: number): GameState => {
   const piece = getControllablePiece(state);
   if (piece === null || elapsedMilliseconds <= 0) {
     return state;
@@ -193,9 +193,9 @@ function tick(state: GameState, elapsedMilliseconds: number): GameState {
     lockDelayElapsedMilliseconds: 0,
     events: NO_EVENTS,
   });
-}
+};
 
-function move(state: GameState, direction: HorizontalDirection): GameState {
+const move = (state: GameState, direction: HorizontalDirection): GameState => {
   const piece = getControllablePiece(state);
   if (piece === null) {
     return state;
@@ -206,9 +206,9 @@ function move(state: GameState, direction: HorizontalDirection): GameState {
     return state;
   }
   return applyPlayerMovement(state, piece, moved, NO_EVENTS);
-}
+};
 
-function rotate(state: GameState, rotationDirection: RotationDirection): GameState {
+const rotate = (state: GameState, rotationDirection: RotationDirection): GameState => {
   const piece = getControllablePiece(state);
   if (piece === null) {
     return state;
@@ -221,9 +221,9 @@ function rotate(state: GameState, rotationDirection: RotationDirection): GameSta
     ? [{ type: GameEventType.WallKick, kickOffset: result.kickOffset }]
     : NO_EVENTS;
   return applyPlayerMovement(state, piece, result.piece, events);
-}
+};
 
-function hardDrop(state: GameState): GameState {
+const hardDrop = (state: GameState): GameState => {
   const piece = getControllablePiece(state);
   if (piece === null) {
     return state;
@@ -238,7 +238,7 @@ function hardDrop(state: GameState): GameState {
     },
     [{ type: GameEventType.HardDrop, rowsDropped }],
   );
-}
+};
 
 /**
  * Applies a successful move or rotation. While the piece rests on the stack, each one restarts
@@ -246,12 +246,12 @@ function hardDrop(state: GameState): GameState {
  *
  * @param previousPiece - The piece before the movement; resets only count if it was grounded.
  */
-function applyPlayerMovement(
+const applyPlayerMovement = (
   state: GameState,
   previousPiece: ActivePiece,
   movedPiece: ActivePiece,
   events: readonly GameEvent[],
-): GameState {
+): GameState => {
   const shouldResetLockDelay =
     isGrounded(state.board, previousPiece) && state.lockResetCount < MAXIMUM_LOCK_RESETS;
   return trackLowestRow({
@@ -261,16 +261,16 @@ function applyPlayerMovement(
     lockResetCount: shouldResetLockDelay ? state.lockResetCount + 1 : state.lockResetCount,
     events,
   });
-}
+};
 
 /** Reaching a new lowest row gives the piece a fresh set of lock-delay resets. */
-function trackLowestRow(state: GameState): GameState {
+const trackLowestRow = (state: GameState): GameState => {
   const row = state.activePiece?.position.row;
   if (row === undefined || row <= state.lowestRowReached) {
     return state;
   }
   return { ...state, lowestRowReached: row, lockResetCount: 0, lockDelayElapsedMilliseconds: 0 };
-}
+};
 
 /**
  * Locks the active piece into the board, clears lines, scores them and spawns the next piece.
@@ -279,7 +279,7 @@ function trackLowestRow(state: GameState): GameState {
  *
  * @param events - Events from the action that caused the lock, emitted before `PieceLocked`.
  */
-function lockActivePiece(state: GameState, events: readonly GameEvent[]): GameState {
+const lockActivePiece = (state: GameState, events: readonly GameEvent[]): GameState => {
   const piece = state.activePiece;
   if (piece === null) {
     return state;
@@ -317,7 +317,7 @@ function lockActivePiece(state: GameState, events: readonly GameEvent[]): GameSt
     },
     lockEvents,
   );
-}
+};
 
 /**
  * Moves the first upcoming piece onto the board and deals a new one into the preview.
@@ -326,7 +326,7 @@ function lockActivePiece(state: GameState, events: readonly GameEvent[]): GameSt
  *
  * @throws Error if the preview queue is empty, which would mean a broken state.
  */
-function spawnNextPiece(state: GameState, events: readonly GameEvent[]): GameState {
+const spawnNextPiece = (state: GameState, events: readonly GameEvent[]): GameState => {
   const [nextTetromino, ...remainingUpcoming] = state.upcomingPieces;
   if (nextTetromino === undefined) {
     throw new Error('The upcoming piece queue is empty');
@@ -348,13 +348,13 @@ function spawnNextPiece(state: GameState, events: readonly GameEvent[]): GameSta
     return endGame({ ...spawned, activePiece: null }, events);
   }
   return { ...spawned, activePiece: piece, events };
-}
+};
 
-function endGame(state: GameState, events: readonly GameEvent[]): GameState {
+const endGame = (state: GameState, events: readonly GameEvent[]): GameState => {
   return {
     ...state,
     status: GameStatus.GameOver,
     isSoftDropActive: false,
     events: [...events, { type: GameEventType.GameOver }],
   };
-}
+};

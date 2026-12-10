@@ -14,17 +14,17 @@ interface StatProps {
   readonly value: number;
 }
 
-function Stat({ label, value }: StatProps) {
+const Stat = ({ label, value }: StatProps) => {
   return (
     <div className={styles.stat}>
       <dt className={styles.label}>{label}</dt>
       <dd className={styles.value}>{value.toLocaleString()}</dd>
     </div>
   );
-}
+};
 
 /** Score, level, lines and best score, plus a pause button for touch players. */
-export function Hud({ controller, highScore }: HudProps) {
+export const Hud = ({ controller, highScore }: HudProps) => {
   const score = useGameSelector(controller, (state) => state.score);
   const level = useGameSelector(controller, (state) => state.level);
   const lines = useGameSelector(controller, (state) => state.totalLinesCleared);
@@ -53,4 +53,4 @@ export function Hud({ controller, highScore }: HudProps) {
       </button>
     </div>
   );
-}
+};

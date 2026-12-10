@@ -8,7 +8,7 @@ interface OverlayProps {
 }
 
 /** Start, pause and game-over screens shown on top of the board. */
-export function Overlay({ controller }: OverlayProps) {
+export const Overlay = ({ controller }: OverlayProps) => {
   const status = useGameSelector(controller, (state) => state.status);
   const score = useGameSelector(controller, (state) => state.score);
   const isTouchPrimary = useIsTouchPrimary();
@@ -60,4 +60,4 @@ export function Overlay({ controller }: OverlayProps) {
         </div>
       );
   }
-}
+};

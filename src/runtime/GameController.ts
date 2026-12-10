@@ -36,9 +36,9 @@ export interface GameControllerOptions {
   readonly createSeed?: () => number;
 }
 
-function createRandomSeed(): number {
+const createRandomSeed = (): number => {
   return Math.floor(Math.random() * 2 ** 32);
-}
+};
 
 /**
  * Owns the game state outside React and runs the game loop.

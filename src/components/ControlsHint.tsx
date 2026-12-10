@@ -18,7 +18,7 @@ const TOUCH_CONTROLS: readonly (readonly [gesture: string, action: string])[] = 
 ];
 
 /** A legend for whichever controls fit the player's primary pointer. Display only. */
-export function ControlsHint() {
+export const ControlsHint = () => {
   const isTouchPrimary = useIsTouchPrimary();
   const controls = isTouchPrimary ? TOUCH_CONTROLS : KEYBOARD_CONTROLS;
 
@@ -35,4 +35,4 @@ export function ControlsHint() {
       </dl>
     </section>
   );
-}
+};

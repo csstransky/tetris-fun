@@ -12,7 +12,7 @@ import type { Board, Cell } from '@/engine/types.ts';
  * @example
  * boardFromRows(['#########.', '##########']); // a full bottom row, a gap at the right above it
  */
-export function boardFromRows(bottomRows: readonly string[]): Board {
+export const boardFromRows = (bottomRows: readonly string[]): Board => {
   const board = createEmptyBoard().map((row) => [...row]);
   const firstRowIndex = TOTAL_ROWS - bottomRows.length;
   bottomRows.forEach((picture, pictureIndex) => {
@@ -29,9 +29,9 @@ export function boardFromRows(bottomRows: readonly string[]): Board {
     }
   });
   return board;
-}
+};
 
 /** @returns One string per row: `.` for empty, otherwise the tetromino letter. */
-export function boardToRows(board: Board): string[] {
+export const boardToRows = (board: Board): string[] => {
   return board.map((row) => row.map((cell) => cell ?? '.').join(''));
-}
+};
