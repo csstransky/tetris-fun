@@ -12,10 +12,12 @@ const KEYBOARD_CONTROLS: readonly (readonly [keys: string, action: string])[] = 
 ];
 
 const TOUCH_CONTROLS: readonly (readonly [gesture: string, action: string])[] = [
-  ['Tap left, right', 'Move'],
-  ['Tap top', 'Rotate right'],
-  ['Tap bottom', 'Rotate left'],
-  ['Swipe down', 'Hard drop'],
+  ['Drag sideways', 'Move'],
+  ['Drag down', 'Soft drop'],
+  ['Flick down', 'Hard drop'],
+  ['Tap right half', 'Rotate right'],
+  ['Tap left half', 'Rotate left'],
+  ['Flick up', 'Hold'],
 ];
 
 /** A legend for whichever controls fit the player's primary pointer. Display only. */

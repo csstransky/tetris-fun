@@ -6,6 +6,7 @@ import type { InputSource } from '@/input/InputSource.ts';
 import { KeyboardInputSource } from '@/input/KeyboardInputSource.ts';
 import { TouchInputSource } from '@/input/TouchInputSource.ts';
 import { readHighScore, saveHighScore } from '@/lib/highScoreStorage.ts';
+import { measureColumnWidth } from '@/render/PixelArtRenderer.ts';
 import { GameController } from '@/runtime/GameController.ts';
 
 /**
@@ -60,17 +61,23 @@ export const useGameSelector = <Selected>(
  * the device type.
  *
  * @param touchTargetRef - The play area. Must be set by the time effects run.
+ * @param boardCanvasRef - The board canvas, measured so a dragged piece follows the finger.
  */
 export const useInputSources = (
   controller: GameController,
   touchTargetRef: RefObject<HTMLElement | null>,
+  boardCanvasRef: RefObject<HTMLCanvasElement | null>,
 ): void => {
   useEffect(() => {
     const target = touchTargetRef.current;
     if (target === null) {
       return;
     }
-    const sources: InputSource[] = [new KeyboardInputSource(), new TouchInputSource()];
+    const columnWidth = (): number => {
+      const canvas = boardCanvasRef.current;
+      return canvas === null ? 0 : measureColumnWidth(canvas);
+    };
+    const sources: InputSource[] = [new KeyboardInputSource(), new TouchInputSource(columnWidth)];
     const detachAll = sources.map((source) =>
       source.attach(target, (intent) => {
         controller.handleIntent(intent);
@@ -81,7 +88,7 @@ export const useInputSources = (
         detach();
       }
     };
-  }, [controller, touchTargetRef]);
+  }, [controller, touchTargetRef, boardCanvasRef]);
 };
 
 /**

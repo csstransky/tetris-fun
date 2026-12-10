@@ -41,7 +41,7 @@ export const GameCanvas = ({ controller }: GameCanvasProps) => {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  useInputSources(controller, surfaceRef);
+  useInputSources(controller, surfaceRef, canvasRef);
 
   useEffect(() => {
     const surface = surfaceRef.current;
