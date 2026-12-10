@@ -60,6 +60,8 @@ The look is NES-era 8-bit art: chunky pixels, dark outlines and a single shine, 
 - **The board is drawn at its native 176×336 art pixels** into an off-screen canvas, enlarged by the next whole number with smoothing off, then smoothly shrunk to fill the space ("sharp bilinear", as emulators do). Art pixels stay square and sharp at any size, the board always fills the available height, and the result is exact whenever the scale is a whole number. Scale is measured in device pixels, and the canvas re-sizes when the device pixel ratio changes (zoom, moving between monitors).
 - **The page background is a daytime forest** in NES style: one flat NES-cyan sky, long slanted cloud banks with stair-stepped edges and a pale rim, faceted snowy mountains, a band of teal silhouette pines, and big near pines that are black inside with drooping green needle strokes, over lime grass and cobbled dirt. Colours come mostly from the NES palette. Writing a landscape out pixel by pixel would be unwieldy, so pines, mountains and clouds come from small generators in `src/graphics/generators.ts` (a pine is a width, height, tier count and seed); repeatable noise makes them look hand-placed while staying identical on every load. `src/render/landscape.ts` stacks the layers into one strip 128 art pixels wide that repeats along the bottom of the page at 4× on every screen size, with the sky colour continuing above it on tall screens.
 - **The HUD is DOM**, framed with the same sprites through CSS `border-image` and `image-rendering: pixelated`, in Press Start 2P (OFL-licensed, self-hosted through `@fontsource`). Font sizes stay multiples of 8px, the font's pixel grid.
+- **Layout follows the Guideline**: Hold top-left of the board, Next on the right with the soonest piece first. Preview pieces sit centred in a fixed 4 × 2 cell slot, so every piece gets the same room. Wide screens show five next pieces (the first at full size, the rest at half), small screens three.
+- **The controls legend is drawn as key caps.** `KEY_CAP` in `src/graphics/sprites/keys.ts` is one small sprite cut with uneven slices (a deeper bottom for the key's front wall), published with its slice as `--key-cap-slice`, so `border-image` stretches it to any key width, from a letter to the space bar. Arrow keys use arrow sprites; the space bar's name is faint grey because real space bars carry no legend. A test checks the legend against the real key bindings.
 - **PixiJS was not needed.** Canvas 2D draws a frame in well under a millisecond, so a WebGL renderer would add weight without a visible gain.
 
 ### Rules
@@ -67,6 +69,7 @@ The look is NES-era 8-bit art: chunky pixels, dark outlines and a single shine, 
 - **7-bag randomizer**: each bag of seven contains every piece once, preventing long droughts and floods.
 - **Super Rotation System (SRS)** with the standard JLSTZ and I wall-kick tables.
 - **Lock delay** 500 ms with up to 15 move/rotate resets (the Guideline's "extended placement").
+- **Hold**: one slot. Holding sets the falling piece aside and brings back the held one (or the next piece, the first time) at the top in spawn orientation. Allowed once per piece, until it locks; the Hold box greys out meanwhile. A held piece that cannot spawn is a block out.
 - **Scoring**: 100 / 300 / 500 / 800 × level for 1–4 lines; soft drop +1 per row, hard drop +2 per row; level up every 10 lines; Guideline gravity curve.
 
 ### Handling (held keys)
@@ -76,5 +79,18 @@ The look is NES-era 8-bit art: chunky pixels, dark outlines and a single shine, 
 | Left / right      | Delayed auto shift (DAS) then auto repeat rate (ARR); the most recently pressed direction wins | DAS 167 ms, ARR 33 ms | `KeyboardInputSource`  |
 | Soft drop         | Gravity runs `softDropFactor` times faster while held; lock delay still applies on landing     | 20×                   | engine (`SetSoftDrop`) |
 | Rotate, hard drop | No repeat; each needs a fresh press                                                            | —                     | `KeyboardInputSource`  |
+
+Keys follow the Guideline defaults (arrows, Space, Z / X rotate, C / Shift hold) with WASD and Q as alternates. Ctrl is left out of rotation because browsers reserve Ctrl shortcuts (Ctrl+W closes the tab).
+
+### Touch
+
+Modelled on the swipe controls of the official Tetris mobile app. Each finger is tracked on its own, so one can drag while another taps.
+
+| Gesture                    | Behaviour                                                                                  | Threshold                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| Drag sideways              | One move per board column the finger travels, so the piece follows the finger              | One column, measured from the canvas      |
+| Drag down                  | Soft drop while the finger stays at least a column below where it landed                   | One column                                |
+| Flick down / up            | Hard drop / hold, judged on the last 100 ms only, so a slow drag that stops is not a flick | ≥ 0.6 px/ms over ≥ 24 px, mostly vertical |
+| Tap right half / left half | Rotate clockwise / counter-clockwise                                                       | Moves ≤ 16 px and lifts within 400 ms     |
 
 DAS/ARR are input-device timing, so they live in the input layer. Gravity is a game rule, so soft drop is an engine action.

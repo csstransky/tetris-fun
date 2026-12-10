@@ -12,14 +12,14 @@ Future requirements, roughly in priority order. Check this list before adding sc
 
 ## Gameplay
 
-- Hold piece.
 - T-spin detection, combos and back-to-back bonuses.
 - Lock delay that shrinks at higher levels.
 - Handling settings panel (DAS / ARR / soft drop factor), saved to `localStorage`.
+- 180° rotation with SRS+ kicks, as in TETR.IO. Not in the Guideline; its usual key (A) is taken by WASD, so it needs a free key such as E.
 
 ## Mobile
 
-- Press and hold the bottom zone to soft drop.
+- Touch sensitivity setting (drag step and flick speed), saved to `localStorage`.
 
 ## Audio
 
