@@ -4,6 +4,13 @@ Just a fun little Tetris game, playable in the browser on desktop and mobile.
 
 Built with React 19, Vite 8 and strict TypeScript, with a pure, fully unit-tested game engine.
 
+**Play it:** https://tetris-fun-tau.vercel.app/
+
+<p>
+  <img src="docs/screenshots/playing.png" alt="Desktop: the board mid-game with score, next pieces and controls beside it" width="560">
+  <img src="docs/screenshots/mobile-playing.png" alt="Phone: the board filling the screen under a compact score bar" width="190">
+</p>
+
 ## Controls
 
 | Action                   | Keyboard  | Touch                             |
