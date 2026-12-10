@@ -24,7 +24,10 @@ const Stat = ({ label, value }: StatProps) => {
   );
 };
 
-/** Score, level, lines and best score, plus a pause button for touch players. */
+/**
+ * Score, level, lines and best score, plus a pause button for touch players. Renders the two as
+ * siblings in grid areas `stats` and `pause`, so the page layout decides where each one goes.
+ */
 export const Hud = ({ controller, highScore }: HudProps) => {
   const score = useGameSelector(controller, (state) => state.score);
   const level = useGameSelector(controller, (state) => state.level);
@@ -35,7 +38,7 @@ export const Hud = ({ controller, highScore }: HudProps) => {
   const isPaused = status === GameStatus.Paused;
 
   return (
-    <div className={styles.hud}>
+    <>
       <dl className={`${frames.panel} ${styles.stats}`}>
         <Stat label="Score" value={score} />
         <Stat label="Best" value={Math.max(highScore, score)} />
@@ -53,6 +56,6 @@ export const Hud = ({ controller, highScore }: HudProps) => {
       >
         <span className={isPaused ? styles.playIcon : styles.pauseIcon} />
       </button>
-    </div>
+    </>
   );
 };

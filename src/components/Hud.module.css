@@ -1,13 +1,8 @@
-.hud {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
 .stats {
+  grid-area: stats;
   display: grid;
   grid-template-columns: repeat(2, auto);
-  gap: 4px 16px;
+  gap: 4px 8px;
   margin: 0;
   min-width: 0;
 }
@@ -25,6 +20,7 @@
 }
 
 .pauseButton {
+  grid-area: pause;
   display: grid;
   place-items: center;
   width: 48px;
@@ -48,12 +44,6 @@
 }
 
 @media (min-width: 800px) {
-  .hud {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
-  }
-
   .stats {
     grid-template-columns: auto;
     gap: 16px;
@@ -68,6 +58,7 @@
   }
 
   .pauseButton {
+    justify-self: start;
     width: 64px;
     height: 64px;
   }

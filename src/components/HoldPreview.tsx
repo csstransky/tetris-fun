@@ -1,0 +1,37 @@
+import { InputIntent } from '@/input/InputSource.ts';
+import { useGameSelector } from '@/hooks/useGame.ts';
+import type { GameController } from '@/runtime/GameController.ts';
+import frames from '@/components/PixelFrame.module.css';
+import styles from '@/components/HoldPreview.module.css';
+import { PieceSlot } from '@/components/PiecePreview.tsx';
+
+interface HoldPreviewProps {
+  readonly controller: GameController;
+}
+
+/**
+ * The held piece, greyed out while it can't be swapped back in. The whole panel is a button, so
+ * touch players can tap it to hold; it stays out of the tab order because keyboard players have
+ * their own hold keys.
+ */
+export const HoldPreview = ({ controller }: HoldPreviewProps) => {
+  const heldPiece = useGameSelector(controller, (state) => state.heldPiece);
+  const isHoldAvailable = useGameSelector(controller, (state) => state.isHoldAvailable);
+
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      className={`${frames.panel} ${styles.hold}`}
+      aria-label={heldPiece === null ? 'Hold piece' : `Hold piece, holding ${heldPiece}`}
+      onClick={() => {
+        controller.handleIntent(InputIntent.Hold);
+      }}
+    >
+      <span className={frames.heading}>Hold</span>
+      <span className={isHoldAvailable ? undefined : styles.unavailable}>
+        <PieceSlot tetromino={heldPiece} />
+      </span>
+    </button>
+  );
+};

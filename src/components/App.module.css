@@ -1,4 +1,7 @@
-/* Mobile first: scores and the next pieces side by side on top, the board filling the rest. */
+/*
+ * Mobile first: a top bar with the held piece over the pause button, the scores and the next
+ * pieces, and the board filling the rest.
+ */
 .app {
   display: grid;
   grid-template-areas:
@@ -15,6 +18,15 @@
 .status {
   grid-area: status;
   min-width: 0;
+  display: grid;
+  grid-template-areas:
+    'hold stats'
+    'pause stats';
+  grid-template-columns: auto auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  justify-content: start;
+  gap: 8px;
 }
 
 .upcoming {
@@ -25,8 +37,9 @@
 }
 
 .title {
+  grid-area: title;
   display: none;
-  margin: 0 0 24px;
+  margin: 0 0 8px;
   color: var(--color-accent);
   font-size: 24px;
   font-weight: 400;
@@ -59,8 +72,18 @@
     padding: 24px;
   }
 
+  /* The title, the held piece, the scores and the pause button stacked, all one width. */
   .status {
     justify-self: end;
+    grid-template-areas:
+      'title'
+      'hold'
+      'stats'
+      'pause';
+    grid-template-columns: auto;
+    grid-template-rows: auto;
+    align-content: start;
+    gap: 16px;
   }
 
   .upcoming {

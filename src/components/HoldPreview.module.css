@@ -1,0 +1,25 @@
+.hold {
+  --preview-cell-size: 8px;
+  grid-area: hold;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Same treatment as a disabled button: the piece is there but can't be used yet. */
+.unavailable {
+  filter: grayscale(1) brightness(0.6);
+}
+
+@media (min-width: 800px) {
+  .hold {
+    --preview-cell-size: 32px;
+    gap: 16px;
+  }
+}
