@@ -120,6 +120,33 @@ export default defineConfig([
     },
   },
 
+  // Architecture boundary: graphics are pure data, describing how things look without drawing them.
+  {
+    files: ['src/graphics/**/*.ts'],
+    languageOptions: {
+      globals: {},
+    },
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            RELATIVE_IMPORT,
+            ENGINE_INTERNALS_IMPORT,
+            {
+              regex: '^(react|react-dom)(/.*)?$',
+              message: 'Graphics are pure data. Draw them in render/ or show them in components/.',
+            },
+            {
+              regex: '^@/(?!engine/|graphics/)',
+              message: 'Graphics may import only from src/engine/index.ts and src/graphics/.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   {
     files: ['**/*.js'],
     extends: [javascript.configs.recommended],
