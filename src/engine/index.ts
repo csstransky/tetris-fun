@@ -1,10 +1,11 @@
 /**
- * Public API of the game engine. Code outside `engine/` imports from here only.
+ * Public API of the game engine. Code outside `engine/` imports from here only (enforced by
+ * ESLint).
  *
  * @packageDocumentation
  */
-export * from './types.ts';
-export * from './constants.ts';
-export { createGame, reduceGame, getGhostPiece } from './game.ts';
-export { getCell } from './board.ts';
-export { getPieceCells, getShapeCells } from './tetrominoes.ts';
+export * from '@/engine/types.ts';
+export * from '@/engine/constants.ts';
+export { createGame, reduceGame, getGhostPiece } from '@/engine/game.ts';
+export { getCell } from '@/engine/board.ts';
+export { getPieceCells, getShapeCells } from '@/engine/tetrominoes.ts';

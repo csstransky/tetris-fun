@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { clearCompletedLines, collides, createEmptyBoard, getCell, mergePiece } from './board.ts';
-import { BOARD_COLUMNS, TOTAL_ROWS } from './constants.ts';
-import { boardFromRows, boardToRows } from './testHelpers.ts';
-import { RotationState, Tetromino } from './types.ts';
-import type { ActivePiece } from './types.ts';
+import {
+  clearCompletedLines,
+  collides,
+  createEmptyBoard,
+  getCell,
+  mergePiece,
+} from '@/engine/board.ts';
+import { BOARD_COLUMNS, TOTAL_ROWS } from '@/engine/constants.ts';
+import { boardFromRows, boardToRows } from '@/engine/testHelpers.ts';
+import { RotationState, Tetromino } from '@/engine/types.ts';
+import type { ActivePiece } from '@/engine/types.ts';
 
 const oPieceAt = (row: number, column: number): ActivePiece => ({
   tetromino: Tetromino.O,

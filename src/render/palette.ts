@@ -1,4 +1,4 @@
-import type { Tetromino } from '../engine/index.ts';
+import type { Tetromino } from '@/engine/index.ts';
 
 /** Standard guideline colours, one CSS colour per tetromino. */
 export const TETROMINO_COLORS: Readonly<Record<Tetromino, string>> = {

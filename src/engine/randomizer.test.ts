@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createSevenBag, drawFromBag, nextRandom } from './randomizer.ts';
-import { ALL_TETROMINOES } from './tetrominoes.ts';
-import type { SevenBag, Tetromino } from './types.ts';
+import { createSevenBag, drawFromBag, nextRandom } from '@/engine/randomizer.ts';
+import { ALL_TETROMINOES } from '@/engine/tetrominoes.ts';
+import type { SevenBag, Tetromino } from '@/engine/types.ts';
 
 function drawMany(seed: number, count: number): Tetromino[] {
   const pieces: Tetromino[] = [];

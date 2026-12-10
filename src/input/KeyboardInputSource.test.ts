@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { HorizontalDirection } from '../engine/index.ts';
-import type { HandlingSettings } from '../engine/index.ts';
+import { HorizontalDirection } from '@/engine/index.ts';
+import type { HandlingSettings } from '@/engine/index.ts';
 import {
   INITIAL_AUTO_SHIFT,
   advanceAutoShift,
   getActiveDirection,
   pressDirection,
   releaseDirection,
-} from './KeyboardInputSource.ts';
-import type { AutoShiftState } from './KeyboardInputSource.ts';
+} from '@/input/KeyboardInputSource.ts';
+import type { AutoShiftState } from '@/input/KeyboardInputSource.ts';
 
 const handling: HandlingSettings = {
   delayedAutoShiftMilliseconds: 167,

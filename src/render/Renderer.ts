@@ -1,4 +1,4 @@
-import type { GameState } from '../engine/index.ts';
+import type { GameState } from '@/engine/index.ts';
 
 /**
  * The contract every renderer implements. The game only ever talks to this interface, so the

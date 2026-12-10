@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { GameEventType, GameStatus } from '../engine/index.ts';
-import { InputIntent } from '../input/InputSource.ts';
-import { GameController, MAXIMUM_FRAME_MILLISECONDS } from './GameController.ts';
-import type { FrameScheduler } from './GameController.ts';
+import { GameEventType, GameStatus } from '@/engine/index.ts';
+import { InputIntent } from '@/input/InputSource.ts';
+import { GameController, MAXIMUM_FRAME_MILLISECONDS } from '@/runtime/GameController.ts';
+import type { FrameScheduler } from '@/runtime/GameController.ts';
 
 /** A scheduler the test advances by hand instead of waiting for real animation frames. */
 class ManualScheduler implements FrameScheduler {

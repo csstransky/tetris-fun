@@ -1,12 +1,12 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { RefObject } from 'react';
-import { GameEventType } from '../engine/index.ts';
-import type { GameState } from '../engine/index.ts';
-import type { InputSource } from '../input/InputSource.ts';
-import { KeyboardInputSource } from '../input/KeyboardInputSource.ts';
-import { TouchInputSource } from '../input/TouchInputSource.ts';
-import { readHighScore, saveHighScore } from '../lib/highScoreStorage.ts';
-import { GameController } from '../runtime/GameController.ts';
+import { GameEventType } from '@/engine/index.ts';
+import type { GameState } from '@/engine/index.ts';
+import type { InputSource } from '@/input/InputSource.ts';
+import { KeyboardInputSource } from '@/input/KeyboardInputSource.ts';
+import { TouchInputSource } from '@/input/TouchInputSource.ts';
+import { readHighScore, saveHighScore } from '@/lib/highScoreStorage.ts';
+import { GameController } from '@/runtime/GameController.ts';
 
 /**
  * Creates one controller for the component's lifetime and runs its loop while mounted.

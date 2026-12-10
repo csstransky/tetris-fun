@@ -1,7 +1,7 @@
-import { GameStatus } from '../engine/index.ts';
-import { useGameSelector, useIsTouchPrimary } from '../hooks/useGame.ts';
-import type { GameController } from '../runtime/GameController.ts';
-import styles from './Overlay.module.css';
+import { GameStatus } from '@/engine/index.ts';
+import { useGameSelector, useIsTouchPrimary } from '@/hooks/useGame.ts';
+import type { GameController } from '@/runtime/GameController.ts';
+import styles from '@/components/Overlay.module.css';
 
 interface OverlayProps {
   readonly controller: GameController;

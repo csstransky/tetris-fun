@@ -1,5 +1,5 @@
-import { InputIntent } from './InputSource.ts';
-import type { DetachInput, InputSource, IntentHandler } from './InputSource.ts';
+import { InputIntent } from '@/input/InputSource.ts';
+import type { DetachInput, InputSource, IntentHandler } from '@/input/InputSource.ts';
 
 /** A point in viewport CSS pixels, as in `PointerEvent.clientX` / `clientY`. */
 export interface ScreenPoint {

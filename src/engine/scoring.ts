@@ -3,7 +3,7 @@ import {
   LINES_PER_LEVEL,
   MAXIMUM_GRAVITY_LEVEL,
   STARTING_LEVEL,
-} from './constants.ts';
+} from '@/engine/constants.ts';
 
 /**
  * @param clearedLineCount - Lines cleared by a single piece, 0 to 4.

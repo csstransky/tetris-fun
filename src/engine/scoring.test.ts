@@ -3,7 +3,7 @@ import {
   gravityIntervalMilliseconds,
   levelForTotalLines,
   scoreForClearedLines,
-} from './scoring.ts';
+} from '@/engine/scoring.ts';
 
 describe('scoreForClearedLines', () => {
   it.each([

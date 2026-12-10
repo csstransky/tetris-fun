@@ -1,9 +1,9 @@
-import { RotationState, getShapeCells } from '../engine/index.ts';
-import type { Tetromino } from '../engine/index.ts';
-import { useGameSelector } from '../hooks/useGame.ts';
-import { TETROMINO_COLORS } from '../render/palette.ts';
-import type { GameController } from '../runtime/GameController.ts';
-import styles from './NextPreview.module.css';
+import { RotationState, getShapeCells } from '@/engine/index.ts';
+import type { Tetromino } from '@/engine/index.ts';
+import { useGameSelector } from '@/hooks/useGame.ts';
+import { TETROMINO_COLORS } from '@/render/palette.ts';
+import type { GameController } from '@/runtime/GameController.ts';
+import styles from '@/components/NextPreview.module.css';
 
 interface NextPreviewProps {
   readonly controller: GameController;

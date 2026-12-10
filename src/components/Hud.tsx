@@ -1,8 +1,8 @@
-import { GameStatus } from '../engine/index.ts';
-import { InputIntent } from '../input/InputSource.ts';
-import { useGameSelector } from '../hooks/useGame.ts';
-import type { GameController } from '../runtime/GameController.ts';
-import styles from './Hud.module.css';
+import { GameStatus } from '@/engine/index.ts';
+import { InputIntent } from '@/input/InputSource.ts';
+import { useGameSelector } from '@/hooks/useGame.ts';
+import type { GameController } from '@/runtime/GameController.ts';
+import styles from '@/components/Hud.module.css';
 
 interface HudProps {
   readonly controller: GameController;

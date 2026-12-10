@@ -1,6 +1,6 @@
-import { collides } from './board.ts';
-import { RotationDirection, RotationState, Tetromino } from './types.ts';
-import type { ActivePiece, Board, Offset } from './types.ts';
+import { collides } from '@/engine/board.ts';
+import { RotationDirection, RotationState, Tetromino } from '@/engine/types.ts';
+import type { ActivePiece, Board, Offset } from '@/engine/types.ts';
 
 /**
  * Kick tests in the order they are tried, as (x, y) with y pointing UP. That is the notation of

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { createEmptyBoard } from './board.ts';
+import { createEmptyBoard } from '@/engine/board.ts';
 import {
   getKickOffsets,
   getNextRotationState,
   isKicked,
   tryRotate,
-} from './superRotationSystem.ts';
-import { boardFromRows } from './testHelpers.ts';
-import { RotationDirection, RotationState, Tetromino } from './types.ts';
-import type { ActivePiece } from './types.ts';
+} from '@/engine/superRotationSystem.ts';
+import { boardFromRows } from '@/engine/testHelpers.ts';
+import { RotationDirection, RotationState, Tetromino } from '@/engine/types.ts';
+import type { ActivePiece } from '@/engine/types.ts';
 
 describe('getNextRotationState', () => {
   it('cycles clockwise and counter-clockwise', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { InputIntent } from './InputSource.ts';
-import { classifyGesture } from './TouchInputSource.ts';
-import type { Area, ScreenPoint } from './TouchInputSource.ts';
+import { InputIntent } from '@/input/InputSource.ts';
+import { classifyGesture } from '@/input/TouchInputSource.ts';
+import type { Area, ScreenPoint } from '@/input/TouchInputSource.ts';
 
 /** A tall play area like a phone board: 200 × 400 at (100, 50). Centre is (200, 250). */
 const area: Area = { left: 100, top: 50, width: 200, height: 400 };

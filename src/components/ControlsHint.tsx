@@ -1,5 +1,5 @@
-import { useIsTouchPrimary } from '../hooks/useGame.ts';
-import styles from './ControlsHint.module.css';
+import { useIsTouchPrimary } from '@/hooks/useGame.ts';
+import styles from '@/components/ControlsHint.module.css';
 
 const KEYBOARD_CONTROLS: readonly (readonly [keys: string, action: string])[] = [
   ['← → / A D', 'Move'],

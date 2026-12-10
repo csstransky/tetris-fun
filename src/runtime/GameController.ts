@@ -5,9 +5,9 @@ import {
   RotationDirection,
   createGame,
   reduceGame,
-} from '../engine/index.ts';
-import type { GameAction, GameEvent, GameState } from '../engine/index.ts';
-import { InputIntent } from '../input/InputSource.ts';
+} from '@/engine/index.ts';
+import type { GameAction, GameEvent, GameState } from '@/engine/index.ts';
+import { InputIntent } from '@/input/InputSource.ts';
 
 /** Longest frame the loop simulates, so a stalled background tab doesn't fast-forward the game. */
 export const MAXIMUM_FRAME_MILLISECONDS = 100;

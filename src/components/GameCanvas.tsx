@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { useInputSources } from '../hooks/useGame.ts';
-import { CanvasRenderer } from '../render/CanvasRenderer.ts';
-import type { Renderer } from '../render/Renderer.ts';
-import type { GameController } from '../runtime/GameController.ts';
-import styles from './GameCanvas.module.css';
-import { Overlay } from './Overlay.tsx';
+import { useInputSources } from '@/hooks/useGame.ts';
+import { CanvasRenderer } from '@/render/CanvasRenderer.ts';
+import type { Renderer } from '@/render/Renderer.ts';
+import type { GameController } from '@/runtime/GameController.ts';
+import styles from '@/components/GameCanvas.module.css';
+import { Overlay } from '@/components/Overlay.tsx';
 
 interface GameCanvasProps {
   readonly controller: GameController;

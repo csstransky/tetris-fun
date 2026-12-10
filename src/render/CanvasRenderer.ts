@@ -4,8 +4,8 @@ import {
   VISIBLE_ROWS,
   getGhostPiece,
   getPieceCells,
-} from '../engine/index.ts';
-import type { ActivePiece, GameState, Tetromino } from '../engine/index.ts';
+} from '@/engine/index.ts';
+import type { ActivePiece, GameState, Tetromino } from '@/engine/index.ts';
 import {
   BOARD_BACKGROUND_COLOR,
   BOARD_BORDER_COLOR,
@@ -14,8 +14,8 @@ import {
   GHOST_ALPHA,
   GRID_LINE_COLOR,
   TETROMINO_COLORS,
-} from './palette.ts';
-import type { Renderer } from './Renderer.ts';
+} from '@/render/palette.ts';
+import type { Renderer } from '@/render/Renderer.ts';
 
 /**
  * Draws the visible part of the board to a 2D canvas as bevelled blocks, with a ghost piece

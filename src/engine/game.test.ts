@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getCell } from './board.ts';
+import { getCell } from '@/engine/board.ts';
 import {
   BOARD_COLUMNS,
   LOCK_DELAY_MILLISECONDS,
@@ -7,9 +7,9 @@ import {
   NEXT_PREVIEW_COUNT,
   TOTAL_ROWS,
   VISIBLE_ROWS,
-} from './constants.ts';
-import { createGame, getGhostPiece, reduceGame } from './game.ts';
-import { boardFromRows, boardToRows } from './testHelpers.ts';
+} from '@/engine/constants.ts';
+import { createGame, getGhostPiece, reduceGame } from '@/engine/game.ts';
+import { boardFromRows, boardToRows } from '@/engine/testHelpers.ts';
 import {
   GameActionType,
   GameEventType,
@@ -18,8 +18,8 @@ import {
   RotationDirection,
   RotationState,
   Tetromino,
-} from './types.ts';
-import type { ActivePiece, GameAction, GameState } from './types.ts';
+} from '@/engine/types.ts';
+import type { ActivePiece, GameAction, GameState } from '@/engine/types.ts';
 
 const SEED = 12345;
 

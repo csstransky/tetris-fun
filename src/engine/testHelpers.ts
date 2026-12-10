@@ -1,7 +1,7 @@
-import { createEmptyBoard } from './board.ts';
-import { BOARD_COLUMNS, TOTAL_ROWS } from './constants.ts';
-import { Tetromino } from './types.ts';
-import type { Board, Cell } from './types.ts';
+import { createEmptyBoard } from '@/engine/board.ts';
+import { BOARD_COLUMNS, TOTAL_ROWS } from '@/engine/constants.ts';
+import { Tetromino } from '@/engine/types.ts';
+import type { Board, Cell } from '@/engine/types.ts';
 
 /**
  * Builds a board from a picture of its bottom rows. `.` is empty and any other character is

@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_TETROMINOES, createSpawnPiece, getPieceCells, getShapeCells } from './tetrominoes.ts';
-import { RotationState, Tetromino } from './types.ts';
-import type { Position, Tetromino as TetrominoType } from './types.ts';
+import {
+  ALL_TETROMINOES,
+  createSpawnPiece,
+  getPieceCells,
+  getShapeCells,
+} from '@/engine/tetrominoes.ts';
+import { RotationState, Tetromino } from '@/engine/types.ts';
+import type { Position, Tetromino as TetrominoType } from '@/engine/types.ts';
 
 function picture(cells: readonly Position[], size: number): string[] {
   const rows = Array.from({ length: size }, () => Array.from({ length: size }, () => '.'));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { HIGH_SCORE_STORAGE_KEY, readHighScore, saveHighScore } from './highScoreStorage.ts';
-import type { KeyValueStorage } from './highScoreStorage.ts';
+import { HIGH_SCORE_STORAGE_KEY, readHighScore, saveHighScore } from '@/lib/highScoreStorage.ts';
+import type { KeyValueStorage } from '@/lib/highScoreStorage.ts';
 
 function createMemoryStorage(initial: Record<string, string> = {}): KeyValueStorage {
   const values = new Map(Object.entries(initial));

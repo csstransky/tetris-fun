@@ -1,6 +1,6 @@
-import { BOARD_COLUMNS, SPAWN_ROW } from './constants.ts';
-import { RotationState, Tetromino } from './types.ts';
-import type { ActivePiece, Position } from './types.ts';
+import { BOARD_COLUMNS, SPAWN_ROW } from '@/engine/constants.ts';
+import { RotationState, Tetromino } from '@/engine/types.ts';
+import type { ActivePiece, Position } from '@/engine/types.ts';
 
 export const ALL_TETROMINOES: readonly Tetromino[] = Object.values(Tetromino);
 

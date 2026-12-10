@@ -1,9 +1,9 @@
-import { useGameController, useHighScore } from '../hooks/useGame.ts';
-import styles from './App.module.css';
-import { ControlsHint } from './ControlsHint.tsx';
-import { GameCanvas } from './GameCanvas.tsx';
-import { Hud } from './Hud.tsx';
-import { NextPreview } from './NextPreview.tsx';
+import { useGameController, useHighScore } from '@/hooks/useGame.ts';
+import styles from '@/components/App.module.css';
+import { ControlsHint } from '@/components/ControlsHint.tsx';
+import { GameCanvas } from '@/components/GameCanvas.tsx';
+import { Hud } from '@/components/Hud.tsx';
+import { NextPreview } from '@/components/NextPreview.tsx';
 
 /** The whole game screen. Owns the `GameController` for the page's lifetime. */
 export function App() {

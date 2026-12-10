@@ -1,4 +1,4 @@
-import type { HandlingSettings } from './types.ts';
+import type { HandlingSettings } from '@/engine/types.ts';
 
 export const BOARD_COLUMNS = 10;
 export const VISIBLE_ROWS = 20;

@@ -6,6 +6,16 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import typescriptEslint from 'typescript-eslint';
 
+const RELATIVE_IMPORT = {
+  regex: '^\\.{1,2}/',
+  message: "Import through the '@/' alias (for example '@/engine/index.ts'), not a relative path.",
+};
+
+const ENGINE_INTERNALS_IMPORT = {
+  regex: '^@/engine/(?!index\\.ts$)',
+  message: "Code outside the engine imports from '@/engine/index.ts' only.",
+};
+
 export default defineConfig([
   globalIgnores(['dist', 'node_modules']),
 
@@ -30,6 +40,7 @@ export default defineConfig([
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
+      'no-restricted-imports': ['error', { patterns: [RELATIVE_IMPORT, ENGINE_INTERNALS_IMPORT] }],
     },
   },
 
@@ -44,13 +55,14 @@ export default defineConfig([
         'error',
         {
           patterns: [
+            RELATIVE_IMPORT,
             {
               regex: '^(react|react-dom)(/.*)?$',
               message:
                 'The engine must stay framework-free. Move React code to hooks/ or components/.',
             },
             {
-              regex: '^\\.\\./',
+              regex: '^@/(?!engine/)',
               message: 'The engine must not import from outside src/engine/.',
             },
           ],

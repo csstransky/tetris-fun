@@ -1,4 +1,4 @@
-import { clearCompletedLines, collides, createEmptyBoard, mergePiece } from './board.ts';
+import { clearCompletedLines, collides, createEmptyBoard, mergePiece } from '@/engine/board.ts';
 import {
   DEFAULT_HANDLING,
   HARD_DROP_POINTS_PER_ROW,
@@ -8,16 +8,16 @@ import {
   NEXT_PREVIEW_COUNT,
   SOFT_DROP_POINTS_PER_ROW,
   STARTING_LEVEL,
-} from './constants.ts';
-import { createSevenBag, drawFromBag } from './randomizer.ts';
+} from '@/engine/constants.ts';
+import { createSevenBag, drawFromBag } from '@/engine/randomizer.ts';
 import {
   gravityIntervalMilliseconds,
   levelForTotalLines,
   scoreForClearedLines,
-} from './scoring.ts';
-import { isKicked, tryRotate } from './superRotationSystem.ts';
-import { createSpawnPiece, getPieceCells } from './tetrominoes.ts';
-import { GameActionType, GameEventType, GameStatus, HorizontalDirection } from './types.ts';
+} from '@/engine/scoring.ts';
+import { isKicked, tryRotate } from '@/engine/superRotationSystem.ts';
+import { createSpawnPiece, getPieceCells } from '@/engine/tetrominoes.ts';
+import { GameActionType, GameEventType, GameStatus, HorizontalDirection } from '@/engine/types.ts';
 import type {
   ActivePiece,
   Board,
@@ -26,7 +26,7 @@ import type {
   GameState,
   RotationDirection,
   Tetromino,
-} from './types.ts';
+} from '@/engine/types.ts';
 
 /** Shared empty list so states without events never allocate one. */
 const NO_EVENTS: readonly GameEvent[] = [];

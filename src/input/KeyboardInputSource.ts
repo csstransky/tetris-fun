@@ -1,7 +1,7 @@
-import { DEFAULT_HANDLING, HorizontalDirection } from '../engine/index.ts';
-import type { HandlingSettings } from '../engine/index.ts';
-import { InputIntent } from './InputSource.ts';
-import type { DetachInput, InputSource, IntentHandler } from './InputSource.ts';
+import { DEFAULT_HANDLING, HorizontalDirection } from '@/engine/index.ts';
+import type { HandlingSettings } from '@/engine/index.ts';
+import { InputIntent } from '@/input/InputSource.ts';
+import type { DetachInput, InputSource, IntentHandler } from '@/input/InputSource.ts';
 
 /** Physical key codes (`KeyboardEvent.code`), so WASD stays in place on any keyboard layout. */
 const KEY_BINDINGS: Readonly<Record<string, KeyBinding>> = {

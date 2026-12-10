@@ -1,5 +1,5 @@
-import { ALL_TETROMINOES } from './tetrominoes.ts';
-import type { SevenBag, Tetromino } from './types.ts';
+import { ALL_TETROMINOES } from '@/engine/tetrominoes.ts';
+import type { SevenBag, Tetromino } from '@/engine/types.ts';
 
 /** One step of {@link nextRandom}. */
 export interface RandomResult {

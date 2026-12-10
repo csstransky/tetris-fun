@@ -1,6 +1,6 @@
-import { BOARD_COLUMNS, TOTAL_ROWS } from './constants.ts';
-import { getPieceCells } from './tetrominoes.ts';
-import type { ActivePiece, Board, BoardRow, Cell, Position } from './types.ts';
+import { BOARD_COLUMNS, TOTAL_ROWS } from '@/engine/constants.ts';
+import { getPieceCells } from '@/engine/tetrominoes.ts';
+import type { ActivePiece, Board, BoardRow, Cell, Position } from '@/engine/types.ts';
 
 function createEmptyRow(): BoardRow {
   return Array.from({ length: BOARD_COLUMNS }, (): Cell => null);
