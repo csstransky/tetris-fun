@@ -7,14 +7,18 @@
   gap: 8px;
 }
 
+/* The soonest piece at full size, the rest at half size below it. */
 .queue {
   display: flex;
-  justify-content: space-evenly;
-  align-self: stretch;
-  gap: 4px;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 
-/* Wide screens: the soonest piece full size, the rest at half size below it. */
+.queue > :first-child {
+  --preview-cell-size: 16px;
+}
+
 @media (min-width: 800px) {
   .next {
     --preview-cell-size: 16px;
@@ -22,9 +26,6 @@
   }
 
   .queue {
-    flex-direction: column;
-    align-items: center;
-    align-self: center;
     gap: 16px;
   }
 

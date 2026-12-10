@@ -1,10 +1,7 @@
-/* Small screens: one flat row of four, with NES-sized 8px numbers so it fits a 360px phone. */
+/* Stacked in a column on every screen; phones use NES-sized 8px numbers to keep it narrow. */
 .stats {
   grid-area: stats;
   display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
-  align-content: center;
   gap: 8px;
   margin: 0;
   min-width: 0;
@@ -13,7 +10,6 @@
 .stat {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 4px;
 }
 
@@ -25,10 +21,11 @@
 
 .pauseButton {
   grid-area: pause;
+  justify-self: center;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 32px;
+  height: 32px;
   padding: 0;
 }
 
@@ -48,17 +45,6 @@
 }
 
 @media (min-width: 800px) {
-  .stats {
-    grid-template-columns: auto;
-    justify-content: stretch;
-    gap: 8px;
-  }
-
-  .stat {
-    align-items: stretch;
-    gap: 4px;
-  }
-
   .value {
     font-size: 24px;
   }

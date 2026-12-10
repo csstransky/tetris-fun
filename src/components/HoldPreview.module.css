@@ -1,5 +1,5 @@
 .hold {
-  --preview-cell-size: 8px;
+  --preview-cell-size: 16px;
   grid-area: hold;
   display: flex;
   flex-direction: column;
