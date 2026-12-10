@@ -1,29 +1,41 @@
-/* Hidden on small screens to give the board every pixel; touch zones are explained on start. */
+/* Hidden on small screens to give the board every pixel; touch controls are explained on start. */
 .hint {
   display: none;
 }
 
 .list {
   display: grid;
-  gap: 8px;
+  grid-template-columns: auto auto;
+  gap: 8px 16px;
+  align-items: center;
   margin: 16px 0 0;
   font-size: 8px;
 }
 
+/* Each row's cells join the list's grid, so every action lines up in one column. */
 .row {
-  display: grid;
-  grid-template-columns: 16em auto;
-  gap: 16px;
-  white-space: nowrap;
+  display: contents;
 }
 
-.input {
+.keys {
+  display: flex;
+  gap: 12px;
+}
+
+.keyGroup {
+  display: flex;
+  gap: 4px;
+}
+
+.gesture {
   color: var(--color-text);
+  white-space: nowrap;
 }
 
 .action {
   margin: 0;
   color: var(--color-text-dim);
+  white-space: nowrap;
 }
 
 @media (min-width: 800px) {

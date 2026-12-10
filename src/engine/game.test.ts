@@ -9,6 +9,7 @@ import {
   VISIBLE_ROWS,
 } from '@/engine/constants.ts';
 import { createGame, getGhostPiece, reduceGame } from '@/engine/game.ts';
+import { createSpawnPiece } from '@/engine/tetrominoes.ts';
 import { boardFromRows, boardToRows } from '@/engine/testHelpers.ts';
 import {
   GameActionType,
@@ -26,6 +27,7 @@ const SEED = 12345;
 const start: GameAction = { type: GameActionType.Start };
 const hardDrop: GameAction = { type: GameActionType.HardDrop };
 const togglePause: GameAction = { type: GameActionType.TogglePause };
+const hold: GameAction = { type: GameActionType.Hold };
 const moveLeft: GameAction = { type: GameActionType.Move, direction: HorizontalDirection.Left };
 const moveRight: GameAction = { type: GameActionType.Move, direction: HorizontalDirection.Right };
 const rotateClockwise: GameAction = {
@@ -249,6 +251,74 @@ describe('game over', () => {
     const over = reduceGame(playingWith(oPieceInHiddenRows, leftColumnsStackedToTheTop), hardDrop);
     expect(over.status).toBe(GameStatus.GameOver);
     expect(getCell(over.board, { row: 0, column: 0 })).toBe(Tetromino.O);
+  });
+});
+
+describe('holding', () => {
+  it('sets the first piece aside and spawns the next one from the queue', () => {
+    const game = startedGame();
+    const held = reduceGame(game, hold);
+    expect(held.heldPiece).toBe(game.activePiece?.tetromino);
+    expect(held.activePiece).toEqual(createSpawnPiece(game.upcomingPieces[0] ?? Tetromino.I));
+    expect(held.upcomingPieces).toHaveLength(NEXT_PREVIEW_COUNT);
+    expect(held.upcomingPieces.slice(0, -1)).toEqual(game.upcomingPieces.slice(1));
+    expect(held.isHoldAvailable).toBe(false);
+  });
+
+  it('refuses a second hold until the piece locks', () => {
+    const held = reduceGame(startedGame(), hold);
+    expect(reduceGame(held, hold)).toBe(held);
+  });
+
+  it('allows holding again after a lock, swapping in the held piece at the spawn position', () => {
+    const game = startedGame();
+    const heldTetromino = game.activePiece?.tetromino ?? Tetromino.I;
+    const afterLock = play(game, hold, hardDrop);
+    expect(afterLock.isHoldAvailable).toBe(true);
+
+    const pieceBeingHeld = afterLock.activePiece?.tetromino;
+    const swapped = play(afterLock, rotateClockwise, moveLeft, hold);
+    expect(swapped.activePiece).toEqual(createSpawnPiece(heldTetromino));
+    expect(swapped.heldPiece).toBe(pieceBeingHeld);
+    expect(swapped.upcomingPieces).toEqual(afterLock.upcomingPieces);
+  });
+
+  it('gives the new piece fresh gravity and lock timers', () => {
+    const grounded = play(playingWith(groundedOPiece), tick(LOCK_DELAY_MILLISECONDS / 2));
+    const held = reduceGame(grounded, hold);
+    expect(held.lockDelayElapsedMilliseconds).toBe(0);
+    expect(held.gravityElapsedMilliseconds).toBe(0);
+    expect(held.lockResetCount).toBe(0);
+  });
+
+  it('reports which piece was held', () => {
+    const game = startedGame();
+    expect(reduceGame(game, hold).events).toEqual([
+      { type: GameEventType.PieceHeld, tetromino: game.activePiece?.tetromino },
+    ]);
+  });
+
+  it('keeps soft drop held across the swap', () => {
+    expect(play(startedGame(), softDrop(true), hold).isSoftDropActive).toBe(true);
+  });
+
+  it('is ignored before the game starts and while paused', () => {
+    const ready = createGame(SEED);
+    const paused = play(startedGame(), togglePause);
+    expect(reduceGame(ready, hold)).toBe(ready);
+    expect(reduceGame(paused, hold)).toBe(paused);
+  });
+
+  it('ends the game when the held piece cannot spawn', () => {
+    const almostFull = Array.from({ length: TOTAL_ROWS - 2 }, () => '#########.');
+    const game: GameState = {
+      ...playingWith(groundedOPiece),
+      heldPiece: Tetromino.I,
+      board: boardFromRows(['.#########', ...almostFull]),
+    };
+    const over = reduceGame(game, hold);
+    expect(over.status).toBe(GameStatus.GameOver);
+    expect(over.activePiece).toBeNull();
   });
 });
 

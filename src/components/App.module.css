@@ -1,32 +1,62 @@
-/* Mobile first: scores and the next pieces side by side on top, the board filling the rest. */
+/*
+ * Mobile first: the desktop layout folded onto one side. A phone's board is limited by the
+ * screen's width, so bars above or below it end up as thin strips; instead the board takes most
+ * of the width and one narrow column beside it holds the held piece, the next pieces, the scores
+ * and a square pause button. The board's grid column is exactly as wide as the board, so the two
+ * sit side by side and are centred together on the page. The column runs exactly from the board's
+ * top edge to its bottom edge; the panels stretch to share equally whatever height their contents
+ * and the pause button leave. The header and sidebar step aside (`display: contents`) so their
+ * panels sit directly in this grid.
+ *
+ * CSS can't measure the board, but its height follows from the page: the renderer makes it as
+ * large as fits, keeping its 176 × 336 art-pixel shape, so it is the smaller of the height
+ * available and what the width beside the side columns allows. The board is centred in that
+ * height, so the column starts and ends the same margin away from the page's edges.
+ *
+ * Panels come in two sizes. Small panels draw the art at one screen pixel per art pixel; large
+ * ones, at two, are the desktop's. Large panels are used on wide screens and on screens on their
+ * side that are tall enough for them, a query each panel's stylesheet repeats:
+ * `(min-width: 800px), (orientation: landscape) and (min-height: 560px)`.
+ */
 .app {
+  --page-top: max(8px, env(safe-area-inset-top));
+  --page-right: max(8px, env(safe-area-inset-right));
+  --page-bottom: max(8px, env(safe-area-inset-bottom));
+  --page-left: max(8px, env(safe-area-inset-left));
+  --gap: 8px;
+  --board-gap: 16px;
+  --column-width: 80px;
+  --board-height: min(
+    100dvh - var(--page-top) - var(--page-bottom),
+    (100vw - var(--page-left) - var(--page-right) - var(--column-width) - var(--board-gap)) * 336 /
+      176
+  );
+  --board-margin: calc((100dvh - var(--page-top) - var(--page-bottom) - var(--board-height)) / 2);
+
   display: grid;
   grid-template-areas:
-    'status upcoming'
-    'board board';
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 8px;
+    'board hold'
+    'board next'
+    'board stats'
+    'board pause';
+  grid-template-columns: calc(var(--board-height) * 176 / 336) var(--column-width);
+  grid-template-rows: auto auto auto var(--column-width);
+  justify-content: center;
+  gap: var(--gap) var(--board-gap);
   height: 100dvh;
-  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
-    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  padding: calc(var(--page-top) + var(--board-margin)) var(--page-right)
+    calc(var(--page-bottom) + var(--board-margin)) var(--page-left);
 }
 
-.status {
-  grid-area: status;
-  min-width: 0;
-}
-
+.status,
 .upcoming {
-  grid-area: upcoming;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  display: contents;
 }
 
 .title {
+  grid-area: title;
   display: none;
-  margin: 0 0 24px;
+  margin: 0 0 8px;
   color: var(--color-accent);
   font-size: 24px;
   font-weight: 400;
@@ -46,6 +76,53 @@
 }
 
 /*
+ * Screens on their side below desktop width: the desktop arrangement without the title and the
+ * controls. The held piece, the scores and the pause button stack left of the board, the next
+ * pieces sit on its right, and both columns start level with the board's top edge.
+ */
+@media (max-width: 799px) and (orientation: landscape) {
+  .app {
+    --board-height: min(
+      100dvh - var(--page-top) - var(--page-bottom),
+      (100vw - var(--page-left) - var(--page-right) - 2 * (var(--column-width) + var(--gap))) *
+        336 / 176
+    );
+    grid-template-areas: 'status board upcoming';
+    grid-template-columns:
+      minmax(max-content, 1fr)
+      minmax(0, calc(var(--board-height) * 176 / 336))
+      minmax(max-content, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--gap);
+  }
+
+  .status,
+  .upcoming {
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+
+  .status {
+    grid-area: status;
+    justify-self: end;
+  }
+
+  .upcoming {
+    grid-area: upcoming;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 799px) and (orientation: landscape) and (min-height: 560px) {
+  .app {
+    --gap: 16px;
+    --column-width: 160px;
+  }
+}
+
+/*
  * Wide screens: scores left of the board, what comes next on its right. The side columns always
  * fit their panels and share the leftover space equally, keeping the board centred; the board
  * column gives way first when the window narrows.
@@ -59,12 +136,28 @@
     padding: 24px;
   }
 
+  /* The title, the held piece, the scores and the pause button stacked, all one width. */
   .status {
+    grid-area: status;
     justify-self: end;
+    display: grid;
+    grid-template-areas:
+      'title'
+      'hold'
+      'stats'
+      'pause';
+    grid-template-columns: auto;
+    grid-template-rows: auto;
+    align-content: start;
+    gap: 16px;
   }
 
   .upcoming {
+    grid-area: upcoming;
     justify-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
   }
 
   .title {

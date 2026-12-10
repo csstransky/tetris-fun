@@ -30,11 +30,13 @@ export const Overlay = ({ controller }: OverlayProps) => {
           </button>
           {isTouchPrimary ? (
             <p className={styles.hint}>
-              Tap left / right to move
+              Drag to move
               <br />
-              Tap top / bottom to rotate
+              Tap to rotate
               <br />
-              Swipe down to drop
+              Flick down to drop
+              <br />
+              Flick up to hold
             </p>
           ) : (
             <p className={styles.hint}>or press Enter</p>

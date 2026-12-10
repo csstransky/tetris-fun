@@ -50,6 +50,8 @@ export const createGame = (seed: number): GameState => {
     board: createEmptyBoard(),
     activePiece: null,
     upcomingPieces,
+    heldPiece: null,
+    isHoldAvailable: true,
     bag,
     score: 0,
     level: STARTING_LEVEL,
@@ -90,6 +92,8 @@ export const reduceGame = (state: GameState, action: GameAction): GameState => {
       return rotate(state, action.rotationDirection);
     case GameActionType.HardDrop:
       return hardDrop(state);
+    case GameActionType.Hold:
+      return hold(state);
   }
 };
 
@@ -241,6 +245,29 @@ const hardDrop = (state: GameState): GameState => {
 };
 
 /**
+ * Sets the active piece aside. The piece that replaces it (the held one, or else the next in the
+ * queue) spawns fresh at the top in spawn orientation, exactly as a newly dealt piece would.
+ */
+const hold = (state: GameState): GameState => {
+  const piece = getControllablePiece(state);
+  if (piece === null || !state.isHoldAvailable) {
+    return state;
+  }
+  const events: readonly GameEvent[] = [
+    { type: GameEventType.PieceHeld, tetromino: piece.tetromino },
+  ];
+  const holding: GameState = {
+    ...state,
+    activePiece: null,
+    heldPiece: piece.tetromino,
+    isHoldAvailable: false,
+  };
+  return state.heldPiece === null
+    ? spawnNextPiece(holding, events)
+    : spawnPiece(holding, state.heldPiece, events);
+};
+
+/**
  * Applies a successful move or rotation. While the piece rests on the stack, each one restarts
  * the lock delay, up to {@link MAXIMUM_LOCK_RESETS} times (guideline "extended placement").
  *
@@ -311,6 +338,7 @@ const lockActivePiece = (state: GameState, events: readonly GameEvent[]): GameSt
       ...state,
       board,
       activePiece: null,
+      isHoldAvailable: true,
       totalLinesCleared,
       level,
       score: state.score + scoreForClearedLines(clearedRowIndexes.length, state.level),
@@ -322,8 +350,6 @@ const lockActivePiece = (state: GameState, events: readonly GameEvent[]): GameSt
 /**
  * Moves the first upcoming piece onto the board and deals a new one into the preview.
  *
- * Ends the game on a guideline "block out": the new piece overlaps the stack where it spawns.
- *
  * @throws Error if the preview queue is empty, which would mean a broken state.
  */
 const spawnNextPiece = (state: GameState, events: readonly GameEvent[]): GameState => {
@@ -332,11 +358,27 @@ const spawnNextPiece = (state: GameState, events: readonly GameEvent[]): GameSta
     throw new Error('The upcoming piece queue is empty');
   }
   const draw = drawFromBag(state.bag);
-  const piece = createSpawnPiece(nextTetromino);
+  return spawnPiece(
+    { ...state, upcomingPieces: [...remainingUpcoming, draw.tetromino], bag: draw.bag },
+    nextTetromino,
+    events,
+  );
+};
+
+/**
+ * Puts `tetromino` at the top of the board in spawn orientation, with fresh gravity and lock
+ * timers.
+ *
+ * Ends the game on a guideline "block out": the new piece overlaps the stack where it spawns.
+ */
+const spawnPiece = (
+  state: GameState,
+  tetromino: Tetromino,
+  events: readonly GameEvent[],
+): GameState => {
+  const piece = createSpawnPiece(tetromino);
   const spawned: GameState = {
     ...state,
-    upcomingPieces: [...remainingUpcoming, draw.tetromino],
-    bag: draw.bag,
     gravityElapsedMilliseconds: 0,
     lockDelayElapsedMilliseconds: 0,
     lockResetCount: 0,

@@ -26,6 +26,14 @@ const NATIVE_SIZE = {
 } as const;
 
 /**
+ * @param canvas - A canvas a {@link PixelArtRenderer} draws into.
+ * @returns How wide one board column is on screen, in CSS pixels.
+ */
+export const measureColumnWidth = (canvas: HTMLCanvasElement): number => {
+  return (canvas.getBoundingClientRect().width * BLOCK_SIZE) / NATIVE_SIZE.width;
+};
+
+/**
  * Draws the board as pixel art: the framed well, locked blocks, the ghost and the falling piece.
  * Hidden spawn rows are never drawn.
  *

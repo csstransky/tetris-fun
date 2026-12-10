@@ -3,8 +3,13 @@ import type { HandlingSettings } from '@/engine/index.ts';
 import { InputIntent } from '@/input/InputSource.ts';
 import type { DetachInput, InputSource, IntentHandler } from '@/input/InputSource.ts';
 
-/** Physical key codes (`KeyboardEvent.code`), so WASD stays in place on any keyboard layout. */
-const KEY_BINDINGS: Readonly<Record<string, KeyBinding>> = {
+/**
+ * Physical key codes (`KeyboardEvent.code`), so WASD stays in place on any keyboard layout.
+ *
+ * Arrows, Space, Z, X and C/Shift are the Tetris Guideline defaults; WASD and Q are alternates.
+ * The guideline's Ctrl for rotating left is left out because browsers reserve Ctrl shortcuts.
+ */
+export const KEY_BINDINGS: Readonly<Record<string, KeyBinding>> = {
   ArrowLeft: { kind: 'horizontal', direction: HorizontalDirection.Left },
   KeyA: { kind: 'horizontal', direction: HorizontalDirection.Left },
   ArrowRight: { kind: 'horizontal', direction: HorizontalDirection.Right },
@@ -12,16 +17,20 @@ const KEY_BINDINGS: Readonly<Record<string, KeyBinding>> = {
   ArrowDown: { kind: 'softDrop' },
   KeyS: { kind: 'softDrop' },
   ArrowUp: { kind: 'press', intent: InputIntent.RotateClockwise },
+  KeyX: { kind: 'press', intent: InputIntent.RotateClockwise },
   KeyW: { kind: 'press', intent: InputIntent.RotateClockwise },
   KeyZ: { kind: 'press', intent: InputIntent.RotateCounterClockwise },
   KeyQ: { kind: 'press', intent: InputIntent.RotateCounterClockwise },
   Space: { kind: 'press', intent: InputIntent.HardDrop },
+  KeyC: { kind: 'press', intent: InputIntent.Hold },
+  ShiftLeft: { kind: 'press', intent: InputIntent.Hold },
+  ShiftRight: { kind: 'press', intent: InputIntent.Hold },
   Escape: { kind: 'press', intent: InputIntent.TogglePause },
   KeyP: { kind: 'press', intent: InputIntent.TogglePause },
   Enter: { kind: 'press', intent: InputIntent.Confirm },
 };
 
-type KeyBinding =
+export type KeyBinding =
   /** Moves once on press, then auto-repeats while held (DAS / ARR). */
   | { readonly kind: 'horizontal'; readonly direction: HorizontalDirection }
   /** Active for as long as the key is held. */

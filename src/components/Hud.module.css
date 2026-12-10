@@ -1,13 +1,9 @@
-.hud {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
+/* Stacked in a column on every screen; small panels use NES-sized 8px numbers to stay narrow. */
 .stats {
+  grid-area: stats;
   display: grid;
-  grid-template-columns: repeat(2, auto);
-  gap: 4px 16px;
+  align-content: space-evenly;
+  gap: 8px;
   margin: 0;
   min-width: 0;
 }
@@ -20,55 +16,13 @@
 
 .value {
   margin: 0;
-  font-size: 16px;
+  font-size: 8px;
   font-variant-numeric: tabular-nums;
 }
 
-.pauseButton {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-}
-
-.pauseIcon,
-.playIcon {
-  width: 16px;
-  height: 16px;
-  background-size: 100% 100%;
-}
-
-.pauseIcon {
-  background-image: var(--sprite-icon-pause);
-}
-
-.playIcon {
-  background-image: var(--sprite-icon-play);
-}
-
-@media (min-width: 800px) {
-  .hud {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
-  }
-
-  .stats {
-    grid-template-columns: auto;
-    gap: 16px;
-  }
-
-  .stat {
-    gap: 8px;
-  }
-
+/* Large panels: wide screens, and screens on their side with room for them (see App.module.css). */
+@media (min-width: 800px), (orientation: landscape) and (min-height: 560px) {
   .value {
     font-size: 24px;
-  }
-
-  .pauseButton {
-    width: 64px;
-    height: 64px;
   }
 }

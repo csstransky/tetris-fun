@@ -1,0 +1,17 @@
+/* --preview-cell-size comes from the panel: a multiple of the 16-pixel block, or exactly half. */
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(4 * var(--preview-cell-size));
+  height: calc(2 * var(--preview-cell-size));
+}
+
+.piece {
+  display: grid;
+  grid-auto-rows: var(--preview-cell-size);
+}
+
+.cell {
+  background-size: 100% 100%;
+}

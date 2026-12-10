@@ -9,6 +9,7 @@ import {
   LANDSCAPE_WIDTH,
 } from '@/graphics/sprites/landscape.ts';
 import { BOARD_FRAME, BUTTON_FRAME, PANEL_FRAME, WELL_TILE } from '@/graphics/sprites/scenery.ts';
+import { KEY_CAP, KEY_CAP_SLICES } from '@/graphics/sprites/keys.ts';
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/;
 
@@ -26,6 +27,11 @@ describe('sprites', () => {
   it.each([BOARD_FRAME, PANEL_FRAME, BUTTON_FRAME])('cuts $name into equal slices', (frame) => {
     expect(frame.width).toBe(frame.slice * 3);
     expect(frame.height).toBe(frame.slice * 3);
+  });
+
+  it('leaves a middle to stretch when the key cap is cut into slices', () => {
+    expect(KEY_CAP_SLICES.left + KEY_CAP_SLICES.right).toBeLessThan(KEY_CAP.width);
+    expect(KEY_CAP_SLICES.top + KEY_CAP_SLICES.bottom).toBeLessThan(KEY_CAP.height);
   });
 
   it('frames the board with a border that fits whole cells inside', () => {

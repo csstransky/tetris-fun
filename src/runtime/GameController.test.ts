@@ -78,6 +78,14 @@ describe('intents', () => {
     expect(controller.getSnapshot().status).toBe(GameStatus.Playing);
   });
 
+  it('holds the falling piece', () => {
+    const { controller } = createController();
+    controller.handleIntent(InputIntent.Confirm);
+    const fallingPiece = controller.getSnapshot().activePiece?.tetromino;
+    controller.handleIntent(InputIntent.Hold);
+    expect(controller.getSnapshot().heldPiece).toBe(fallingPiece);
+  });
+
   it('forwards events to event listeners', () => {
     const { controller } = createController();
     const listener = vi.fn();

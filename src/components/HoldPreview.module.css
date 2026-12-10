@@ -1,0 +1,33 @@
+.hold {
+  --preview-cell-size: 16px;
+  grid-area: hold;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Centres the piece in whatever height is left under the heading. */
+.piece {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+/* Same treatment as a disabled button: the piece is there but can't be used yet. */
+.unavailable {
+  filter: grayscale(1) brightness(0.6);
+}
+
+/* Large panels: wide screens, and screens on their side with room for them (see App.module.css). */
+@media (min-width: 800px), (orientation: landscape) and (min-height: 560px) {
+  .hold {
+    --preview-cell-size: 32px;
+    gap: 16px;
+  }
+}

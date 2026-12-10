@@ -1,0 +1,46 @@
+/* Upright phones: fills its square row in the column beside the board. */
+.pauseButton {
+  grid-area: pause;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.pauseIcon,
+.playIcon {
+  width: 32px;
+  height: 32px;
+  background-size: 100% 100%;
+}
+
+.pauseIcon {
+  background-image: var(--sprite-icon-pause);
+}
+
+.playIcon {
+  background-image: var(--sprite-icon-play);
+}
+
+/* Everywhere else it is a small square tucked under the panel above it. */
+@media (min-width: 800px), (orientation: landscape) {
+  .pauseButton {
+    justify-self: start;
+    align-self: start;
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/* Large panels: wide screens, and screens on their side with room for them (see App.module.css). */
+@media (min-width: 800px), (orientation: landscape) and (min-height: 560px) {
+  .pauseButton {
+    width: 64px;
+    height: 64px;
+  }
+
+  .pauseIcon,
+  .playIcon {
+    width: 16px;
+    height: 16px;
+  }
+}

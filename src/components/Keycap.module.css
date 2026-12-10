@@ -1,0 +1,45 @@
+/*
+ * The key cap sprite at two screen pixels per art pixel, so each border width is twice the
+ * matching slice in --key-cap-slice (3 3 5 3).
+ */
+.keycap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 6px 6px 10px;
+  border-image: var(--sprite-key-cap) var(--key-cap-slice) fill / 6px 6px 10px;
+  padding: 0 2px;
+  color: var(--color-key-legend);
+  font-family: inherit;
+  font-size: 8px;
+  line-height: 8px;
+}
+
+.spaceBar {
+  min-width: 112px;
+  color: var(--color-key-legend-faint);
+}
+
+.arrow {
+  width: 8px;
+  height: 8px;
+  background-size: 100% 100%;
+}
+
+.arrowLeft {
+  background-image: var(--sprite-icon-arrow-left);
+}
+
+.arrowRight {
+  background-image: var(--sprite-icon-arrow-right);
+}
+
+.arrowUp {
+  background-image: var(--sprite-icon-arrow-up);
+}
+
+.arrowDown {
+  background-image: var(--sprite-icon-arrow-down);
+}

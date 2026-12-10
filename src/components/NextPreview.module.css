@@ -1,35 +1,38 @@
 .next {
-  /* A multiple of the 16-pixel block, or exactly half of it on small screens. */
   --preview-cell-size: 8px;
+  grid-area: next;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 8px;
 }
 
+/* The soonest piece at full size, the rest at half size below it, spread through the panel. */
 .queue {
+  flex: 1;
   display: flex;
-  align-items: flex-end;
-  gap: 8px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 4px;
 }
 
-.piece {
-  display: grid;
-  grid-auto-rows: var(--preview-cell-size);
+.queue > :first-child {
+  --preview-cell-size: 16px;
 }
 
-.cell {
-  background-size: 100% 100%;
-}
-
-@media (min-width: 800px) {
+/* Large panels: wide screens, and screens on their side with room for them (see App.module.css). */
+@media (min-width: 800px), (orientation: landscape) and (min-height: 560px) {
   .next {
-    --preview-cell-size: 32px;
+    --preview-cell-size: 16px;
     gap: 16px;
   }
 
   .queue {
-    flex-direction: column;
-    align-items: flex-start;
     gap: 16px;
+  }
+
+  .queue > :first-child {
+    --preview-cell-size: 32px;
   }
 }

@@ -11,6 +11,8 @@ export const InputIntent = {
   SoftDropStart: 'softDropStart',
   SoftDropEnd: 'softDropEnd',
   HardDrop: 'hardDrop',
+  /** Swap the falling piece with the held one. */
+  Hold: 'hold',
   TogglePause: 'togglePause',
   /** Start a new game, restart after game over, or resume from pause. */
   Confirm: 'confirm',
