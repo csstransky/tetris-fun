@@ -4,8 +4,7 @@ import { defineSprite } from '@/graphics/Sprite.ts';
 import type { Sprite } from '@/graphics/Sprite.ts';
 
 /**
- * Colours of the daytime forest behind the game, taken mostly from the NES palette like the
- * 8-bit-styled games it is modelled on.
+ * Colours of the daytime forest behind the game, taken mostly from the NES palette.
  */
 export const LANDSCAPE_COLORS = {
   sky: '#3cbcfc',
