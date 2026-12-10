@@ -9,7 +9,7 @@ export const TOTAL_ROWS = VISIBLE_ROWS + HIDDEN_ROWS;
 /** Row of the bounding box's top edge when a piece spawns. */
 export const SPAWN_ROW = HIDDEN_ROWS - 1;
 
-export const NEXT_PREVIEW_COUNT = 3;
+export const NEXT_PREVIEW_COUNT = 5;
 
 /** How long a piece may rest on the stack or floor before it locks. */
 export const LOCK_DELAY_MILLISECONDS = 500;

@@ -104,6 +104,7 @@ export const GameEventType = {
   WallKick: 'wallKick',
   HardDrop: 'hardDrop',
   PieceLocked: 'pieceLocked',
+  PieceHeld: 'pieceHeld',
   LinesCleared: 'linesCleared',
   LevelUp: 'levelUp',
   GameOver: 'gameOver',
@@ -118,6 +119,8 @@ export type GameEvent =
   | { readonly type: typeof GameEventType.WallKick; readonly kickOffset: Offset }
   | { readonly type: typeof GameEventType.HardDrop; readonly rowsDropped: number }
   | { readonly type: typeof GameEventType.PieceLocked; readonly tetromino: Tetromino }
+  /** `tetromino` is the piece that went into the hold slot. */
+  | { readonly type: typeof GameEventType.PieceHeld; readonly tetromino: Tetromino }
   | {
       readonly type: typeof GameEventType.LinesCleared;
       /** Row indexes as they were before the rows above collapsed into the gap. */
@@ -137,6 +140,10 @@ export interface GameState {
   readonly activePiece: ActivePiece | null;
   /** The next pieces to spawn, soonest first. Always `NEXT_PREVIEW_COUNT` long. */
   readonly upcomingPieces: readonly Tetromino[];
+  /** The piece set aside with `Hold`, or `null` until the first hold. */
+  readonly heldPiece: Tetromino | null;
+  /** `false` once the active piece came from a hold; it turns `true` again when a piece locks. */
+  readonly isHoldAvailable: boolean;
   readonly bag: SevenBag;
   readonly score: number;
   readonly level: number;
@@ -161,6 +168,7 @@ export const GameActionType = {
   Rotate: 'rotate',
   SetSoftDrop: 'setSoftDrop',
   HardDrop: 'hardDrop',
+  Hold: 'hold',
   TogglePause: 'togglePause',
 } as const;
 export type GameActionType = (typeof GameActionType)[keyof typeof GameActionType];
@@ -178,4 +186,9 @@ export type GameAction =
   | { readonly type: typeof GameActionType.Rotate; readonly rotationDirection: RotationDirection }
   | { readonly type: typeof GameActionType.SetSoftDrop; readonly isActive: boolean }
   | { readonly type: typeof GameActionType.HardDrop }
+  /**
+   * Swaps the active piece with the held one, or sets it aside and spawns the next piece when
+   * nothing is held. Allowed once per piece: ignored until the next piece locks.
+   */
+  | { readonly type: typeof GameActionType.Hold }
   | { readonly type: typeof GameActionType.TogglePause };
