@@ -28,5 +28,5 @@ npm run check        # lint, format, typecheck, test, build
 
 ## Docs
 
-- [Architecture and decisions](docs/ARCHITECTURE.md)
+- [Architecture and decisions](docs/ARCHITECTURE.md), with a visual overview in [docs/architecture.html](docs/architecture.html) (open it in a browser)
 - [Roadmap](docs/ROADMAP.md)

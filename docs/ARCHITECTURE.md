@@ -1,5 +1,7 @@
 # Architecture
 
+For a visual version with a full block diagram, open [architecture.html](architecture.html) in a browser.
+
 ## Overview
 
 ```
