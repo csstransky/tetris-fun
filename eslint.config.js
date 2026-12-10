@@ -1,0 +1,87 @@
+import javascript from '@eslint/js';
+import prettierConfig from 'eslint-config-prettier';
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import globals from 'globals';
+import typescriptEslint from 'typescript-eslint';
+
+export default defineConfig([
+  globalIgnores(['dist', 'node_modules']),
+
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      javascript.configs.recommended,
+      typescriptEslint.configs.strictTypeChecked,
+      typescriptEslint.configs.stylisticTypeChecked,
+      reactHooks.configs.flat['recommended-latest'],
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      ecmaVersion: 2023,
+      globals: globals.browser,
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      '@typescript-eslint/consistent-type-imports': 'error',
+    },
+  },
+
+  // Architecture boundary: the engine is pure game logic with no framework or DOM dependencies.
+  {
+    files: ['src/engine/**/*.ts'],
+    languageOptions: {
+      globals: {},
+    },
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(react|react-dom)(/.*)?$',
+              message:
+                'The engine must stay framework-free. Move React code to hooks/ or components/.',
+            },
+            {
+              regex: '^\\.\\./',
+              message: 'The engine must not import from outside src/engine/.',
+            },
+          ],
+        },
+      ],
+      'no-restricted-globals': [
+        'error',
+        { name: 'window', message: 'The engine must not touch the DOM.' },
+        { name: 'document', message: 'The engine must not touch the DOM.' },
+        {
+          name: 'performance',
+          message: 'Inject time through actions instead of reading the clock.',
+        },
+        { name: 'Date', message: 'Inject time through actions instead of reading the clock.' },
+      ],
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'Math',
+          property: 'random',
+          message: 'Use the injected seeded random number generator so games are deterministic.',
+        },
+      ],
+    },
+  },
+
+  {
+    files: ['**/*.js'],
+    extends: [javascript.configs.recommended],
+    languageOptions: { globals: globals.node },
+  },
+
+  prettierConfig,
+]);

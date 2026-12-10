@@ -1,0 +1,55 @@
+# CLAUDE.md
+
+Guidance for AI assistants (and humans) working in this repository.
+
+## Project
+
+A browser Tetris game: React 19 + Vite 8 + TypeScript 6 (strict). Playable with keyboard (arrows / WASD) and touch.
+
+- Architecture and the reasoning behind each decision: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Future requirements and ideas (check here before adding scope): [docs/ROADMAP.md](docs/ROADMAP.md)
+
+## Commands
+
+Node 26 (see `.nvmrc`).
+
+| Command             | Purpose                                                  |
+| ------------------- | -------------------------------------------------------- |
+| `npm run dev`       | Dev server (`-- --host` to test on a phone over the LAN) |
+| `npm run check`     | Everything CI runs: lint, format, typecheck, test, build |
+| `npm test`          | Unit tests once (`npm run test:watch` while developing)  |
+| `npm run lint`      | ESLint with `typescript-eslint` strict type-checked      |
+| `npm run typecheck` | `tsc -b`                                                 |
+| `npm run format`    | Prettier write                                           |
+
+Run `npm run check` before every commit.
+
+## Layering (enforced by ESLint where possible)
+
+```
+components → hooks → runtime / input / render → engine
+```
+
+- `src/engine/` is **pure TypeScript game logic**. No React, no DOM, no `Date`/`performance`/`Math.random`, no imports from outside `engine/`. Time arrives through the `Tick` action and randomness through an injected seeded generator, so every behaviour is deterministic and unit-testable.
+- `src/runtime/` owns the game loop (`requestAnimationFrame`) and exposes the engine state as an external store.
+- `src/input/` translates devices into `InputIntent`s. **Every input device must implement the `InputSource` interface** in `src/input/InputSource.ts`; the rest of the app only knows about `InputSource`.
+- `src/render/` draws engine state. **Every renderer must implement `Renderer`** in `src/render/Renderer.ts`.
+- `src/hooks/` and `src/components/` are the React layer. React renders the HUD and overlays only; the board is drawn to a canvas by the renderer, never through React state.
+
+## Conventions
+
+- **No abbreviations in names.** `columnOffset`, `rowIndex`, `elapsedMilliseconds`, `rotationDirection` — not `dx`, `dir`, `cw`, `dt`. Well-known acronyms (`id`, `url`, `rgb`) are fine.
+- **Constant objects instead of `enum`** (`erasableSyntaxOnly` forbids enums). Pattern:
+  ```ts
+  export const RotationDirection = {
+    Clockwise: 'clockwise',
+    CounterClockwise: 'counterClockwise',
+  } as const;
+  export type RotationDirection = (typeof RotationDirection)[keyof typeof RotationDirection];
+  ```
+- **Discriminated unions + exhaustive `switch`** for actions, events and intents (`switch-exhaustiveness-check` is on).
+- **Engine state is immutable.** Return the same object when nothing changed (a no-op `Tick` must return the identical reference).
+- **Selector rule for `useSyncExternalStore`:** selector hooks must return a primitive or a reference that already exists in state. Never build a new object or array inside a selector or `getSnapshot` — it causes an infinite render loop.
+- Grid reads go through `getCell()` in `engine/board.ts` (handles `noUncheckedIndexedAccess` in one place).
+- Tests are colocated as `*.test.ts` next to the code they cover.
+- Commits: one per logical block, short plain-sentence messages.
