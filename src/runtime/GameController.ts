@@ -142,6 +142,9 @@ export class GameController {
       case InputIntent.HardDrop:
         this.dispatch({ type: GameActionType.HardDrop });
         return;
+      case InputIntent.Hold:
+        this.dispatch({ type: GameActionType.Hold });
+        return;
       case InputIntent.TogglePause:
         this.dispatch({ type: GameActionType.TogglePause });
         return;
