@@ -2,10 +2,11 @@
  * Mobile first: the desktop layout folded onto one side. A phone's board is limited by the
  * screen's width, so bars above or below it end up as thin strips; instead the board takes most
  * of the width and one narrow column beside it holds the held piece, the next pieces, the scores
- * and a square pause button. The column runs exactly from the board's top edge to its bottom
- * edge; the panels stretch to share equally whatever height their contents and the pause button
- * leave. The header and sidebar step aside (`display: contents`) so their panels sit directly in
- * this grid.
+ * and a square pause button. The board's grid column is exactly as wide as the board, so the two
+ * sit side by side and are centred together on the page. The column runs exactly from the board's
+ * top edge to its bottom edge; the panels stretch to share equally whatever height their contents
+ * and the pause button leave. The header and sidebar step aside (`display: contents`) so their
+ * panels sit directly in this grid.
  *
  * CSS can't measure the board, but its height follows from the page: the renderer makes it as
  * large as fits, keeping its 176 × 336 art-pixel shape, so it is the smaller of the height
@@ -23,10 +24,12 @@
   --page-bottom: max(8px, env(safe-area-inset-bottom));
   --page-left: max(8px, env(safe-area-inset-left));
   --gap: 8px;
+  --board-gap: 16px;
   --column-width: 80px;
   --board-height: min(
     100dvh - var(--page-top) - var(--page-bottom),
-    (100vw - var(--page-left) - var(--page-right) - var(--column-width) - var(--gap)) * 336 / 176
+    (100vw - var(--page-left) - var(--page-right) - var(--column-width) - var(--board-gap)) * 336 /
+      176
   );
   --board-margin: calc((100dvh - var(--page-top) - var(--page-bottom) - var(--board-height)) / 2);
 
@@ -36,9 +39,10 @@
     'board next'
     'board stats'
     'board pause';
-  grid-template-columns: minmax(0, 1fr) var(--column-width);
+  grid-template-columns: calc(var(--board-height) * 176 / 336) var(--column-width);
   grid-template-rows: auto auto auto var(--column-width);
-  gap: var(--gap);
+  justify-content: center;
+  gap: var(--gap) var(--board-gap);
   height: 100dvh;
   padding: calc(var(--page-top) + var(--board-margin)) var(--page-right)
     calc(var(--page-bottom) + var(--board-margin)) var(--page-left);
@@ -89,6 +93,7 @@
       minmax(0, calc(var(--board-height) * 176 / 336))
       minmax(max-content, 1fr);
     grid-template-rows: minmax(0, 1fr);
+    gap: var(--gap);
   }
 
   .status,
