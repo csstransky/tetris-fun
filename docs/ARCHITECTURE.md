@@ -1,0 +1,68 @@
+# Architecture
+
+For a visual version with a full block diagram, open [architecture.html](architecture.html) in a browser.
+
+## Overview
+
+```
+ keyboard / touch                      requestAnimationFrame
+        │                                       │
+        ▼                                       ▼
+ ┌──────────────┐  InputIntent   ┌──────────────────────────┐   state    ┌──────────────────┐
+ │ InputSource  │ ─────────────▶ │ GameController (runtime) │ ─────────▶ │ Renderer (canvas)│
+ │ (input/)     │                │ owns state, runs loop    │            │ (render/)        │
+ └──────────────┘                └──────────────────────────┘            └──────────────────┘
+                                   │ dispatch(action)   ▲ subscribe / getSnapshot
+                                   ▼                    │
+                          ┌─────────────────┐   ┌───────────────────────────┐
+                          │ engine/ (pure)  │   │ React HUD via              │
+                          │ reduceGame()    │   │ useSyncExternalStore       │
+                          └─────────────────┘   └───────────────────────────┘
+```
+
+- **engine/**: pure functions `(state, action) → state`. Deterministic: time is injected via `Tick { elapsedMilliseconds }`, randomness via a seeded generator. Emits typed `GameEvent`s (`WallKick`, `HardDrop`, `LinesCleared`, `PieceLocked`, `GameOver`) for effects and audio to consume later.
+- **runtime/**: `GameController` runs the `requestAnimationFrame` loop, clamps frame time, pauses when the tab is hidden, and is an external store (`subscribe` / `getSnapshot`).
+- **input/**: `KeyboardInputSource` and `TouchInputSource` both implement `InputSource` and emit the same `InputIntent`s. Both are always attached; device sniffing is unreliable (touchscreen laptops, tablets with keyboards). `matchMedia('(pointer: coarse)')` is used only to choose which controls hint to show.
+- **render/**: `CanvasRenderer` implements `Renderer`. Canvas 2D suits the planned pixel-art pass and draws ~250 rectangles per frame in well under a millisecond.
+- **React** renders only the HUD and overlays, re-rendering when a selected value (score, level, status) actually changes, not 60 times a second.
+
+## Decisions
+
+### React + Vite single-page app, not Next.js
+
+The game is entirely client-side: no routing, server data or SEO. Server rendering would add hydration guards around every `window`/canvas/keyboard access for no gain; static assets are content-hashed by Vite and CDN-cached by the host either way. Revisit if we add an SEO landing page or a server-backed leaderboard.
+
+### TypeScript 6, not 7
+
+TypeScript 7 (the native Go compiler) is faster, but `typescript-eslint` 8.x supports `typescript <6.1.0` because TS 7.0 has no programmatic API yet. Type-aware linting matters more here than compile speed, so TypeScript is pinned to `~6.0`. Revisit when `typescript-eslint` supports 7.x.
+
+### Compiler flags
+
+| Flag                         | Setting | Reason                                                                                                                                  |
+| ---------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict`                     | on      | Null safety and no implicit `any`; the baseline.                                                                                        |
+| `noUncheckedIndexedAccess`   | on      | Grid reads become `Cell \| undefined`, forcing off-board handling, which is Tetris's main bug class. Noise is contained in `getCell()`. |
+| `exactOptionalPropertyTypes` | off     | Mostly helps API payloads; friction outweighs value in a self-contained game.                                                           |
+| `verbatimModuleSyntax`       | on      | Explicit `import type`; per-file transpilers never guess.                                                                               |
+| `erasableSyntaxOnly`         | on      | Bans `enum`/`namespace`; we use `as const` objects instead.                                                                             |
+
+### Game loop outside React
+
+Driving a 60 fps loop through `useState` causes stale closures and per-frame re-renders. The loop lives in a plain class; React reads it through `useSyncExternalStore`, the same primitive Zustand and Redux use internally, so no state library is needed. The one rule: snapshots and selectors must return stable references (see CLAUDE.md).
+
+### Rules
+
+- **7-bag randomizer**: each bag of seven contains every piece once, preventing long droughts and floods.
+- **Super Rotation System (SRS)** with the standard JLSTZ and I wall-kick tables.
+- **Lock delay** 500 ms with up to 15 move/rotate resets (the Guideline's "extended placement").
+- **Scoring**: 100 / 300 / 500 / 800 × level for 1–4 lines; soft drop +1 per row, hard drop +2 per row; level up every 10 lines; Guideline gravity curve.
+
+### Handling (held keys)
+
+| Held key          | Behaviour                                                                                      | Default               | Lives in               |
+| ----------------- | ---------------------------------------------------------------------------------------------- | --------------------- | ---------------------- |
+| Left / right      | Delayed auto shift (DAS) then auto repeat rate (ARR); the most recently pressed direction wins | DAS 167 ms, ARR 33 ms | `KeyboardInputSource`  |
+| Soft drop         | Gravity runs `softDropFactor` times faster while held; lock delay still applies on landing     | 20×                   | engine (`SetSoftDrop`) |
+| Rotate, hard drop | No repeat; each needs a fresh press                                                            | —                     | `KeyboardInputSource`  |
+
+DAS/ARR are input-device timing, so they live in the input layer. Gravity is a game rule, so soft drop is an engine action.

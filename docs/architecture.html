@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tetris Fun architecture</title>
+    <meta
+      name="description"
+      content="Architecture of Tetris Fun: how input, the game loop, the pure engine, the canvas renderer and the React HUD fit together."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Standalone architecture overview. Open this file in a browser. Colours follow the tetromino palette, one per source folder. */
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#ffffff, #0b0d17);
+        --ink: light-dark(#11142a, #e8e8f0);
+        --soft: light-dark(#5a5f7a, #a3a7c2);
+        --line: light-dark(#8a8fae, #6e7396);
+        --band: light-dark(#f3f4fa, #121528);
+        --rule: light-dark(#dfe1ee, #262a48);
+        --input: light-dark(#b85600, #f09020);
+        --runtime: light-dark(#7a2fd0, #b47cff);
+        --engine: light-dark(#00808c, #00e5f0);
+        --render: light-dark(#1f8a2e, #45d35a);
+        --react: light-dark(#2050d0, #7b9bff);
+        --browser: light-dark(#6b7090, #9ea3c0);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 Inter,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      h1,
+      h2 {
+        font-family: 'Space Grotesk', Inter, sans-serif;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 48px);
+      }
+      h2 {
+        font-size: clamp(24px, 3vw, 30px);
+        margin-bottom: 12px;
+      }
+      code {
+        font:
+          0.9em ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      .band {
+        padding-block: clamp(28px, 4vw, 56px);
+        padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+        padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+      }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .alt {
+        background: var(--band);
+      }
+      .lead {
+        font-size: 18px;
+        max-width: 62ch;
+        margin: 12px 0 0;
+        color: var(--soft);
+      }
+      .lead strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        margin: 20px 0 8px;
+        font-size: 14px;
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .legend i {
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+        border: 2px solid currentColor;
+        background: color-mix(in srgb, currentColor 18%, transparent);
+      }
+      .scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .diagram {
+        margin: 0;
+      }
+      .diagram svg {
+        display: block;
+      }
+      .diagram figcaption {
+        font-size: 14px;
+        color: var(--soft);
+        margin-top: 8px;
+        max-width: 80ch;
+      }
+      svg .nf {
+        font:
+          600 12px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+      }
+      svg .nt {
+        font:
+          600 14px Inter,
+          system-ui,
+          sans-serif;
+        fill: var(--ink);
+      }
+      svg .ns {
+        font:
+          400 12.5px Inter,
+          system-ui,
+          sans-serif;
+        fill: var(--soft);
+      }
+      svg .el {
+        font:
+          500 12.5px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        fill: var(--ink);
+        paint-order: stroke;
+        stroke: var(--bg);
+        stroke-width: 4px;
+      }
+      svg .zl {
+        font:
+          600 13px 'Space Grotesk',
+          Inter,
+          sans-serif;
+        fill: var(--soft);
+      }
+      .two {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(20px, 4vw, 48px);
+      }
+      .path h3 {
+        font:
+          600 18px 'Space Grotesk',
+          Inter,
+          sans-serif;
+        margin: 0 0 12px;
+      }
+      .path ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+      }
+      .path li {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+        padding: 12px 14px;
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        background: var(--bg);
+      }
+      .chip {
+        font:
+          600 12px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        padding: 3px 8px;
+        border-radius: 6px;
+        white-space: nowrap;
+        color: var(--c);
+        border: 1.5px solid var(--c);
+        background: color-mix(in srgb, var(--c) 12%, transparent);
+      }
+      .path p {
+        margin: 0;
+        font-size: 15px;
+      }
+      .stackwrap {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: clamp(20px, 4vw, 48px);
+        align-items: start;
+      }
+      .layers {
+        display: grid;
+        gap: 8px;
+      }
+      .layer {
+        display: grid;
+        grid-template-columns: minmax(0, 11em) minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1.5px solid var(--rule);
+      }
+      .layer .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .layer p {
+        margin: 0;
+        font-size: 15px;
+        color: var(--soft);
+      }
+      .down {
+        font-size: 14px;
+        color: var(--soft);
+        margin: 2px 0 0 14px;
+      }
+      .rules {
+        margin: 0;
+        padding: 16px 18px;
+        border-radius: 10px;
+        border: 1.5px solid var(--engine);
+        background: color-mix(in srgb, var(--engine) 8%, var(--bg));
+      }
+      .rules h3 {
+        font:
+          600 17px 'Space Grotesk',
+          Inter,
+          sans-serif;
+        margin: 0 0 8px;
+      }
+      .rules ul {
+        margin: 0;
+        padding-left: 20px;
+        display: grid;
+        gap: 4px;
+        font-size: 15px;
+      }
+      .rules p {
+        margin: 10px 0 0;
+        font-size: 14px;
+        color: var(--soft);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+      }
+      th {
+        text-align: left;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--soft);
+        border-bottom: 2px solid var(--ink);
+        padding: 8px 10px 8px 0;
+      }
+      td {
+        border-bottom: 1px solid var(--rule);
+        padding: 11px 10px 11px 0;
+        vertical-align: top;
+      }
+      td:first-child {
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .bars {
+        display: grid;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .bar {
+        display: grid;
+        grid-template-columns: 8.5em minmax(0, 1fr) 3em;
+        gap: 12px;
+        align-items: center;
+        font-size: 15px;
+      }
+      .bar .track {
+        height: 22px;
+        border-radius: 4px;
+        background: var(--band);
+      }
+      .bar .fill {
+        height: 100%;
+        border-radius: 4px;
+        background: var(--c);
+      }
+      .bar b {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .note {
+        font-size: 14px;
+        color: var(--soft);
+        margin: 14px 0 0;
+      }
+      .yes {
+        color: var(--input);
+        font-weight: 600;
+      }
+      @media (max-width: 820px) {
+        .two,
+        .stackwrap {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        table {
+          font-size: 14px;
+        }
+        .stack thead {
+          display: none;
+        }
+        .stack tr {
+          display: grid;
+          padding-block: 10px;
+          border-bottom: 1px solid var(--rule);
+        }
+        .stack td {
+          display: grid;
+          grid-template-columns: 7em minmax(0, 1fr);
+          gap: 10px;
+          border: 0;
+          padding: 3px 0;
+          white-space: normal;
+        }
+        .stack td::before {
+          content: attr(data-l);
+          font-weight: 600;
+          color: var(--soft);
+          font-size: 13px;
+        }
+        .layer {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .bar {
+          grid-template-columns: 6.5em minmax(0, 1fr) 2.5em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="band">
+      <div class="wrap">
+        <h1>Tetris Fun architecture</h1>
+        <p class="lead">
+          <strong>A pure, deterministic game engine sits at the core.</strong> Thin adapters around
+          it handle time, input, drawing and React. Every block below is coloured by the folder its
+          code lives in.
+        </p>
+        <div class="legend" aria-label="Colour key">
+          <span style="color: var(--input)"><i></i>src/input</span>
+          <span style="color: var(--runtime)"><i></i>src/runtime</span>
+          <span style="color: var(--engine)"><i></i>src/engine</span>
+          <span style="color: var(--render)"><i></i>src/render</span>
+          <span style="color: var(--react)"><i></i>src/hooks + components</span>
+          <span style="color: var(--browser)"><i></i>browser / future</span>
+        </div>
+        <figure class="diagram">
+          <div class="scroll">
+            <svg
+              id="arch"
+              role="img"
+              aria-label="Keyboard and touch input sources send InputIntents to the GameController. The browser's requestAnimationFrame drives it with timestamps. The controller dispatches actions to the pure reduceGame engine and receives the new state and events. It feeds the canvas renderer every frame, React through subscribe and getSnapshot, and future effects through onEvents."
+            ></svg>
+          </div>
+          <figcaption>
+            Everything flows through <code>GameController</code>: devices send intents in, the
+            browser sends time in, the engine returns new state, and three kinds of listener read it
+            out. On a narrow screen the diagram scrolls sideways.
+          </figcaption>
+        </figure>
+      </div>
+    </header>
+
+    <section class="band alt">
+      <div class="wrap two">
+        <div class="path">
+          <h2>One frame, start to finish</h2>
+          <ol>
+            <li>
+              <span class="chip" style="--c: var(--runtime)">runtime</span>
+              <p>
+                <code>requestAnimationFrame</code> calls the loop with a timestamp. The controller
+                turns it into elapsed time, capped at 100 ms so a background tab never fast-forwards
+                the game.
+              </p>
+            </li>
+            <li>
+              <span class="chip" style="--c: var(--engine)">engine</span>
+              <p>
+                <code>dispatch(Tick)</code> runs <code>reduceGame</code>: gravity, soft drop and
+                lock delay. When nothing changes, the same state object comes back.
+              </p>
+            </li>
+            <li>
+              <span class="chip" style="--c: var(--render)">render</span>
+              <p>
+                <code>onFrame</code> hands the state to <code>CanvasRenderer</code>, which draws the
+                board, ghost and falling piece, or skips the frame if the object is unchanged.
+              </p>
+            </li>
+            <li>
+              <span class="chip" style="--c: var(--react)">react</span>
+              <p>
+                Each <code>useGameSelector</code> re-reads its value. Components re-render only when
+                score, level, lines or status actually change, a few times a minute rather than 60
+                times a second.
+              </p>
+            </li>
+          </ol>
+        </div>
+        <div class="path">
+          <h2>One key press</h2>
+          <ol>
+            <li>
+              <span class="chip" style="--c: var(--input)">input</span>
+              <p>
+                <code>KeyboardInputSource</code> reads the physical key (<code>event.code</code>, so
+                WASD works on any layout) and times held left/right itself: 167 ms delay, then a
+                move every 33 ms.
+              </p>
+            </li>
+            <li>
+              <span class="chip" style="--c: var(--input)">input</span>
+              <p>
+                It emits a device-free <code>InputIntent</code> such as <code>moveLeft</code>.
+                <code>TouchInputSource</code> emits the same intents from taps and swipes.
+              </p>
+            </li>
+            <li>
+              <span class="chip" style="--c: var(--runtime)">runtime</span>
+              <p>
+                <code>handleIntent</code> turns the intent into an engine action: <code>Move</code>,
+                <code>Rotate</code>, <code>SetSoftDrop</code> or <code>HardDrop</code>. On-screen
+                buttons use the same entry point.
+              </p>
+            </li>
+            <li>
+              <span class="chip" style="--c: var(--engine)">engine</span>
+              <p>
+                <code>reduceGame</code> returns the new state with its events, such as
+                <code>WallKick</code>, <code>LinesCleared</code> or <code>GameOver</code>. A
+                <code>GameOver</code> listener saves the high score.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h2>Layers, and the lint rules that hold them apart</h2>
+        <div class="stackwrap">
+          <div>
+            <div class="layers">
+              <div class="layer" style="border-color: var(--react)">
+                <div class="chips">
+                  <span class="chip" style="--c: var(--react)">components/</span>
+                </div>
+                <p>React screens: HUD, next preview, overlays, controls hint.</p>
+              </div>
+              <div class="layer" style="border-color: var(--react)">
+                <div class="chips"><span class="chip" style="--c: var(--react)">hooks/</span></div>
+                <p>
+                  <code>useGameController</code>, <code>useGameSelector</code>,
+                  <code>useInputSources</code>, <code>useHighScore</code>.
+                </p>
+              </div>
+              <div class="layer">
+                <div class="chips">
+                  <span class="chip" style="--c: var(--runtime)">runtime/</span
+                  ><span class="chip" style="--c: var(--input)">input/</span
+                  ><span class="chip" style="--c: var(--render)">render/</span>
+                </div>
+                <p>
+                  The loop and store, the devices, the canvas. Each talks to the others only through
+                  an interface or the engine's types.
+                </p>
+              </div>
+              <div class="layer" style="border-color: var(--engine)">
+                <div class="chips">
+                  <span class="chip" style="--c: var(--engine)">engine/</span>
+                </div>
+                <p>
+                  Pure rules: board, SRS wall kicks, seeded 7-bag, scoring, <code>reduceGame</code>.
+                </p>
+              </div>
+            </div>
+            <p class="down">
+              Imports only point downward. The engine imports nothing outside itself.
+            </p>
+          </div>
+          <div class="rules">
+            <h3>Enforced on <code>src/engine</code> by ESLint</h3>
+            <ul>
+              <li>No <code>react</code> or <code>react-dom</code></li>
+              <li>No imports from outside <code>src/engine/</code></li>
+              <li>No <code>window</code> or <code>document</code></li>
+              <li>
+                No <code>Date</code> or <code>performance</code>: time arrives through
+                <code>Tick</code>
+              </li>
+              <li>No <code>Math.random</code>: randomness comes from the seeded generator</li>
+            </ul>
+            <p>
+              A probe file that broke all five rules failed lint with five errors. That is what
+              keeps every game replayable from a seed and testable to the millisecond.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band alt">
+      <div class="wrap">
+        <h2>Decisions and why</h2>
+        <table class="stack">
+          <thead>
+            <tr>
+              <th>Question</th>
+              <th>Choice</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody id="decisions"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap two">
+        <div>
+          <h2>Tested where the logic lives</h2>
+          <div class="bars" id="bars"></div>
+          <p class="note">
+            Total: 99 unit tests, all passing, in about half a second with no browser. CI runs Lint,
+            Typecheck, Test and Build as four parallel GitHub jobs, each its own status check.
+          </p>
+        </div>
+        <div>
+          <h2>Built to extend</h2>
+          <table class="stack">
+            <thead>
+              <tr>
+                <th>Roadmap item</th>
+                <th>Plugs in at</th>
+                <th>Engine changes</th>
+              </tr>
+            </thead>
+            <tbody id="extend"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      {
+        const decisions = [
+          [
+            'Framework',
+            'React 19 + Vite 8 single-page app',
+            'The game is client-only, with no routing, server data or SEO. Next.js would add hydration guards around every window and canvas access for no gain.',
+          ],
+          [
+            'TypeScript',
+            '6.0 with strict and noUncheckedIndexedAccess',
+            'typescript-eslint 8 needs TypeScript below 6.1, and the TS 7 Go compiler has no programmatic API until 7.1. Type-aware linting matters more than compile speed here.',
+          ],
+          [
+            'Game loop',
+            'A plain class, read through useSyncExternalStore',
+            'A 60 fps loop in useState means stale closures and a re-render every frame. Zustand and Redux use this same hook internally, so no state library is needed.',
+          ],
+          [
+            'Drawing',
+            'Canvas 2D behind a Renderer interface',
+            'About 250 rectangles a frame is trivial for Canvas. A PixiJS sprite renderer can replace it for the pixel-art pass. Phaser would take over the loop and input.',
+          ],
+          [
+            'Time and chance',
+            'Injected: Tick with elapsedMilliseconds, seeded 7-bag',
+            'Tests advance time exactly (499 ms: not locked; 500 ms: locked) and replay identical games from one seed.',
+          ],
+          [
+            'Held keys',
+            'DAS/ARR in the keyboard adapter, soft drop in the engine',
+            'Repeat timing is a device concern; gravity is a game rule. Defaults are 167 ms, 33 ms and 20× soft drop, from TETR.IO and the Guideline.',
+          ],
+          [
+            'Devices',
+            'Keyboard and touch always attached together',
+            'Device sniffing fails on touchscreen laptops and tablets with keyboards. Each adapter only hears its own events.',
+          ],
+          [
+            'Constants',
+            'as const objects instead of enum',
+            'erasableSyntaxOnly bans enum. A const object gives a runtime value and a literal type, with exhaustive switch checking.',
+          ],
+        ];
+        const extend = [
+          ['Pixel-art graphics', 'A new class that implements Renderer', 'None'],
+          [
+            'Screen shake, sound',
+            'A listener on onEvents (WallKick, HardDrop, LinesCleared)',
+            'None',
+          ],
+          ['Gamepad', 'A new class that implements InputSource', 'None'],
+          ['Hold piece, T-spins', 'New actions and reducer cases', 'Yes, test-first'],
+          ['Online leaderboard', 'TanStack Query in hooks/ plus a small backend', 'None'],
+        ];
+        const tests = [
+          ['src/engine', 67, 'engine'],
+          ['src/input', 15, 'input'],
+          ['src/lib', 9, 'browser'],
+          ['src/runtime', 8, 'runtime'],
+        ];
+        const escape = (text) =>
+          String(text).replace(
+            /[&<>"']/g,
+            (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+          );
+
+        document.getElementById('decisions').innerHTML = decisions
+          .map(
+            ([q, choice, why]) =>
+              `<tr><td data-l="Question">${escape(q)}</td><td data-l="Choice">${escape(choice)}</td><td data-l="Why">${escape(why)}</td></tr>`,
+          )
+          .join('');
+        document.getElementById('extend').innerHTML = extend
+          .map(
+            ([item, where, engine]) =>
+              `<tr><td data-l="Item">${escape(item)}</td><td data-l="Plugs in at">${escape(where)}</td><td data-l="Engine" class="${engine === 'None' ? '' : 'yes'}">${escape(engine)}</td></tr>`,
+          )
+          .join('');
+        const most = Math.max(...tests.map((t) => t[1]));
+        document.getElementById('bars').innerHTML = tests
+          .map(
+            ([name, count, layer]) =>
+              `<div class="bar"><code>${escape(name)}</code><div class="track"><div class="fill" style="--c:var(--${layer});width:${((count / most) * 100).toFixed(1)}%"></div></div><b>${count}</b></div>`,
+          )
+          .join('');
+
+        const svg = document.getElementById('arch');
+        const nodes = {
+          keyboard: {
+            col: 0,
+            cy: 184,
+            h: 72,
+            layer: 'input',
+            folder: 'src/input',
+            title: 'KeyboardInputSource',
+            sub: 'arrows + WASD, DAS/ARR',
+          },
+          touch: {
+            col: 0,
+            cy: 360,
+            h: 72,
+            layer: 'input',
+            folder: 'src/input',
+            title: 'TouchInputSource',
+            sub: 'tap zones, swipe down',
+          },
+          clock: {
+            col: 1,
+            cy: 64,
+            h: 64,
+            layer: 'browser',
+            folder: 'browser',
+            title: 'requestAnimationFrame',
+            sub: '60–144 times a second',
+          },
+          controller: {
+            col: 1,
+            cy: 272,
+            h: 112,
+            layer: 'runtime',
+            folder: 'src/runtime',
+            title: 'GameController',
+            sub: 'owns state, runs the loop',
+            sub2: 'external store for React',
+            main: true,
+          },
+          engine: {
+            col: 1,
+            cy: 476,
+            h: 76,
+            layer: 'engine',
+            folder: 'src/engine',
+            title: 'reduceGame(state, action)',
+            sub: 'pure, deterministic, seeded',
+          },
+          renderer: {
+            col: 2,
+            cy: 140,
+            h: 72,
+            layer: 'render',
+            folder: 'src/render',
+            title: 'CanvasRenderer',
+            sub: 'board, ghost, piece',
+          },
+          react: {
+            col: 2,
+            cy: 272,
+            h: 72,
+            layer: 'react',
+            folder: 'src/hooks + components',
+            title: 'React HUD',
+            sub: 'score, next, overlays',
+          },
+          effects: {
+            col: 2,
+            cy: 404,
+            h: 72,
+            layer: 'browser',
+            folder: 'roadmap',
+            title: 'Effects and audio',
+            sub: 'shake, sounds',
+            dashed: true,
+          },
+        };
+        const zones = ['Devices', 'Core', 'Output'];
+
+        const draw = () => {
+          const available = svg.parentElement.clientWidth;
+          const W = Math.max(840, available);
+          const H = 580,
+            margin = 16,
+            gap = 130;
+          const nodeWidth = Math.min(240, (W - 2 * margin - 2 * gap) / 3);
+          const offset = (W - (3 * nodeWidth + 2 * gap)) / 2;
+          const left = (col) => offset + col * (nodeWidth + gap);
+          const box = (key) => {
+            const n = nodes[key];
+            return {
+              x: left(n.col),
+              y: n.cy - n.h / 2,
+              w: nodeWidth,
+              h: n.h,
+              cx: left(n.col) + nodeWidth / 2,
+              cy: n.cy,
+              right: left(n.col) + nodeWidth,
+              bottom: n.cy + n.h / 2,
+              top: n.cy - n.h / 2,
+            };
+          };
+          const b = Object.fromEntries(Object.keys(nodes).map((key) => [key, box(key)]));
+          const line = (points, dashed) =>
+            `<polyline points="${points.map((p) => p.join(',')).join(' ')}" fill="none" stroke="var(--line)" stroke-width="1.8"${dashed ? ' stroke-dasharray="6 5"' : ''} marker-end="url(#head)"/>`;
+          const label = (x, y, text, anchor = 'middle') =>
+            `<text class="el" x="${x}" y="${y}" text-anchor="${anchor}">${escape(text)}</text>`;
+
+          let out = `<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--line)"/></marker></defs>`;
+
+          zones.forEach((name, col) => {
+            out += `<rect x="${left(col) - 14}" y="8" width="${nodeWidth + 28}" height="${H - 16}" rx="14" fill="var(--band)"/>`;
+            out += `<text class="zl" x="${left(col) + nodeWidth / 2}" y="${H - 22}" text-anchor="middle">${name}</text>`;
+          });
+
+          const junctionX = b.keyboard.right + 26;
+          const outX = b.controller.right + gap / 2;
+          const c = b.controller;
+          out += `<polyline points="${b.keyboard.right},${b.keyboard.cy} ${junctionX},${b.keyboard.cy} ${junctionX},${c.cy}" fill="none" stroke="var(--line)" stroke-width="1.8"/>`;
+          out += `<polyline points="${b.touch.right},${b.touch.cy} ${junctionX},${b.touch.cy} ${junctionX},${c.cy}" fill="none" stroke="var(--line)" stroke-width="1.8"/>`;
+          out += `<circle cx="${junctionX}" cy="${c.cy}" r="4" fill="var(--line)"/>`;
+          out += line([
+            [junctionX, c.cy],
+            [c.x - 2, c.cy],
+          ]);
+          out += label((junctionX + c.x) / 2, c.cy - 9, 'InputIntent');
+
+          out += line([
+            [c.cx, b.clock.bottom],
+            [c.cx, c.top - 2],
+          ]);
+          out += label(c.cx + 10, (b.clock.bottom + c.top) / 2 + 4, 'timestamp', 'start');
+
+          out += line([
+            [c.cx - 40, c.bottom],
+            [c.cx - 40, b.engine.top - 2],
+          ]);
+          out += line([
+            [c.cx + 40, b.engine.top],
+            [c.cx + 40, c.bottom + 2],
+          ]);
+          const midY = (c.bottom + b.engine.top) / 2;
+          out += label(c.cx - 50, midY + 4, 'dispatch(action)', 'end');
+          out += label(c.cx + 50, midY - 4, 'new state', 'start');
+          out += label(c.cx + 50, midY + 13, '+ events', 'start');
+
+          out += line([
+            [c.right, c.cy - 34],
+            [outX, c.cy - 34],
+            [outX, b.renderer.cy],
+            [b.renderer.x - 2, b.renderer.cy],
+          ]);
+          out += label((outX + b.renderer.x) / 2, b.renderer.cy - 9, 'onFrame');
+          out += line([
+            [c.right, c.cy],
+            [b.react.x - 2, c.cy],
+          ]);
+          out += label(outX, c.cy - 9, 'subscribe');
+          out += label(outX, c.cy + 19, 'getSnapshot');
+          out += line(
+            [
+              [c.right, c.cy + 34],
+              [outX, c.cy + 34],
+              [outX, b.effects.cy],
+              [b.effects.x - 2, b.effects.cy],
+            ],
+            true,
+          );
+          out += label(outX - 8, (c.cy + 34 + b.effects.cy) / 2 + 4, 'onEvents', 'end');
+
+          for (const [key, n] of Object.entries(nodes)) {
+            const r = b[key];
+            const colour = `var(--${n.layer})`;
+            out += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="10" style="fill:color-mix(in srgb, ${colour} ${n.main ? 18 : 11}%, var(--bg));stroke:${colour};stroke-width:${n.main ? 2.6 : 1.6}${n.dashed ? ';stroke-dasharray:6 5' : ''}"/>`;
+            const top = n.main ? r.y + 28 : r.y + 21;
+            out += `<text class="nf" x="${r.x + 12}" y="${top}" style="fill:${colour}">${escape(n.folder)}</text>`;
+            out += `<text class="nt" x="${r.x + 12}" y="${top + 20}"${n.main ? ' style="font-size:17px"' : ''}>${escape(n.title)}</text>`;
+            out += `<text class="ns" x="${r.x + 12}" y="${top + 38}">${escape(n.sub)}</text>`;
+            if (n.sub2)
+              out += `<text class="ns" x="${r.x + 12}" y="${top + 55}">${escape(n.sub2)}</text>`;
+          }
+
+          svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+          svg.setAttribute('width', W);
+          svg.setAttribute('height', H);
+          svg.innerHTML = out;
+        };
+
+        const resizeObserver = new ResizeObserver(draw);
+        resizeObserver.observe(svg.parentElement);
+        draw();
+      }
+    </script>
+  </body>
+</html>
