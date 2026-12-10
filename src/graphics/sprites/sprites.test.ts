@@ -7,7 +7,6 @@ import {
   LANDSCAPE_HEIGHT,
   LANDSCAPE_LAYERS,
   LANDSCAPE_WIDTH,
-  SKY_BANDS,
 } from '@/graphics/sprites/landscape.ts';
 import { BOARD_FRAME, BUTTON_FRAME, PANEL_FRAME, WELL_TILE } from '@/graphics/sprites/scenery.ts';
 
@@ -48,13 +47,6 @@ describe('landscape', () => {
         LANDSCAPE_HEIGHT,
       );
     }
-  });
-
-  it('stacks the sky bands from the top down', () => {
-    const rows = SKY_BANDS.map((band) => band.row);
-
-    expect(rows[0]).toBe(0);
-    expect(rows).toEqual(rows.toSorted((first, second) => first - second));
   });
 
   it('ends at the bottom with ground that covers the full width', () => {

@@ -22,13 +22,13 @@ const toKebabCase = (name: string): string =>
  * Publishes the palette and sprites as CSS custom properties on `root`, so stylesheets share one
  * source of colour with the canvas: `--color-text-dim` for `UI_COLORS.textDim`, and
  * `--sprite-panel` (a `url(...)`) for the panel frame, plus `--sprite-landscape` and
- * `--color-sky-top` for the page background. Call once, before the first render.
+ * `--color-sky` for the page background. Call once, before the first render.
  */
 export const installTheme = (root: HTMLElement): void => {
   for (const [name, color] of Object.entries(UI_COLORS)) {
     root.style.setProperty(`--color-${toKebabCase(name)}`, color);
   }
-  root.style.setProperty('--color-sky-top', LANDSCAPE_COLORS.skyTop);
+  root.style.setProperty('--color-sky', LANDSCAPE_COLORS.sky);
   for (const [name, sprite] of Object.entries(CSS_SPRITES)) {
     root.style.setProperty(`--sprite-${name}`, `url("${getSpriteDataUrl(sprite)}")`);
   }

@@ -1,142 +1,160 @@
-import { defineCloudBank, defineMountainRange, definePineTree } from '@/graphics/generators.ts';
+import { defineCloudLayer, defineMountainRange, definePineTree } from '@/graphics/generators.ts';
+import type { CloudBank, PineTreeShape } from '@/graphics/generators.ts';
 import { defineSprite } from '@/graphics/Sprite.ts';
 import type { Sprite } from '@/graphics/Sprite.ts';
 
-/** Colours of the daytime forest behind the game. */
+/**
+ * Colours of the daytime forest behind the game, taken mostly from the NES palette like the
+ * 8-bit-styled games it is modelled on.
+ */
 export const LANDSCAPE_COLORS = {
-  skyTop: '#2a64d8',
-  skyHigh: '#3a86f0',
-  skyMiddle: '#4ca6f8',
-  skyLow: '#78c8fc',
+  sky: '#3cbcfc',
 
-  cloud: '#ffffff',
-  cloudShade: '#b8e4fc',
+  cloud: '#fcfcfc',
+  cloudRim: '#a4e4fc',
 
-  mountainLight: '#8cb2e6',
-  mountainShade: '#5f86c8',
-  snow: '#f2f8ff',
-  snowShade: '#c2d6f2',
+  mountainLight: '#a8c8f8',
+  mountainShade: '#7898e0',
+  mountainGully: '#5870c8',
+  snow: '#fcfcfc',
+  snowShade: '#c8dcfc',
 
-  farTreeOutline: '#1a5a6a',
-  farTreeShade: '#23707a',
-  farTree: '#2c8a84',
-  farTreeLight: '#3ea48c',
+  farTreeBody: '#004058',
+  farTreeDark: '#005870',
+  farTreeLight: '#007890',
 
-  nearTreeOutline: '#04200c',
-  nearTreeShade: '#0c4a1a',
-  nearTree: '#167628',
-  nearTreeLight: '#2ca43a',
-  trunk: '#4a2a10',
+  pineBody: '#000000',
+  pineDark: '#005810',
+  pineLight: '#108c20',
+  trunk: '#503000',
 
-  grassShade: '#2a8a18',
-  grass: '#5ac828',
-  grassLight: '#acf04a',
-  dirtOutline: '#1c0c04',
-  dirtShade: '#5a3410',
-  dirt: '#8a5a1c',
-  dirtLight: '#b07a2a',
+  grassLight: '#b8f818',
+  grass: '#00a800',
+  soilEdge: '#000000',
+  dirtCrack: '#503000',
+  dirt: '#ac7c00',
+  dirtLight: '#c89c30',
 } as const;
 
-const CLOUDS = defineCloudBank(
+const cloudBank = (
+  column: number,
+  row: number,
+  widths: readonly number[],
+  lean = -2,
+  wisp = false,
+): CloudBank => ({ column, row, widths, lean, wisp });
+
+const CLOUDS = defineCloudLayer(
   'landscape.clouds',
   {
     width: 128,
-    height: 30,
-    baseRow: 26,
-    puffs: [
-      { column: 8, row: 20, radius: 6 },
-      { column: 17, row: 14, radius: 9 },
-      { column: 28, row: 17, radius: 8 },
-      { column: 37, row: 21, radius: 5 },
-      { column: 72, row: 21, radius: 5 },
-      { column: 80, row: 17, radius: 7 },
-      { column: 89, row: 20, radius: 5 },
-      { column: 110, row: 9, radius: 4 },
-      { column: 116, row: 7, radius: 5 },
-      { column: 122, row: 9, radius: 3 },
+    height: 56,
+    banks: [
+      cloudBank(56, 4, [8, 8, 24, 24, 40, 40, 56, 56, 72, 72, 84, 84, 76, 76, 52, 52, 28], -2),
+      cloudBank(114, 30, [8, 8, 20, 20, 32, 32, 40, 40, 30, 30, 14], -2),
+      cloudBank(18, 36, [12, 24, 24, 14], -2, true),
+      cloudBank(86, 48, [16, 30, 30, 18], -2, true),
+      cloudBank(6, 4, [6, 6, 14, 14, 22, 22, 16], -1),
     ],
   },
-  { W: LANDSCAPE_COLORS.cloud, S: LANDSCAPE_COLORS.cloudShade },
+  { W: LANDSCAPE_COLORS.cloud, S: LANDSCAPE_COLORS.cloudRim },
 );
 
 const MOUNTAINS = defineMountainRange(
   'landscape.mountains',
   {
     width: 128,
-    height: 56,
-    steepness: 1.2,
-    snowLine: 40,
+    height: 72,
+    steepness: 1,
+    snowLine: 54,
+    baseHeight: 24,
     peaks: [
-      { column: 18, height: 50 },
-      { column: 52, height: 38 },
-      { column: 84, height: 54 },
-      { column: 112, height: 34 },
+      { column: 20, height: 64 },
+      { column: 56, height: 46 },
+      { column: 88, height: 70 },
+      { column: 116, height: 42 },
     ],
   },
   {
     L: LANDSCAPE_COLORS.mountainLight,
     S: LANDSCAPE_COLORS.mountainShade,
+    D: LANDSCAPE_COLORS.mountainGully,
     W: LANDSCAPE_COLORS.snow,
     w: LANDSCAPE_COLORS.snowShade,
   },
 );
 
-const FAR_TREE = definePineTree(
-  'landscape.farTree',
-  { width: 17, height: 36, tiers: 4, trunkHeight: 2 },
-  {
-    K: LANDSCAPE_COLORS.farTreeOutline,
-    S: LANDSCAPE_COLORS.farTreeShade,
-    B: LANDSCAPE_COLORS.farTree,
-    L: LANDSCAPE_COLORS.farTreeLight,
-    T: LANDSCAPE_COLORS.farTreeOutline,
-  },
-);
-
-const NEAR_TREE = definePineTree(
-  'landscape.nearTree',
-  { width: 31, height: 66, tiers: 6, trunkHeight: 4 },
-  {
-    K: LANDSCAPE_COLORS.nearTreeOutline,
-    S: LANDSCAPE_COLORS.nearTreeShade,
-    B: LANDSCAPE_COLORS.nearTree,
-    L: LANDSCAPE_COLORS.nearTreeLight,
-    T: LANDSCAPE_COLORS.trunk,
-  },
-);
-
 const FOREST_FLOOR = defineSprite(
   'landscape.forestFloor',
-  Array.from({ length: 16 }, () => 'FFFFFFFF'),
-  { F: LANDSCAPE_COLORS.farTreeShade },
+  Array.from({ length: 32 }, () => 'FFFFFFFF'),
+  { F: LANDSCAPE_COLORS.farTreeBody },
+);
+
+const FAR_TREE_COLORS = {
+  K: LANDSCAPE_COLORS.farTreeBody,
+  D: LANDSCAPE_COLORS.farTreeDark,
+  G: LANDSCAPE_COLORS.farTreeLight,
+  T: LANDSCAPE_COLORS.farTreeBody,
+};
+
+const PINE_COLORS = {
+  K: LANDSCAPE_COLORS.pineBody,
+  D: LANDSCAPE_COLORS.pineDark,
+  G: LANDSCAPE_COLORS.pineLight,
+  T: LANDSCAPE_COLORS.trunk,
+};
+
+const FAR_TREE_SHAPE: Omit<PineTreeShape, 'seed'> = {
+  width: 21,
+  height: 44,
+  tiers: 5,
+  trunkHeight: 2,
+};
+
+const PINE_SHAPE: Omit<PineTreeShape, 'seed'> = {
+  width: 45,
+  height: 92,
+  tiers: 7,
+  trunkHeight: 4,
+};
+
+const FAR_TREES = [1, 2, 3].map((seed) =>
+  definePineTree(`landscape.farTree${seed}`, { ...FAR_TREE_SHAPE, seed }, FAR_TREE_COLORS),
+);
+
+const PINES = [1, 2].map((seed) =>
+  definePineTree(`landscape.pine${seed}`, { ...PINE_SHAPE, seed }, PINE_COLORS),
 );
 
 const GROUND = defineSprite(
   'landscape.ground',
   [
-    '....H...........H.........H.....',
-    '...HGH....H....HGH...H...HGH..H.',
-    'HHGGGGHHHHGHHHHGGGGHHGHHHGGGGHHG',
-    'GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG',
-    'GgGGGgGGGGGGgGGGGgGGGGGGGgGGGGGg',
-    'gggggggggggggggggggggggggggggggg',
-    'KgKKgKggKgKKgKKggKgKKgKggKgKKgKK',
-    'DDEDDDDDDDdDDDDEDDDDDDDdDDDDDDDD',
-    'DEEDDDdDDDDDDDEEDDDdDDDDDDDEDDDD',
-    'DDDDDddDDEDDDDDDDDddDDDDEDDDDDdD',
-    'DDdDDDDDEEDDDdDDDDDDDDEEDDDDDDDD',
-    'DDDDEDDDDDDDDDDDDEDDDDDDDDdDDEDD',
-    'dDDDEEDDDDdDDDDDDEEDDDDDDDDDDEED',
-    'DDDDDDDDDDDDDdDDDDDDDdDDEDDDDDDD',
-    'DDdDDDDEDDDDDDDDDdDDDDDDEEDDDDdD',
-    'DDDDDDDEEDDDDDDDDDDDDDDDDDDDDDDD',
+    '..HH......H.........HH.....H....',
+    '.HHHH....HHH..H....HHHH...HHH..H',
+    'HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH',
+    'HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH',
+    'HHGHHHHGGHHHHHGHHHGHHHHHGGHHHGHH',
+    'GGGGHGGGGGGHGGGGGGGGGHGGGGGGGGHG',
+    'GKGGGGKGGGGGGGKGGGKGGGKGGGGKGGGG',
+    'KKGKKKKKGKKKGKKKKKKGKKKKGKKKKKGK',
+    'DDDDdDDDDDDDdDDDDDDdDDDDDDDdDDDD',
+    'DEEDdDEEDDDdDDEEDDDdDEEDDDDdDDEE',
+    'DEDDdDEDDDDdDDEDDDddDEDDDDdDDDED',
+    'DDDddDDDDDDdDDDDDdDDDDDDDdDDDDDD',
+    'ddddDdddDDdddddddDDDdddddDdddddD',
+    'DDdDDDDdDDDDDdDDDDDdDDDDDDDDdDDD',
+    'DEdDDEEdDDDEEdDDDEEdDDDDEEDDdDEE',
+    'DDdDDEDddDDEDdDDDEDDddDDEDDDdDED',
+    'DDddDDDDdDDDDddDDDDDDdDDDDDddDDD',
+    'ddDdddddDdddDDdddddddDdddddDDddd',
+    'DDDDdDDDDDDDDDDdDDDDDDDdDDDDDDDD',
+    'DEEDdDEEDDDDEEDdDDEEDDDdDDEEDDDD',
   ],
   {
     H: LANDSCAPE_COLORS.grassLight,
     G: LANDSCAPE_COLORS.grass,
-    g: LANDSCAPE_COLORS.grassShade,
-    K: LANDSCAPE_COLORS.dirtOutline,
-    d: LANDSCAPE_COLORS.dirtShade,
+    K: LANDSCAPE_COLORS.soilEdge,
+    d: LANDSCAPE_COLORS.dirtCrack,
     D: LANDSCAPE_COLORS.dirt,
     E: LANDSCAPE_COLORS.dirtLight,
   },
@@ -153,66 +171,38 @@ export interface LandscapeLayer {
   readonly repeat: boolean;
 }
 
-/** A flat band of sky colour. */
-export interface SkyBand {
-  readonly color: string;
-  /** The band's top row, in art pixels. It runs down to the next band. */
-  readonly row: number;
-}
-
 /** Width of the landscape strip, in art pixels. Every layer tiles within it. */
 export const LANDSCAPE_WIDTH = 128;
 
-/** Height of the landscape strip, in art pixels. The sky continues above it in `skyTop`. */
-export const LANDSCAPE_HEIGHT = 168;
+/** Height of the landscape strip, in art pixels. The sky continues above it. */
+export const LANDSCAPE_HEIGHT = 176;
 
-/** Sky bands, top to bottom: flat colours rather than a gradient. */
-export const SKY_BANDS: readonly SkyBand[] = [
-  { color: LANDSCAPE_COLORS.skyTop, row: 0 },
-  { color: LANDSCAPE_COLORS.skyHigh, row: 36 },
-  { color: LANDSCAPE_COLORS.skyMiddle, row: 66 },
-  { color: LANDSCAPE_COLORS.skyLow, row: 92 },
-];
+const placed = (sprite: Sprite | undefined, column: number, row: number): LandscapeLayer => {
+  if (sprite === undefined) {
+    throw new Error('Landscape layer has no sprite');
+  }
+  return { sprite, column, row, repeat: false };
+};
 
-const farTree = (column: number, row: number): LandscapeLayer => ({
-  sprite: FAR_TREE,
-  column,
-  row,
-  repeat: false,
-});
-
-const nearTree = (column: number, row: number): LandscapeLayer => ({
-  sprite: NEAR_TREE,
-  column,
-  row,
-  repeat: false,
-});
-
-/** The landscape's layers, back to front. */
+/** The landscape's layers, back to front. The sky behind them is one flat colour. */
 export const LANDSCAPE_LAYERS: readonly LandscapeLayer[] = [
-  { sprite: CLOUDS, column: 0, row: 10, repeat: true },
-  { sprite: MOUNTAINS, column: 0, row: 66, repeat: false },
-  { sprite: FOREST_FLOOR, column: 0, row: 138, repeat: true },
-  farTree(0, 108),
-  farTree(9, 113),
-  farTree(18, 106),
-  farTree(27, 112),
-  farTree(37, 109),
-  farTree(46, 114),
-  farTree(55, 107),
-  farTree(64, 112),
-  farTree(74, 108),
-  farTree(83, 113),
-  farTree(92, 106),
-  farTree(101, 111),
-  farTree(110, 108),
-  farTree(119, 113),
-  nearTree(-10, 92),
-  nearTree(18, 96),
-  nearTree(46, 89),
-  nearTree(76, 94),
-  nearTree(104, 90),
-  { sprite: GROUND, column: 0, row: 152, repeat: true },
+  { sprite: CLOUDS, column: 0, row: 4, repeat: true },
+  { sprite: MOUNTAINS, column: 0, row: 60, repeat: false },
+  { sprite: FOREST_FLOOR, column: 0, row: 128, repeat: true },
+  placed(FAR_TREES[0], -4, 100),
+  placed(FAR_TREES[1], 10, 96),
+  placed(FAR_TREES[2], 24, 102),
+  placed(FAR_TREES[0], 38, 98),
+  placed(FAR_TREES[1], 53, 103),
+  placed(FAR_TREES[2], 67, 97),
+  placed(FAR_TREES[0], 81, 101),
+  placed(FAR_TREES[1], 95, 96),
+  placed(FAR_TREES[2], 109, 100),
+  placed(PINES[0], -12, 68),
+  placed(PINES[1], 20, 74),
+  placed(PINES[0], 54, 66),
+  placed(PINES[1], 88, 72),
+  { sprite: GROUND, column: 0, row: 156, repeat: true },
 ];
 
 /** Every landscape sprite, for the sprite gallery. */
@@ -220,7 +210,7 @@ export const LANDSCAPE_SPRITES: readonly Sprite[] = [
   CLOUDS,
   MOUNTAINS,
   FOREST_FLOOR,
-  FAR_TREE,
-  NEAR_TREE,
+  ...FAR_TREES,
+  ...PINES,
   GROUND,
 ];

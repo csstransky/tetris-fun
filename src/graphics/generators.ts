@@ -24,6 +24,18 @@ const wrappedDistance = (from: number, to: number, width: number): number => {
   return Math.min(distance, width - distance);
 };
 
+/**
+ * A repeatable pseudo-random number from two integers, so generated scenery looks hand-placed
+ * yet comes out identical every time.
+ *
+ * @returns A number from 0 (inclusive) to 1 (exclusive).
+ */
+const noise = (first: number, second: number): number => {
+  let hash = Math.imul(first, 374761393) + Math.imul(second, 668265263);
+  hash = Math.imul(hash ^ (hash >>> 13), 1274126177);
+  return ((hash ^ (hash >>> 16)) >>> 0) / 4294967296;
+};
+
 /** The shape of a {@link definePineTree} tree, in art pixels. */
 export interface PineTreeShape {
   /** Odd, so the trunk sits on a centre column. */
@@ -32,13 +44,17 @@ export interface PineTreeShape {
   /** How many jagged layers of branches the canopy has. */
   readonly tiers: number;
   readonly trunkHeight: number;
+  /** Varies the jagged edge and needle strokes, so trees of the same shape differ. */
+  readonly seed: number;
 }
 
 /**
- * A pine tree with stepped tiers of branches: lit on the left, shaded on the right and outlined.
+ * A pine in the style of 8-bit platformer forests: a dark body under tiers of drooping
+ * branches, with needle strokes slanting down and out from the trunk, sparse near the trunk and
+ * dense at the branch tips.
  *
- * @param colors - Must define `K` outline, `S` shadow, `B` base and `L` light for the needles,
- *   and `T` for the trunk.
+ * @param colors - Must define `K` for the shadowed body, `D` and `G` for dark and bright
+ *   needles, and `T` for the trunk.
  */
 export const definePineTree = (
   name: string,
@@ -47,13 +63,16 @@ export const definePineTree = (
 ): Sprite => {
   const center = (shape.width - 1) / 2;
   const canopyHeight = shape.height - shape.trunkHeight;
+  const tierHeight = canopyHeight / shape.tiers;
   const halfWidthAt = (row: number): number => {
     if (row < 0 || row >= canopyHeight) {
       return -1;
     }
-    const progress = (row + 1) / canopyHeight;
-    const tierProgress = ((row * shape.tiers) / canopyHeight) % 1;
-    return Math.floor(progress * center * (0.55 + 0.45 * tierProgress));
+    const progress = row / canopyHeight;
+    const tierProgress = (row % tierHeight) / tierHeight;
+    const envelope = (0.08 + 0.92 * progress) * center;
+    const jag = Math.floor(noise(row, shape.seed) * 2.5);
+    return Math.max(0, Math.floor(envelope * (0.55 + 0.45 * tierProgress)) - jag);
   };
 
   return generateSprite(name, shape.width, shape.height, colors, (column, row) => {
@@ -65,14 +84,18 @@ export const definePineTree = (
     if (offset > halfWidth) {
       return TRANSPARENT_PIXEL;
     }
-    const isEdge = offset === halfWidth || offset > halfWidthAt(row + 1);
-    if (isEdge || row === 0) {
-      return 'K';
+    const side = column < center ? 0 : 1;
+    if (offset === halfWidth) {
+      return noise(row * 2 + side, shape.seed + 7) < 0.5 ? 'G' : 'D';
     }
-    if (column < center - halfWidth / 3) {
-      return 'L';
+    const reach = halfWidth === 0 ? 1 : offset / halfWidth;
+    const strokeLine = row - Math.floor(offset * 0.5);
+    const isOnStroke = strokeLine % 5 < 2;
+    const dash = noise(Math.floor(strokeLine / 5) * 2 + side, Math.floor(offset / 4) + shape.seed);
+    if (isOnStroke && dash < 0.1 + 0.8 * reach) {
+      return reach > 0.5 && strokeLine % 5 === 0 ? 'G' : 'D';
     }
-    return column > center + halfWidth / 3 ? 'S' : 'B';
+    return 'K';
   });
 };
 
@@ -92,13 +115,17 @@ export interface MountainRangeShape {
   readonly steepness: number;
   /** Height above which slopes are covered in snow. */
   readonly snowLine: number;
+  /** Height of the solid foothills along the bottom, so no sky shows below the range. */
+  readonly baseHeight: number;
 }
 
 /**
- * A seamless range of mountains: slopes facing left are lit, slopes facing right are shaded,
- * and everything above the snow line is snow. Tiles horizontally.
+ * A seamless range of faceted mountains with stair-stepped slopes. Each peak has a lit face on
+ * its left, a shaded face on its right and a darker outer facet on each side; everything above
+ * the snow line is snow. Tiles horizontally.
  *
- * @param colors - Must define `L` lit rock, `S` shaded rock, `W` lit snow and `w` shaded snow.
+ * @param colors - Must define `L` lit rock, `S` shaded rock, `D` dark rock, `W` lit snow and `w`
+ *   shaded snow.
  */
 export const defineMountainRange = (
   name: string,
@@ -106,68 +133,108 @@ export const defineMountainRange = (
   colors: SpriteColors,
 ): Sprite =>
   generateSprite(name, shape.width, shape.height, colors, (column, row) => {
-    let tallestHeight = -1;
+    const stepColumn = column - (column % 2);
+    let tallestHeight = shape.baseHeight;
     let tallestPeak: MountainPeak | null = null;
     for (const peak of shape.peaks) {
-      const height =
-        peak.height - wrappedDistance(column, peak.column, shape.width) * shape.steepness;
+      const distance = wrappedDistance(stepColumn, peak.column, shape.width);
+      const height = peak.height - distance * shape.steepness;
       if (height > tallestHeight) {
         tallestHeight = height;
         tallestPeak = peak;
       }
     }
     const elevation = shape.height - row;
-    if (tallestPeak === null || elevation > tallestHeight) {
+    if (elevation > tallestHeight) {
       return TRANSPARENT_PIXEL;
     }
-    const isLitSlope =
-      (column - tallestPeak.column + shape.width * 1.5) % shape.width < shape.width / 2;
-    const ragged = (column * 7) % 3;
-    if (elevation > shape.snowLine + ragged) {
+    if (tallestPeak === null) {
+      return 'S';
+    }
+    const offset = (column - tallestPeak.column + shape.width * 1.5) % shape.width;
+    const isLitSlope = offset < shape.width / 2;
+    const distance = wrappedDistance(column, tallestPeak.column, shape.width);
+    if (elevation > shape.snowLine + ((column * 7) % 3)) {
       return isLitSlope ? 'W' : 'w';
     }
-    return isLitSlope ? 'L' : 'S';
+    const depthBelowPeak = tallestPeak.height - elevation;
+    if (isLitSlope) {
+      return distance > depthBelowPeak * 0.6 ? 'S' : 'L';
+    }
+    return distance > depthBelowPeak * 0.3 ? 'D' : 'S';
   });
 
-/** One puff of a {@link defineCloudBank}. */
-export interface CloudPuff {
+/** One slanted bank of cloud in a {@link defineCloudLayer}. */
+export interface CloudBank {
+  /** Centre of the top row, in art pixels. */
   readonly column: number;
+  /** Top row, in art pixels. */
   readonly row: number;
-  readonly radius: number;
+  /** Width of each row, top to bottom. */
+  readonly widths: readonly number[];
+  /** Columns each row shifts by from the one above; negative leans the bank to the left. */
+  readonly lean: number;
+  /** A thin wisp, drawn entirely in the rim colour. */
+  readonly wisp: boolean;
 }
 
-/** The shape of a {@link defineCloudBank}, in art pixels. */
-export interface CloudBankShape {
+/** The shape of a {@link defineCloudLayer}, in art pixels. */
+export interface CloudLayerShape {
   readonly width: number;
   readonly height: number;
-  readonly puffs: readonly CloudPuff[];
-  /** Rows from here down are flattened away, giving clouds a flat base. */
-  readonly baseRow: number;
+  readonly banks: readonly CloudBank[];
 }
 
 /**
- * Clouds made of round puffs with a flat base and a shaded underside. Tiles horizontally.
+ * Long, slanted cloud banks with stair-stepped edges and a pale rim along the left end and the
+ * underside.
+ * Tiles horizontally.
  *
- * @param colors - Must define `W` for the lit cloud and `S` for its underside.
+ * @param colors - Must define `W` for the cloud body and `S` for its rim and wisps.
  */
-export const defineCloudBank = (
+export const defineCloudLayer = (
   name: string,
-  shape: CloudBankShape,
+  shape: CloudLayerShape,
   colors: SpriteColors,
 ): Sprite => {
-  const isCloud = (column: number, row: number): boolean =>
-    row < shape.baseRow &&
-    shape.puffs.some(
-      (puff) =>
-        wrappedDistance(column, puff.column, shape.width) ** 2 + (row - puff.row) ** 2 <=
-        puff.radius ** 2,
-    );
+  const spanCovers = (
+    bank: CloudBank,
+    rowIndex: number,
+    column: number,
+    margin: number,
+  ): boolean => {
+    const width = bank.widths[rowIndex];
+    if (width === undefined) {
+      return false;
+    }
+    const center = bank.column + rowIndex * bank.lean;
+    return wrappedDistance(column, center, shape.width) * 2 <= width - margin * 2;
+  };
+
+  const isNearLeftEnd = (bank: CloudBank, rowIndex: number, column: number): boolean => {
+    const width = bank.widths[rowIndex] ?? 0;
+    const leftEnd = bank.column + rowIndex * bank.lean - width / 2;
+    const fromLeft = (column - leftEnd + shape.width * 2) % shape.width;
+    return fromLeft < 4;
+  };
 
   return generateSprite(name, shape.width, shape.height, colors, (column, row) => {
-    if (!isCloud(column, row)) {
-      return TRANSPARENT_PIXEL;
+    let pixel = TRANSPARENT_PIXEL;
+    for (const bank of shape.banks) {
+      const rowIndex = row - bank.row;
+      if (!spanCovers(bank, rowIndex, column, 0)) {
+        continue;
+      }
+      if (bank.wisp) {
+        pixel = pixel === 'W' ? 'W' : 'S';
+        continue;
+      }
+      const isRim =
+        rowIndex >= bank.widths.length - 2 ||
+        isNearLeftEnd(bank, rowIndex, column) ||
+        !spanCovers(bank, rowIndex + 2, column, 0);
+      pixel = isRim && pixel !== 'W' ? 'S' : 'W';
     }
-    const isUnderside = row >= shape.baseRow - 2 || !isCloud(column, row + 2);
-    return isUnderside ? 'S' : 'W';
+    return pixel;
   });
 };

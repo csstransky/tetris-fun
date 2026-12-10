@@ -8,7 +8,7 @@
   font-size: 16px;
   line-height: 1.5;
   color: var(--color-text);
-  background-color: var(--color-sky-top);
+  background-color: var(--color-sky);
   image-rendering: pixelated;
   -webkit-font-smoothing: none;
 }

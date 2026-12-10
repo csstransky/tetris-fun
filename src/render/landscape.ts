@@ -1,13 +1,13 @@
 import {
+  LANDSCAPE_COLORS,
   LANDSCAPE_HEIGHT,
   LANDSCAPE_LAYERS,
   LANDSCAPE_WIDTH,
-  SKY_BANDS,
 } from '@/graphics/sprites/landscape.ts';
 import { createPixelCanvas, getSpriteImage } from '@/render/spriteAtlas.ts';
 
 /**
- * Paints the landscape strip: sky bands, then each layer back to front. Layers that cross the
+ * Paints the landscape strip: the flat sky, then each layer back to front. Layers that cross the
  * strip's left or right edge are drawn again on the other side, so the strip tiles seamlessly.
  *
  * @returns A canvas of `LANDSCAPE_WIDTH` × `LANDSCAPE_HEIGHT` art pixels.
@@ -15,11 +15,8 @@ import { createPixelCanvas, getSpriteImage } from '@/render/spriteAtlas.ts';
 const paintLandscape = (): HTMLCanvasElement => {
   const { canvas, context } = createPixelCanvas(LANDSCAPE_WIDTH, LANDSCAPE_HEIGHT);
 
-  SKY_BANDS.forEach((band, index) => {
-    const nextRow = SKY_BANDS[index + 1]?.row ?? LANDSCAPE_HEIGHT;
-    context.fillStyle = band.color;
-    context.fillRect(0, band.row, LANDSCAPE_WIDTH, nextRow - band.row);
-  });
+  context.fillStyle = LANDSCAPE_COLORS.sky;
+  context.fillRect(0, 0, LANDSCAPE_WIDTH, LANDSCAPE_HEIGHT);
 
   for (const layer of LANDSCAPE_LAYERS) {
     const image = getSpriteImage(layer.sprite);
