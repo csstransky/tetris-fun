@@ -46,11 +46,11 @@
 @media (min-width: 800px) {
   .stats {
     grid-template-columns: auto;
-    gap: 16px;
+    gap: 8px;
   }
 
   .stat {
-    gap: 8px;
+    gap: 4px;
   }
 
   .value {

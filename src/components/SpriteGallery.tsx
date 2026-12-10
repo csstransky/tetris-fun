@@ -4,6 +4,13 @@ import type { Sprite } from '@/graphics/Sprite.ts';
 import { BLOCK_SPRITES, GHOST_SPRITES } from '@/graphics/sprites/blocks.ts';
 import { PAUSE_ICON, PLAY_ICON } from '@/graphics/sprites/icons.ts';
 import {
+  ARROW_DOWN_ICON,
+  ARROW_LEFT_ICON,
+  ARROW_RIGHT_ICON,
+  ARROW_UP_ICON,
+  KEY_CAP,
+} from '@/graphics/sprites/keys.ts';
+import {
   LANDSCAPE_COLORS,
   LANDSCAPE_SPRITES,
   LANDSCAPE_WIDTH,
@@ -21,6 +28,7 @@ const SPRITE_GROUPS: readonly (readonly [title: string, sprites: readonly Sprite
   ['Ghosts', Object.values(GHOST_SPRITES)],
   ['Board', [WELL_TILE, BOARD_FRAME]],
   ['Screen', [PANEL_FRAME, BUTTON_FRAME, PAUSE_ICON, PLAY_ICON]],
+  ['Keys', [KEY_CAP, ARROW_LEFT_ICON, ARROW_RIGHT_ICON, ARROW_UP_ICON, ARROW_DOWN_ICON]],
   ['Landscape', LANDSCAPE_SPRITES],
 ];
 

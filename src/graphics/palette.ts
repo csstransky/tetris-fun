@@ -59,4 +59,11 @@ export const UI_COLORS = {
   buttonShadow: '#6a3a06',
   button: '#c47818',
   buttonLight: '#ffd060',
+
+  keyRim: '#f4f4ff',
+  keyFace: '#c8cce4',
+  keyShade: '#8a90b8',
+  keySide: '#4a5080',
+  keyLegend: '#10122a',
+  keyLegendFaint: '#7a80a0',
 } as const;
