@@ -1,0 +1,60 @@
+.gallery {
+  min-height: 100%;
+  padding: 24px;
+  background: var(--color-mortar);
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.title {
+  margin: 0 0 24px;
+  color: var(--color-accent);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.heading {
+  margin: 24px 0 8px;
+  color: var(--color-accent);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* A checkerboard behind each sprite shows which pixels are transparent. */
+.sprite {
+  background: repeating-conic-gradient(#2a2a3a 0% 25%, #1a1a26 0% 50%) 0 0 / 16px 16px;
+}
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 112px;
+}
+
+.chip {
+  height: 32px;
+  border: 1px solid var(--color-ink);
+}
+
+.dim {
+  color: var(--color-text-dim);
+}
