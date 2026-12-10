@@ -2,8 +2,8 @@ import type { GameState } from '@/engine/index.ts';
 
 /**
  * The contract every renderer implements. The game only ever talks to this interface, so the
- * flat-colour canvas renderer can later be swapped for a sprite-based one without touching
- * the engine or the React layer.
+ * pixel-art canvas renderer could be swapped for another one (WebGL, say) without touching the
+ * engine or the React layer.
  */
 export interface Renderer {
   /**
