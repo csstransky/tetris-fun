@@ -10,7 +10,7 @@ import type { Sprite } from '@/graphics/Sprite.ts';
 import { BLOCK_SIZE, BLOCK_SPRITES, GHOST_SPRITES } from '@/graphics/sprites/blocks.ts';
 import { BOARD_FRAME, WELL_TILE } from '@/graphics/sprites/scenery.ts';
 import { drawNineSlice } from '@/render/nineSlice.ts';
-import { computePixelScale } from '@/render/pixelScale.ts';
+import { computeFitScale, computePrescale } from '@/render/pixelScale.ts';
 import type { Renderer } from '@/render/Renderer.ts';
 import { createPixelCanvas, getSpriteImage } from '@/render/spriteAtlas.ts';
 import type { PixelCanvas } from '@/render/spriteAtlas.ts';
@@ -29,9 +29,9 @@ const NATIVE_SIZE = {
  * Draws the board as pixel art: the framed well, locked blocks, the ghost and the falling piece.
  * Hidden spawn rows are never drawn.
  *
- * Everything is drawn at one pixel per art pixel into an off-screen scene, then copied to the
- * visible canvas at a whole-number scale with smoothing off, so every art pixel stays square and
- * crisp.
+ * Everything is drawn at one pixel per art pixel into an off-screen scene. That scene is enlarged
+ * by a whole number with smoothing off, then smoothly shrunk to fill the canvas ("sharp
+ * bilinear"), so art pixels stay square and sharp at any size.
  *
  * @example
  * const renderer: Renderer = new PixelArtRenderer(canvas);
@@ -44,7 +44,8 @@ export class PixelArtRenderer implements Renderer {
   readonly #scene: PixelCanvas;
   /** The empty, framed well, drawn once and copied under every frame. */
   readonly #backdrop: HTMLCanvasElement;
-  #scale = 0;
+  /** The scene enlarged by a whole number, the step before the final shrink. */
+  #prescaled: PixelCanvas | null = null;
   #lastDrawnState: GameState | null = null;
 
   /** @throws Error when the browser cannot provide a 2D context for `canvas`. */
@@ -60,30 +61,38 @@ export class PixelArtRenderer implements Renderer {
   }
 
   /**
-   * Sizes the canvas to the largest whole-number scale of the picture that fits, measured in
-   * device pixels so high-density screens get bigger art pixels.
+   * Sizes the canvas to fill the space while keeping the board's shape, in whole device pixels so
+   * the canvas itself is never scaled by the browser.
    */
   resize(cssWidth: number, cssHeight: number, devicePixelRatio: number): void {
-    this.#scale = computePixelScale(
+    const fitScale = computeFitScale(
       { width: cssWidth, height: cssHeight },
       NATIVE_SIZE,
       devicePixelRatio,
     );
-    const deviceWidth = Math.max(1, Math.round(NATIVE_SIZE.width * this.#scale));
-    const deviceHeight = Math.max(1, Math.round(NATIVE_SIZE.height * this.#scale));
+    const deviceWidth = Math.max(1, Math.floor(NATIVE_SIZE.width * fitScale));
+    const deviceHeight = Math.max(1, Math.floor(NATIVE_SIZE.height * fitScale));
 
     this.#canvas.width = deviceWidth;
     this.#canvas.height = deviceHeight;
     this.#canvas.style.width = `${deviceWidth / devicePixelRatio}px`;
     this.#canvas.style.height = `${deviceHeight / devicePixelRatio}px`;
-    // Resizing a canvas resets its context, smoothing included.
-    this.#context.imageSmoothingEnabled = false;
+    // Resizing a canvas resets its context, smoothing settings included.
+    this.#context.imageSmoothingEnabled = true;
+    this.#context.imageSmoothingQuality = 'high';
+
+    const prescale = computePrescale(fitScale);
+    this.#prescaled =
+      fitScale === 0
+        ? null
+        : createPixelCanvas(NATIVE_SIZE.width * prescale, NATIVE_SIZE.height * prescale);
 
     this.#lastDrawnState = null;
   }
 
   draw(state: GameState): void {
-    if (state === this.#lastDrawnState || this.#scale === 0) {
+    const prescaled = this.#prescaled;
+    if (state === this.#lastDrawnState || prescaled === null) {
       return;
     }
     this.#lastDrawnState = state;
@@ -105,7 +114,14 @@ export class PixelArtRenderer implements Renderer {
       this.#drawPiece(state.activePiece, BLOCK_SPRITES);
     }
 
-    this.#context.drawImage(this.#scene.canvas, 0, 0, this.#canvas.width, this.#canvas.height);
+    prescaled.context.drawImage(
+      this.#scene.canvas,
+      0,
+      0,
+      prescaled.canvas.width,
+      prescaled.canvas.height,
+    );
+    this.#context.drawImage(prescaled.canvas, 0, 0, this.#canvas.width, this.#canvas.height);
   }
 
   static #drawBackdrop(): HTMLCanvasElement {
