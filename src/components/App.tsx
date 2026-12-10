@@ -1,3 +1,25 @@
+import { useGameController, useHighScore } from '../hooks/useGame.ts';
+import styles from './App.module.css';
+import { ControlsHint } from './ControlsHint.tsx';
+import { GameCanvas } from './GameCanvas.tsx';
+import { Hud } from './Hud.tsx';
+import { NextPreview } from './NextPreview.tsx';
+
 export function App() {
-  return <main>Tetris Fun</main>;
+  const controller = useGameController();
+  const highScore = useHighScore(controller);
+
+  return (
+    <div className={styles.app}>
+      <aside className={styles.sidePanel}>
+        <h1 className={styles.title}>Tetris Fun</h1>
+        <Hud controller={controller} highScore={highScore} />
+        <NextPreview controller={controller} />
+        <ControlsHint />
+      </aside>
+      <main className={styles.board}>
+        <GameCanvas controller={controller} />
+      </main>
+    </div>
+  );
 }

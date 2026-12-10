@@ -63,6 +63,8 @@ export function classifyGesture(gesture: Gesture, area: Area): InputIntent | nul
   return verticalPosition < 0 ? InputIntent.RotateClockwise : InputIntent.RotateCounterClockwise;
 }
 
+const INTERACTIVE_ELEMENTS = 'button, a, input, select, textarea';
+
 interface ActivePointer {
   readonly start: ScreenPoint;
   readonly startTimeMilliseconds: number;
@@ -78,6 +80,10 @@ export class TouchInputSource implements InputSource {
 
     const handlePointerDown = (event: PointerEvent): void => {
       if (event.pointerType === 'mouse' && event.button !== 0) {
+        return;
+      }
+      // Leave buttons inside the play area (start, resume) to behave like normal buttons.
+      if (event.target instanceof Element && event.target.closest(INTERACTIVE_ELEMENTS) !== null) {
         return;
       }
       event.preventDefault();

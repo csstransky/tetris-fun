@@ -1,0 +1,63 @@
+import { GameStatus } from '../engine/index.ts';
+import { useGameSelector, useIsTouchPrimary } from '../hooks/useGame.ts';
+import type { GameController } from '../runtime/GameController.ts';
+import styles from './Overlay.module.css';
+
+interface OverlayProps {
+  readonly controller: GameController;
+}
+
+/** Start, pause and game-over screens shown on top of the board. */
+export function Overlay({ controller }: OverlayProps) {
+  const status = useGameSelector(controller, (state) => state.status);
+  const score = useGameSelector(controller, (state) => state.score);
+  const isTouchPrimary = useIsTouchPrimary();
+
+  const confirm = (): void => {
+    controller.confirm();
+  };
+
+  switch (status) {
+    case GameStatus.Playing:
+      return null;
+    case GameStatus.Ready:
+      return (
+        <div className={styles.overlay}>
+          <h2 className={styles.heading}>Tetris Fun</h2>
+          <button type="button" className={styles.button} onClick={confirm}>
+            Start
+          </button>
+          {isTouchPrimary ? (
+            <p className={styles.hint}>
+              Tap left / right to move
+              <br />
+              Tap top / bottom to rotate
+              <br />
+              Swipe down to drop
+            </p>
+          ) : (
+            <p className={styles.hint}>or press Enter</p>
+          )}
+        </div>
+      );
+    case GameStatus.Paused:
+      return (
+        <div className={styles.overlay}>
+          <h2 className={styles.heading}>Paused</h2>
+          <button type="button" className={styles.button} onClick={confirm}>
+            Resume
+          </button>
+        </div>
+      );
+    case GameStatus.GameOver:
+      return (
+        <div className={styles.overlay}>
+          <h2 className={styles.heading}>Game over</h2>
+          <p className={styles.score}>Score {score.toLocaleString()}</p>
+          <button type="button" className={styles.button} onClick={confirm}>
+            Play again
+          </button>
+        </div>
+      );
+  }
+}
