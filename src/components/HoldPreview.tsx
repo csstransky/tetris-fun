@@ -29,7 +29,7 @@ export const HoldPreview = ({ controller }: HoldPreviewProps) => {
       }}
     >
       <span className={frames.heading}>Hold</span>
-      <span className={isHoldAvailable ? undefined : styles.unavailable}>
+      <span className={`${styles.piece} ${isHoldAvailable ? '' : styles.unavailable}`}>
         <PieceSlot tetromino={heldPiece} />
       </span>
     </button>

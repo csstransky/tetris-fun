@@ -2,6 +2,7 @@
 .stats {
   grid-area: stats;
   display: grid;
+  align-content: space-evenly;
   gap: 8px;
   margin: 0;
   min-width: 0;
@@ -19,20 +20,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Small screens: as wide as the panels above it and as tall as its share of the column. */
 .pauseButton {
   grid-area: pause;
-  justify-self: center;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
   padding: 0;
 }
 
 .pauseIcon,
 .playIcon {
-  width: 16px;
-  height: 16px;
+  width: 32px;
+  height: 32px;
   background-size: 100% 100%;
 }
 
@@ -53,5 +52,11 @@
     justify-self: start;
     width: 64px;
     height: 64px;
+  }
+
+  .pauseIcon,
+  .playIcon {
+    width: 16px;
+    height: 16px;
   }
 }

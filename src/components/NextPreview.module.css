@@ -7,11 +7,13 @@
   gap: 8px;
 }
 
-/* The soonest piece at full size, the rest at half size below it. */
+/* The soonest piece at full size, the rest at half size below it, spread through the panel. */
 .queue {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: space-evenly;
   gap: 8px;
 }
 

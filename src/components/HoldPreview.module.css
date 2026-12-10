@@ -12,6 +12,13 @@
   touch-action: manipulation;
 }
 
+/* Centres the piece in whatever height is left under the heading. */
+.piece {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
 /* Same treatment as a disabled button: the piece is there but can't be used yet. */
 .unavailable {
   filter: grayscale(1) brightness(0.6);
