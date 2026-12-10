@@ -1,5 +1,6 @@
 import javascript from '@eslint/js';
 import prettierConfig from 'eslint-config-prettier';
+import jsdoc from 'eslint-plugin-jsdoc';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import { defineConfig, globalIgnores } from 'eslint/config';
@@ -53,6 +54,24 @@ export default defineConfig([
           message: 'Use an arrow function.',
         },
       ],
+    },
+  },
+
+  // Doc comments must stay valid and match the code. Nothing here forces docs to exist.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    extends: [
+      jsdoc.configs['flat/logical-typescript-error'],
+      jsdoc.configs['flat/stylistic-typescript-error'],
+      jsdoc.configs['flat/contents-typescript-error'],
+    ],
+    rules: {
+      // Document a parameter only when it adds something, but every name must match the code.
+      'jsdoc/check-param-names': ['error', { disableMissingParamChecks: true }],
+      'jsdoc/require-hyphen-before-param-description': ['error', 'always'],
+      'jsdoc/tag-lines': ['error', 'any', { startLines: 1 }],
+      'jsdoc/check-line-alignment': ['error', 'never', { wrapIndent: '  ' }],
+      'jsdoc/lines-before-block': 'off',
     },
   },
 
