@@ -42,7 +42,7 @@
   content: '-';
 }
 
-@media (max-width: 719px) {
+@media (max-width: 799px) {
   .panel,
   .button {
     border-width: 8px;

@@ -21,7 +21,7 @@
   background-size: 100% 100%;
 }
 
-@media (min-width: 720px) {
+@media (min-width: 800px) {
   .next {
     --preview-cell-size: 32px;
     gap: 16px;

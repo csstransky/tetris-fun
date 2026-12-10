@@ -14,6 +14,7 @@
   display: grid;
   grid-template-columns: 16em auto;
   gap: 16px;
+  white-space: nowrap;
 }
 
 .input {
@@ -25,7 +26,7 @@
   color: var(--color-text-dim);
 }
 
-@media (min-width: 720px) {
+@media (min-width: 800px) {
   .hint {
     display: block;
   }
