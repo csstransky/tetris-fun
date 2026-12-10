@@ -23,7 +23,8 @@ For a visual version with a full block diagram, open [architecture.html](archite
 - **engine/**: pure functions `(state, action) → state`. Deterministic: time is injected via `Tick { elapsedMilliseconds }`, randomness via a seeded generator. Emits typed `GameEvent`s (`WallKick`, `HardDrop`, `LinesCleared`, `PieceLocked`, `GameOver`) for effects and audio to consume later.
 - **runtime/**: `GameController` runs the `requestAnimationFrame` loop, clamps frame time, pauses when the tab is hidden, and is an external store (`subscribe` / `getSnapshot`).
 - **input/**: `KeyboardInputSource` and `TouchInputSource` both implement `InputSource` and emit the same `InputIntent`s. Both are always attached; device sniffing is unreliable (touchscreen laptops, tablets with keyboards). `matchMedia('(pointer: coarse)')` is used only to choose which controls hint to show.
-- **render/**: `CanvasRenderer` implements `Renderer`. Canvas 2D suits the planned pixel-art pass and draws ~250 rectangles per frame in well under a millisecond.
+- **graphics/**: the palette and every sprite as pure data (see [Pixel art](#pixel-art)).
+- **render/**: `PixelArtRenderer` implements `Renderer` and draws the board from sprites with Canvas 2D: about 250 `drawImage` calls a frame, well under a millisecond. `installTheme` publishes the palette and the screen's sprites as CSS custom properties for the React layer.
 - **React** renders only the HUD and overlays, re-rendering when a selected value (score, level, status) actually changes, not 60 times a second.
 
 ## Decisions
@@ -49,6 +50,16 @@ TypeScript 7 (the native Go compiler) is faster, but `typescript-eslint` 8.x sup
 ### Game loop outside React
 
 Driving a 60 fps loop through `useState` causes stale closures and per-frame re-renders. The loop lives in a plain class; React reads it through `useSyncExternalStore`, the same primitive Zustand and Redux use internally, so no state library is needed. The one rule: snapshots and selectors must return stable references (see CLAUDE.md).
+
+### Pixel art
+
+The look is NES-era chunky pixels with a modern unlimited palette, in the spirit of Shovel Knight: five-tone colour ramps, dark outlines and a single shine.
+
+- **Sprites are text, not image files.** Each sprite in `src/graphics/` is rows of characters plus a colour legend (`K` outline, `S` shadow, `B` base, `L` light, `W` shine for the piece ramps). Diffs are readable, colours change in one place, tests validate every sprite, and an AI assistant can edit the art directly. Frames are generated from a few rings of colour by `defineBevelledNineSlice`. Tetris-like games with skins usually ship PNG sprite sheets instead (Techmino, TETR.IO); moving to Aseprite exports later would only replace the source of each `Sprite`, since the renderer works from baked images either way.
+- **Blocks are 16×16 art pixels** and each piece has its own emblem (shard, studs, triangle, emerald, ruby, diamond, cross), so pieces differ in shape as well as colour for colour-blind players.
+- **The board is drawn at its native 176×336 art pixels** into an off-screen canvas, enlarged by the next whole number with smoothing off, then smoothly shrunk to fill the space ("sharp bilinear", as emulators do). Art pixels stay square and sharp at any size, the board always fills the available height, and the result is exact whenever the scale is a whole number. Scale is measured in device pixels, and the canvas re-sizes when the device pixel ratio changes (zoom, moving between monitors).
+- **The HUD is DOM**, framed with the same sprites through CSS `border-image` and `image-rendering: pixelated`, in Press Start 2P (OFL-licensed, self-hosted through `@fontsource`). Font sizes stay multiples of 8px, the font's pixel grid.
+- **PixiJS was not needed.** Canvas 2D draws a frame in well under a millisecond, so a WebGL renderer would add weight without a visible gain.
 
 ### Rules
 

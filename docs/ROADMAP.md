@@ -4,7 +4,7 @@ Future requirements, roughly in priority order. Check this list before adding sc
 
 ## Visuals
 
-- **Pixel-art pass** in a Shovel Knight style: sprite sheets, integer scaling, `imageSmoothingEnabled = false`. Consider a PixiJS renderer behind the existing `Renderer` interface.
+- **Line-clear and lock animations** in the pixel-art style, drawn from sprites in `src/graphics/`.
 - **Juice effects driven by game events** (the engine already emits `WallKick`, `HardDrop`, `LinesCleared`, `PieceLocked`):
   - a subtle 2–3 px, ~80 ms nudge in the kick direction on wall kicks
   - board bounce on hard drop, flash on line clears
