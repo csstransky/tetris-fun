@@ -1,0 +1,241 @@
+import { DEFAULT_HANDLING, HorizontalDirection } from '../engine/index.ts';
+import type { HandlingSettings } from '../engine/index.ts';
+import { InputIntent } from './InputSource.ts';
+import type { DetachInput, InputSource, IntentHandler } from './InputSource.ts';
+
+/** Physical key codes (`KeyboardEvent.code`), so WASD stays in place on any keyboard layout. */
+const KEY_BINDINGS: Readonly<Record<string, KeyBinding>> = {
+  ArrowLeft: { kind: 'horizontal', direction: HorizontalDirection.Left },
+  KeyA: { kind: 'horizontal', direction: HorizontalDirection.Left },
+  ArrowRight: { kind: 'horizontal', direction: HorizontalDirection.Right },
+  KeyD: { kind: 'horizontal', direction: HorizontalDirection.Right },
+  ArrowDown: { kind: 'softDrop' },
+  KeyS: { kind: 'softDrop' },
+  ArrowUp: { kind: 'press', intent: InputIntent.RotateClockwise },
+  KeyW: { kind: 'press', intent: InputIntent.RotateClockwise },
+  KeyZ: { kind: 'press', intent: InputIntent.RotateCounterClockwise },
+  KeyQ: { kind: 'press', intent: InputIntent.RotateCounterClockwise },
+  Space: { kind: 'press', intent: InputIntent.HardDrop },
+  Escape: { kind: 'press', intent: InputIntent.TogglePause },
+  KeyP: { kind: 'press', intent: InputIntent.TogglePause },
+  Enter: { kind: 'press', intent: InputIntent.Confirm },
+};
+
+type KeyBinding =
+  /** Moves once on press, then auto-repeats while held (DAS / ARR). */
+  | { readonly kind: 'horizontal'; readonly direction: HorizontalDirection }
+  /** Active for as long as the key is held. */
+  | { readonly kind: 'softDrop' }
+  /** Fires once per press; holding the key never repeats it. */
+  | { readonly kind: 'press'; readonly intent: InputIntent };
+
+// ---------------------------------------------------------------------------------------------
+// Delayed auto shift (pure, unit-tested)
+// ---------------------------------------------------------------------------------------------
+
+export interface AutoShiftState {
+  /** Held directions in the order they were pressed; the last one is the active direction. */
+  readonly heldDirections: readonly HorizontalDirection[];
+  /** How long the active direction has been held. */
+  readonly heldMilliseconds: number;
+}
+
+export const INITIAL_AUTO_SHIFT: AutoShiftState = { heldDirections: [], heldMilliseconds: 0 };
+
+export function getActiveDirection(state: AutoShiftState): HorizontalDirection | undefined {
+  return state.heldDirections.at(-1);
+}
+
+/** A newly pressed direction takes over immediately (the caller moves once right away). */
+export function pressDirection(
+  state: AutoShiftState,
+  direction: HorizontalDirection,
+): AutoShiftState {
+  return {
+    heldDirections: [...state.heldDirections.filter((held) => held !== direction), direction],
+    heldMilliseconds: 0,
+  };
+}
+
+/** Releasing the active direction hands control back to the other one, which re-charges. */
+export function releaseDirection(
+  state: AutoShiftState,
+  direction: HorizontalDirection,
+): AutoShiftState {
+  const heldDirections = state.heldDirections.filter((held) => held !== direction);
+  const activeChanged = getActiveDirection(state) === direction;
+  return {
+    heldDirections,
+    heldMilliseconds: activeChanged ? 0 : state.heldMilliseconds,
+  };
+}
+
+/** Number of automatic repeats that have happened after holding for a duration. */
+function repeatsAfter(heldMilliseconds: number, handling: HandlingSettings): number {
+  if (heldMilliseconds < handling.delayedAutoShiftMilliseconds) {
+    return 0;
+  }
+  if (handling.autoRepeatRateMilliseconds <= 0) {
+    return Number.POSITIVE_INFINITY;
+  }
+  const repeatingMilliseconds = heldMilliseconds - handling.delayedAutoShiftMilliseconds;
+  return Math.floor(repeatingMilliseconds / handling.autoRepeatRateMilliseconds) + 1;
+}
+
+export interface AutoShiftAdvance {
+  readonly state: AutoShiftState;
+  /** Moves to make in the active direction this frame (Infinity = slide to the wall). */
+  readonly moveCount: number;
+}
+
+/** Advances the held-key timer and reports how many repeat moves are now due. */
+export function advanceAutoShift(
+  state: AutoShiftState,
+  elapsedMilliseconds: number,
+  handling: HandlingSettings = DEFAULT_HANDLING,
+): AutoShiftAdvance {
+  if (state.heldDirections.length === 0 || elapsedMilliseconds <= 0) {
+    return { state, moveCount: 0 };
+  }
+  const heldMilliseconds = state.heldMilliseconds + elapsedMilliseconds;
+  const repeatsBefore = repeatsAfter(state.heldMilliseconds, handling);
+  const repeatsNow = repeatsAfter(heldMilliseconds, handling);
+  const moveCount =
+    repeatsNow === Number.POSITIVE_INFINITY
+      ? repeatsBefore === Number.POSITIVE_INFINITY
+        ? 0
+        : Number.POSITIVE_INFINITY
+      : repeatsNow - repeatsBefore;
+  return { state: { ...state, heldMilliseconds }, moveCount };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Keyboard device
+// ---------------------------------------------------------------------------------------------
+
+/** Enough moves to cross the board, used when the auto repeat rate is instant. */
+const SLIDE_TO_WALL_MOVES = 10;
+
+function intentForDirection(direction: HorizontalDirection): InputIntent {
+  return direction === HorizontalDirection.Left ? InputIntent.MoveLeft : InputIntent.MoveRight;
+}
+
+/**
+ * Keyboard controls (arrows + WASD). Listens on the whole window so focus doesn't matter, and
+ * times held left/right keys itself instead of trusting the operating system's key repeat.
+ */
+export class KeyboardInputSource implements InputSource {
+  readonly #handling: HandlingSettings;
+
+  constructor(handling: HandlingSettings = DEFAULT_HANDLING) {
+    this.#handling = handling;
+  }
+
+  attach(target: HTMLElement, onIntent: IntentHandler): DetachInput {
+    const view = target.ownerDocument.defaultView;
+    if (view === null) {
+      return () => undefined;
+    }
+
+    let autoShift = INITIAL_AUTO_SHIFT;
+    let isSoftDropHeld = false;
+    let frameHandle: number | null = null;
+    let previousTimestamp: number | null = null;
+
+    const emitMoves = (moveCount: number): void => {
+      const direction = getActiveDirection(autoShift);
+      if (direction === undefined) return;
+      const count = Math.min(moveCount, SLIDE_TO_WALL_MOVES);
+      for (let move = 0; move < count; move += 1) {
+        onIntent(intentForDirection(direction));
+      }
+    };
+
+    const runAutoShiftFrame = (timestamp: number): void => {
+      const elapsed = previousTimestamp === null ? 0 : timestamp - previousTimestamp;
+      previousTimestamp = timestamp;
+      const advance = advanceAutoShift(autoShift, elapsed, this.#handling);
+      autoShift = advance.state;
+      emitMoves(advance.moveCount);
+      frameHandle =
+        autoShift.heldDirections.length > 0 ? view.requestAnimationFrame(runAutoShiftFrame) : null;
+    };
+
+    const ensureAutoShiftLoop = (): void => {
+      if (frameHandle === null) {
+        previousTimestamp = null;
+        frameHandle = view.requestAnimationFrame(runAutoShiftFrame);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      const binding = KEY_BINDINGS[event.code];
+      if (binding === undefined || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      event.preventDefault();
+      if (event.repeat) {
+        return; // We time repeats ourselves.
+      }
+      switch (binding.kind) {
+        case 'horizontal':
+          autoShift = pressDirection(autoShift, binding.direction);
+          onIntent(intentForDirection(binding.direction));
+          ensureAutoShiftLoop();
+          return;
+        case 'softDrop':
+          if (!isSoftDropHeld) {
+            isSoftDropHeld = true;
+            onIntent(InputIntent.SoftDropStart);
+          }
+          return;
+        case 'press':
+          onIntent(binding.intent);
+          return;
+      }
+    };
+
+    const handleKeyUp = (event: KeyboardEvent): void => {
+      const binding = KEY_BINDINGS[event.code];
+      if (binding === undefined) {
+        return;
+      }
+      event.preventDefault();
+      switch (binding.kind) {
+        case 'horizontal':
+          autoShift = releaseDirection(autoShift, binding.direction);
+          return;
+        case 'softDrop':
+          if (isSoftDropHeld) {
+            isSoftDropHeld = false;
+            onIntent(InputIntent.SoftDropEnd);
+          }
+          return;
+        case 'press':
+          return;
+      }
+    };
+
+    /** Keys released while the window is unfocused never send keyup, so release everything. */
+    const releaseAll = (): void => {
+      autoShift = INITIAL_AUTO_SHIFT;
+      if (isSoftDropHeld) {
+        isSoftDropHeld = false;
+        onIntent(InputIntent.SoftDropEnd);
+      }
+    };
+
+    view.addEventListener('keydown', handleKeyDown);
+    view.addEventListener('keyup', handleKeyUp);
+    view.addEventListener('blur', releaseAll);
+
+    return () => {
+      view.removeEventListener('keydown', handleKeyDown);
+      view.removeEventListener('keyup', handleKeyUp);
+      view.removeEventListener('blur', releaseAll);
+      if (frameHandle !== null) {
+        view.cancelAnimationFrame(frameHandle);
+      }
+    };
+  }
+}
