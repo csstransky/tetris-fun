@@ -4,12 +4,12 @@ import type { Sprite } from '@/graphics/Sprite.ts';
 import { BLOCK_SPRITES, GHOST_SPRITES } from '@/graphics/sprites/blocks.ts';
 import { PAUSE_ICON, PLAY_ICON } from '@/graphics/sprites/icons.ts';
 import {
-  BACKGROUND_TILE,
-  BOARD_FRAME,
-  BUTTON_FRAME,
-  PANEL_FRAME,
-  WELL_TILE,
-} from '@/graphics/sprites/scenery.ts';
+  LANDSCAPE_COLORS,
+  LANDSCAPE_SPRITES,
+  LANDSCAPE_WIDTH,
+} from '@/graphics/sprites/landscape.ts';
+import { BOARD_FRAME, BUTTON_FRAME, PANEL_FRAME, WELL_TILE } from '@/graphics/sprites/scenery.ts';
+import { getLandscapeDataUrl } from '@/render/landscape.ts';
 import { getSpriteDataUrl } from '@/render/spriteAtlas.ts';
 import styles from '@/components/SpriteGallery.module.css';
 
@@ -20,7 +20,8 @@ const SPRITE_GROUPS: readonly (readonly [title: string, sprites: readonly Sprite
   ['Blocks', Object.values(BLOCK_SPRITES)],
   ['Ghosts', Object.values(GHOST_SPRITES)],
   ['Board', [WELL_TILE, BOARD_FRAME]],
-  ['Screen', [BACKGROUND_TILE, PANEL_FRAME, BUTTON_FRAME, PAUSE_ICON, PLAY_ICON]],
+  ['Screen', [PANEL_FRAME, BUTTON_FRAME, PAUSE_ICON, PLAY_ICON]],
+  ['Landscape', LANDSCAPE_SPRITES],
 ];
 
 const RAMP_TONES: readonly (keyof ColorRamp)[] = ['outline', 'shadow', 'base', 'light', 'shine'];
@@ -64,6 +65,16 @@ export const SpriteGallery = () => (
     ))}
 
     <section>
+      <h2 className={styles.heading}>Landscape strip</h2>
+      <img
+        className={styles.sprite}
+        src={getLandscapeDataUrl()}
+        width={LANDSCAPE_WIDTH * ZOOM}
+        alt="The page background: sky, clouds, mountains, forest and ground"
+      />
+    </section>
+
+    <section>
       <h2 className={styles.heading}>Tetromino ramps</h2>
       {Object.entries(TETROMINO_RAMPS).map(([tetromino, ramp]) => (
         <ul key={tetromino} className={styles.grid}>
@@ -72,6 +83,15 @@ export const SpriteGallery = () => (
           ))}
         </ul>
       ))}
+    </section>
+
+    <section>
+      <h2 className={styles.heading}>Landscape colours</h2>
+      <ul className={styles.grid}>
+        {Object.entries(LANDSCAPE_COLORS).map(([name, color]) => (
+          <Swatch key={name} name={name} color={color} />
+        ))}
+      </ul>
     </section>
 
     <section>

@@ -3,12 +3,13 @@ import { Tetromino } from '@/engine/index.ts';
 import { TETROMINO_RAMPS, UI_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE, BLOCK_SPRITES, GHOST_SPRITES } from '@/graphics/sprites/blocks.ts';
 import {
-  BACKGROUND_TILE,
-  BOARD_FRAME,
-  BUTTON_FRAME,
-  PANEL_FRAME,
-  WELL_TILE,
-} from '@/graphics/sprites/scenery.ts';
+  LANDSCAPE_COLORS,
+  LANDSCAPE_HEIGHT,
+  LANDSCAPE_LAYERS,
+  LANDSCAPE_WIDTH,
+  SKY_BANDS,
+} from '@/graphics/sprites/landscape.ts';
+import { BOARD_FRAME, BUTTON_FRAME, PANEL_FRAME, WELL_TILE } from '@/graphics/sprites/scenery.ts';
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/;
 
@@ -23,10 +24,6 @@ describe('sprites', () => {
     expect(WELL_TILE).toMatchObject({ width: BLOCK_SIZE, height: BLOCK_SIZE });
   });
 
-  it('uses a square background tile', () => {
-    expect(BACKGROUND_TILE.width).toBe(BACKGROUND_TILE.height);
-  });
-
   it.each([BOARD_FRAME, PANEL_FRAME, BUTTON_FRAME])('cuts $name into equal slices', (frame) => {
     expect(frame.width).toBe(frame.slice * 3);
     expect(frame.height).toBe(frame.slice * 3);
@@ -34,6 +31,37 @@ describe('sprites', () => {
 
   it('frames the board with a border that fits whole cells inside', () => {
     expect(BLOCK_SIZE % BOARD_FRAME.slice).toBe(0);
+  });
+});
+
+describe('landscape', () => {
+  it('repeats each tiling layer a whole number of times across the strip', () => {
+    for (const layer of LANDSCAPE_LAYERS.filter((candidate) => candidate.repeat)) {
+      expect(LANDSCAPE_WIDTH % layer.sprite.width, layer.sprite.name).toBe(0);
+    }
+  });
+
+  it('keeps every layer inside the strip vertically', () => {
+    for (const layer of LANDSCAPE_LAYERS) {
+      expect(layer.row, layer.sprite.name).toBeGreaterThanOrEqual(0);
+      expect(layer.row + layer.sprite.height, layer.sprite.name).toBeLessThanOrEqual(
+        LANDSCAPE_HEIGHT,
+      );
+    }
+  });
+
+  it('stacks the sky bands from the top down', () => {
+    const rows = SKY_BANDS.map((band) => band.row);
+
+    expect(rows[0]).toBe(0);
+    expect(rows).toEqual(rows.toSorted((first, second) => first - second));
+  });
+
+  it('ends at the bottom with ground that covers the full width', () => {
+    const ground = LANDSCAPE_LAYERS.at(-1);
+
+    expect(ground?.repeat).toBe(true);
+    expect((ground?.row ?? 0) + (ground?.sprite.height ?? 0)).toBe(LANDSCAPE_HEIGHT);
   });
 });
 
@@ -47,7 +75,9 @@ describe('palette', () => {
       ramp.shine,
     ]);
 
-    for (const color of [...rampColors, ...Object.values(UI_COLORS)]) {
+    const otherColors = [...Object.values(UI_COLORS), ...Object.values(LANDSCAPE_COLORS)];
+
+    for (const color of [...rampColors, ...otherColors]) {
       expect(color).toMatch(HEX_COLOR);
     }
   });

@@ -1,7 +1,7 @@
 .gallery {
   min-height: 100%;
   padding: 24px;
-  background: var(--color-mortar);
+  background: var(--color-panel);
   font-family: ui-monospace, monospace;
   font-size: 12px;
 }

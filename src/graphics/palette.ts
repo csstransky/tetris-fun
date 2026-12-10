@@ -42,12 +42,6 @@ export const UI_COLORS = {
   textDim: '#9aa2d8',
   accent: '#ffc840',
 
-  mortar: '#06071a',
-  brickShadow: '#141734',
-  brick: '#1c2046',
-  brickLight: '#2a2f62',
-  brickSpeck: '#363c78',
-
   well: '#0a0c1e',
   wellMarkFaint: '#141834',
   wellMark: '#22284e',
