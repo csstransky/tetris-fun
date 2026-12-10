@@ -1,0 +1,55 @@
+/* Nine-slice frames from src/graphics/sprites/scenery.ts, drawn at two screen pixels per art pixel. */
+.panel {
+  border: 16px solid transparent;
+  border-image: var(--sprite-panel) 8 fill / 16px round;
+}
+
+.button {
+  border: 16px solid transparent;
+  border-image: var(--sprite-button) 8 fill / 16px round;
+  color: var(--color-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.button:hover,
+.button:focus-visible {
+  filter: brightness(1.15);
+}
+
+.button:active {
+  transform: translateY(2px);
+}
+
+.button:disabled {
+  filter: grayscale(1) brightness(0.6);
+  cursor: default;
+  transform: none;
+}
+
+/* Shovel Knight-style heading: a short dash on each side, as in "-SCORE-". */
+.heading {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: 16px;
+  font-weight: 400;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.heading::before,
+.heading::after {
+  content: '-';
+}
+
+@media (max-width: 719px) {
+  .panel,
+  .button {
+    border-width: 8px;
+    border-image-width: 8px;
+  }
+
+  .heading {
+    font-size: 8px;
+  }
+}

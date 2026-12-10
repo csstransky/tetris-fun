@@ -74,8 +74,10 @@ export const GameCanvas = ({ controller }: GameCanvasProps) => {
 
   return (
     <div ref={surfaceRef} className={styles.surface}>
-      <canvas ref={canvasRef} className={styles.canvas} aria-label="Tetris board" role="img" />
-      <Overlay controller={controller} />
+      <div className={styles.stage}>
+        <canvas ref={canvasRef} className={styles.canvas} aria-label="Tetris board" role="img" />
+        <Overlay controller={controller} />
+      </div>
     </div>
   );
 };

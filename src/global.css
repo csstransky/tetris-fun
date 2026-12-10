@@ -1,13 +1,16 @@
+/*
+ * Colours and sprites arrive as custom properties from src/render/installTheme.ts. Press Start 2P
+ * is drawn on an 8-pixel grid, so font sizes stay multiples of 8px to keep its pixels square.
+ */
 :root {
   color-scheme: dark;
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-  color: #e8e8f0;
-  background-color: #0b0d17;
+  font-family: 'Press Start 2P', ui-monospace, monospace;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-mortar);
+  image-rendering: pixelated;
+  -webkit-font-smoothing: none;
 }
 
 *,
@@ -25,4 +28,10 @@ body,
 
 body {
   overscroll-behavior: none;
+  background-image: var(--sprite-background);
+  background-size: 64px 64px;
+}
+
+button {
+  font: inherit;
 }

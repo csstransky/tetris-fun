@@ -12,15 +12,17 @@ export const App = () => {
 
   return (
     <div className={styles.app}>
-      <aside className={styles.sidePanel}>
+      <header className={styles.status}>
         <h1 className={styles.title}>Tetris Fun</h1>
         <Hud controller={controller} highScore={highScore} />
-        <NextPreview controller={controller} />
-        <ControlsHint />
-      </aside>
+      </header>
       <main className={styles.board}>
         <GameCanvas controller={controller} />
       </main>
+      <aside className={styles.upcoming}>
+        <NextPreview controller={controller} />
+        <ControlsHint />
+      </aside>
     </div>
   );
 };

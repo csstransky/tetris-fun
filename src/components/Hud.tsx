@@ -2,6 +2,7 @@ import { GameStatus } from '@/engine/index.ts';
 import { InputIntent } from '@/input/InputSource.ts';
 import { useGameSelector } from '@/hooks/useGame.ts';
 import type { GameController } from '@/runtime/GameController.ts';
+import frames from '@/components/PixelFrame.module.css';
 import styles from '@/components/Hud.module.css';
 
 interface HudProps {
@@ -17,7 +18,7 @@ interface StatProps {
 const Stat = ({ label, value }: StatProps) => {
   return (
     <div className={styles.stat}>
-      <dt className={styles.label}>{label}</dt>
+      <dt className={frames.heading}>{label}</dt>
       <dd className={styles.value}>{value.toLocaleString()}</dd>
     </div>
   );
@@ -31,25 +32,26 @@ export const Hud = ({ controller, highScore }: HudProps) => {
   const status = useGameSelector(controller, (state) => state.status);
 
   const canPause = status === GameStatus.Playing || status === GameStatus.Paused;
+  const isPaused = status === GameStatus.Paused;
 
   return (
     <div className={styles.hud}>
-      <dl className={styles.stats}>
+      <dl className={`${frames.panel} ${styles.stats}`}>
         <Stat label="Score" value={score} />
+        <Stat label="Best" value={Math.max(highScore, score)} />
         <Stat label="Level" value={level} />
         <Stat label="Lines" value={lines} />
-        <Stat label="Best" value={Math.max(highScore, score)} />
       </dl>
       <button
         type="button"
-        className={styles.pauseButton}
+        className={`${frames.button} ${styles.pauseButton}`}
         disabled={!canPause}
         onClick={() => {
           controller.handleIntent(InputIntent.TogglePause);
         }}
-        aria-label={status === GameStatus.Paused ? 'Resume' : 'Pause'}
+        aria-label={isPaused ? 'Resume' : 'Pause'}
       >
-        {status === GameStatus.Paused ? '▶' : '❚❚'}
+        <span className={isPaused ? styles.playIcon : styles.pauseIcon} />
       </button>
     </div>
   );

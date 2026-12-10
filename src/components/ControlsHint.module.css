@@ -3,36 +3,26 @@
   display: none;
 }
 
-.heading {
-  margin: 0 0 8px;
-  font-size: 0.7rem;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  opacity: 0.65;
-}
-
 .list {
   display: grid;
-  gap: 4px;
-  margin: 0;
-  font-size: 0.85rem;
+  gap: 8px;
+  margin: 16px 0 0;
+  font-size: 8px;
 }
 
 .row {
   display: grid;
-  grid-template-columns: 9em auto;
-  gap: 8px;
+  grid-template-columns: 16em auto;
+  gap: 16px;
 }
 
 .input {
-  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  opacity: 0.85;
+  color: var(--color-text);
 }
 
 .action {
   margin: 0;
-  opacity: 0.65;
+  color: var(--color-text-dim);
 }
 
 @media (min-width: 720px) {

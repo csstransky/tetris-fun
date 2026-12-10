@@ -1,24 +1,15 @@
 .next {
-  /* A multiple of the 16-pixel block, so every art pixel stays the same size. */
-  --preview-cell-size: 16px;
+  /* A multiple of the 16-pixel block, or exactly half of it on small screens. */
+  --preview-cell-size: 8px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 8px;
-}
-
-.heading {
-  margin: 0;
-  font-size: 0.7rem;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  opacity: 0.65;
 }
 
 .queue {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-end;
+  gap: 8px;
 }
 
 .piece {
@@ -28,14 +19,12 @@
 
 .cell {
   background-size: 100% 100%;
-  image-rendering: pixelated;
 }
 
 @media (min-width: 720px) {
   .next {
     --preview-cell-size: 32px;
-    flex-direction: column;
-    align-items: flex-start;
+    gap: 16px;
   }
 
   .queue {
