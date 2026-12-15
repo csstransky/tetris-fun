@@ -30,8 +30,9 @@ export const KEYBOARD_CONTROLS: readonly ControlsRow[] = [
 export const TOUCH_CONTROLS: readonly (readonly [gesture: string, action: string])[] = [
   ['Drag sideways', 'Move'],
   ['Drag down', 'Soft drop'],
+  ['Hold still', 'Soft drop'],
   ['Flick down', 'Hard drop'],
-  ['Tap right half', 'Rotate right'],
-  ['Tap left half', 'Rotate left'],
+  ['Tap right side', 'Rotate right'],
+  ['Tap left side', 'Rotate left'],
   ['Flick up', 'Hold'],
 ];

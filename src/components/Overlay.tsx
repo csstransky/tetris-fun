@@ -34,6 +34,8 @@ export const Overlay = ({ controller }: OverlayProps) => {
               <br />
               Tap to rotate
               <br />
+              Hold still to speed up
+              <br />
               Flick down to drop
               <br />
               Flick up to hold
