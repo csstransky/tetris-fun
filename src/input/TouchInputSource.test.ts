@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { InputIntent } from '@/input/InputSource.ts';
-import { acceptsPress, createTouchGesture } from '@/input/TouchInputSource.ts';
+import {
+  HOLD_TO_DROP_MILLISECONDS,
+  acceptsPress,
+  createTouchGesture,
+} from '@/input/TouchInputSource.ts';
 import type {
   Area,
   BoardMeasurement,
@@ -11,10 +15,7 @@ import type {
 /** A tall board like a phone's: 200 × 400 at (100, 50). Centre is (200, 250). */
 const area: Area = { left: 100, top: 50, width: 200, height: 400 };
 const COLUMN_WIDTH = 20;
-const board: BoardMeasurement = {
-  bounds: area,
-  columnWidthPixels: COLUMN_WIDTH,
-};
+const board: BoardMeasurement = { bounds: area, columnWidthPixels: COLUMN_WIDTH };
 
 const landAt = (x: number, y: number): TouchGesture => createTouchGesture({ x, y }, 0, board);
 
@@ -69,6 +70,13 @@ describe('taps', () => {
 
   it('is not a tap when the finger stays down too long', () => {
     expect(perform(at(250, 300, 0), at(250, 300, 900))).toEqual([]);
+  });
+
+  it('is a tap until the moment a still finger starts soft-dropping', () => {
+    expect(perform(at(250, 300, 0), at(250, 300, HOLD_TO_DROP_MILLISECONDS - 1))).toEqual([
+      InputIntent.RotateClockwise,
+    ]);
+    expect(perform(at(250, 300, 0), at(250, 300, HOLD_TO_DROP_MILLISECONDS))).toEqual([]);
   });
 
   it("splits left from right at the board's centre, even far outside the board", () => {
@@ -218,6 +226,41 @@ describe('the flick lock', () => {
     const gesture = landAt(200, 100);
     gesture.moveTo({ x: 205, y: 150 }, 30);
     expect(gesture.moveTo({ x: 260, y: 160 }, 1000)).toEqual([]);
+  });
+});
+
+describe('holding still', () => {
+  it('soft-drops until the finger lifts, without rotating', () => {
+    const gesture = landAt(250, 300);
+    expect(gesture.holdStill(HOLD_TO_DROP_MILLISECONDS - 1)).toEqual([]);
+    expect(gesture.holdStill(HOLD_TO_DROP_MILLISECONDS)).toEqual([InputIntent.SoftDropStart]);
+    expect(gesture.release({ x: 250, y: 300 }, 700)).toEqual([InputIntent.SoftDropEnd]);
+  });
+
+  it('does nothing once the finger has wandered off', () => {
+    const gesture = landAt(250, 300);
+    gesture.moveTo({ x: 268, y: 300 }, 200);
+    expect(gesture.holdStill(HOLD_TO_DROP_MILLISECONDS)).toEqual([]);
+  });
+
+  it('keeps soft-dropping through a drag down and back up', () => {
+    const gesture = landAt(250, 300);
+    expect(gesture.holdStill(HOLD_TO_DROP_MILLISECONDS)).toEqual([InputIntent.SoftDropStart]);
+    expect(gesture.moveTo({ x: 250, y: 340 }, 600)).toEqual([]);
+    expect(gesture.moveTo({ x: 250, y: 300 }, 900)).toEqual([]);
+    expect(gesture.release({ x: 250, y: 300 }, 1200)).toEqual([InputIntent.SoftDropEnd]);
+  });
+
+  it('can still steer while soft-dropping', () => {
+    const gesture = landAt(250, 300);
+    gesture.holdStill(HOLD_TO_DROP_MILLISECONDS);
+    expect(gesture.moveTo({ x: 272, y: 302 }, 700)).toEqual([InputIntent.MoveRight]);
+  });
+
+  it('ends the soft drop when the gesture is cancelled', () => {
+    const gesture = landAt(250, 300);
+    gesture.holdStill(HOLD_TO_DROP_MILLISECONDS);
+    expect(gesture.cancel()).toEqual([InputIntent.SoftDropEnd]);
   });
 });
 

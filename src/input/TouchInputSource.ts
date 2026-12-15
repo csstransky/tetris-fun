@@ -25,8 +25,14 @@ export interface BoardMeasurement {
 
 /** A finger that never strays further than this from where it landed can still be a tap... */
 export const TAP_MAXIMUM_MOVEMENT_PIXELS = 16;
-/** ...if it lifts within this time. */
+/** ...if it lifts before this time. */
 export const TAP_MAXIMUM_DURATION_MILLISECONDS = 400;
+/**
+ * A finger held still this long stops being a tap and soft-drops until it lifts. The same
+ * threshold as the tap's, so a press is always exactly one of the two. Matches Android's
+ * long-press timeout.
+ */
+export const HOLD_TO_DROP_MILLISECONDS = TAP_MAXIMUM_DURATION_MILLISECONDS;
 /** A flick is judged on the finger's speed over this last stretch of the gesture... */
 export const FLICK_WINDOW_MILLISECONDS = 100;
 /** ...which must reach this speed (CSS pixels per millisecond)... */
@@ -65,6 +71,13 @@ interface Motion {
 export interface TouchGesture {
   /** @returns The intents the movement produced, in order. */
   moveTo(point: ScreenPoint, timeMilliseconds: number): InputIntent[];
+  /**
+   * Called once {@link HOLD_TO_DROP_MILLISECONDS} after the finger landed, because a still finger
+   * sends no events.
+   *
+   * @returns `SoftDropStart` if the finger is still where it landed, otherwise nothing.
+   */
+  holdStill(timeMilliseconds: number): InputIntent[];
   /** @returns The intents produced by lifting the finger, in order. */
   release(point: ScreenPoint, timeMilliseconds: number): InputIntent[];
   /** @returns `SoftDropEnd` if the gesture was soft-dropping, so the drop never sticks. */
@@ -76,7 +89,8 @@ export interface TouchGesture {
  *
  * - **Drag sideways** to move: one column per column width travelled, so the piece follows the
  *   finger.
- * - **Drag down** and keep the finger at least one column below where it landed to soft drop.
+ * - **Drag down** and keep the finger at least one column below where it landed to soft drop, or
+ *   **hold the finger still** to soft drop until it lifts.
  * - **Flick down** to hard drop, **flick up** to hold. Once a finger moves down at
  *   {@link FLICK_LOCK_MINIMUM_SPEED}, it stops moving the piece sideways.
  * - **Tap** right of the board's centre to rotate clockwise, left of it to rotate
@@ -93,6 +107,8 @@ export const createTouchGesture = (
   let hasMovedPiece = false;
   let hasLeftTapRange = false;
   let isFlickingDown = false;
+  let isDragDropping = false;
+  let isHoldDropping = false;
   let isSoftDropping = false;
   let samples: Sample[] = [{ point: start, timeMilliseconds: startTimeMilliseconds }];
 
@@ -153,12 +169,25 @@ export const createTouchGesture = (
     return motion.verticalDistance > 0 ? InputIntent.HardDrop : InputIntent.Hold;
   };
 
-  const endSoftDrop = (): InputIntent[] => {
-    if (!isSoftDropping) {
+  /**
+   * Soft drop has two causes, dragging down and holding still; the engine hears only when the
+   * combination turns on or off.
+   *
+   * @returns `SoftDropStart` or `SoftDropEnd` if the combined state changed, otherwise nothing.
+   */
+  const syncSoftDrop = (): InputIntent[] => {
+    const shouldSoftDrop = isDragDropping || isHoldDropping;
+    if (shouldSoftDrop === isSoftDropping) {
       return [];
     }
-    isSoftDropping = false;
-    return [InputIntent.SoftDropEnd];
+    isSoftDropping = shouldSoftDrop;
+    return [shouldSoftDrop ? InputIntent.SoftDropStart : InputIntent.SoftDropEnd];
+  };
+
+  const endSoftDrop = (): InputIntent[] => {
+    isDragDropping = false;
+    isHoldDropping = false;
+    return syncSoftDrop();
   };
 
   const stepSideways = (point: ScreenPoint): InputIntent[] => {
@@ -187,19 +216,29 @@ export const createTouchGesture = (
 
       const downwardDistance = point.y - start.y;
       const isMostlyDownward = downwardDistance >= Math.abs(point.x - start.x);
-      const shouldSoftDrop =
-        downwardDistance >= columnWidth && (isSoftDropping || isMostlyDownward);
-      if (shouldSoftDrop && !isSoftDropping) {
-        isSoftDropping = true;
-        intents.push(InputIntent.SoftDropStart);
-      } else if (!shouldSoftDrop) {
-        intents.push(...endSoftDrop());
-      }
+      isDragDropping = downwardDistance >= columnWidth && (isDragDropping || isMostlyDownward);
+      intents.push(...syncSoftDrop());
       return intents;
+    },
+
+    holdStill(timeMilliseconds) {
+      const hasStayedStill = !hasLeftTapRange && !hasMovedPiece;
+      const hasHeldLongEnough =
+        timeMilliseconds - startTimeMilliseconds >= HOLD_TO_DROP_MILLISECONDS;
+      if (!hasStayedStill || !hasHeldLongEnough) {
+        return [];
+      }
+      isHoldDropping = true;
+      return syncSoftDrop();
     },
 
     release(point, timeMilliseconds) {
       recordSample(point, timeMilliseconds);
+      const isTap =
+        !hasLeftTapRange &&
+        !hasMovedPiece &&
+        !isHoldDropping &&
+        timeMilliseconds - startTimeMilliseconds < TAP_MAXIMUM_DURATION_MILLISECONDS;
       const intents = endSoftDrop();
 
       const flick = classifyFlick({ point, timeMilliseconds });
@@ -208,10 +247,6 @@ export const createTouchGesture = (
         return intents;
       }
 
-      const isTap =
-        !hasLeftTapRange &&
-        !hasMovedPiece &&
-        timeMilliseconds - startTimeMilliseconds <= TAP_MAXIMUM_DURATION_MILLISECONDS;
       if (isTap) {
         intents.push(
           start.x >= boardCentreX
@@ -252,6 +287,12 @@ const isInsideInteractiveElement = (eventTarget: EventTarget | null): boolean =>
   return eventTarget instanceof Element && eventTarget.closest(INTERACTIVE_ELEMENTS) !== null;
 };
 
+interface Finger {
+  readonly gesture: TouchGesture;
+  /** Fires {@link TouchGesture.holdStill}; cleared when the finger lifts. */
+  readonly holdTimer: number;
+}
+
 /**
  * Touch controls on the whole game screen, one {@link createTouchGesture} per finger, so a second
  * finger can tap to rotate while the first one drags.
@@ -272,12 +313,27 @@ export class TouchInputSource implements InputSource {
   }
 
   attach(target: HTMLElement, onIntent: IntentHandler): DetachInput {
-    const gestures = new Map<number, TouchGesture>();
+    const view = target.ownerDocument.defaultView;
+    if (view === null) {
+      return () => undefined;
+    }
+    const fingers = new Map<number, Finger>();
 
     const emit = (intents: readonly InputIntent[]): void => {
       for (const intent of intents) {
         onIntent(intent);
       }
+    };
+
+    /** @returns The finger's gesture, now forgotten and with its timer cleared. */
+    const takeGesture = (pointerId: number): TouchGesture | undefined => {
+      const finger = fingers.get(pointerId);
+      if (finger === undefined) {
+        return undefined;
+      }
+      fingers.delete(pointerId);
+      view.clearTimeout(finger.holdTimer);
+      return finger.gesture;
     };
 
     const handlePointerDown = (event: PointerEvent): void => {
@@ -294,32 +350,32 @@ export class TouchInputSource implements InputSource {
       }
       event.preventDefault();
       target.setPointerCapture(event.pointerId);
-      gestures.set(event.pointerId, createTouchGesture(point, event.timeStamp, board));
+      emit(takeGesture(event.pointerId)?.cancel() ?? []);
+      const gesture = createTouchGesture(point, event.timeStamp, board);
+      const holdTimer = view.setTimeout(() => {
+        emit(gesture.holdStill(view.performance.now()));
+      }, HOLD_TO_DROP_MILLISECONDS);
+      fingers.set(event.pointerId, { gesture, holdTimer });
     };
 
     const handlePointerMove = (event: PointerEvent): void => {
-      const gesture = gestures.get(event.pointerId);
-      if (gesture !== undefined) {
-        emit(gesture.moveTo({ x: event.clientX, y: event.clientY }, event.timeStamp));
+      const finger = fingers.get(event.pointerId);
+      if (finger !== undefined) {
+        emit(finger.gesture.moveTo({ x: event.clientX, y: event.clientY }, event.timeStamp));
       }
     };
 
     const handlePointerUp = (event: PointerEvent): void => {
-      const gesture = gestures.get(event.pointerId);
+      const gesture = takeGesture(event.pointerId);
       if (gesture === undefined) {
         return;
       }
-      gestures.delete(event.pointerId);
       event.preventDefault();
       emit(gesture.release({ x: event.clientX, y: event.clientY }, event.timeStamp));
     };
 
     const handlePointerCancel = (event: PointerEvent): void => {
-      const gesture = gestures.get(event.pointerId);
-      gestures.delete(event.pointerId);
-      if (gesture !== undefined) {
-        emit(gesture.cancel());
-      }
+      emit(takeGesture(event.pointerId)?.cancel() ?? []);
     };
 
     /** Stops long-press menus from appearing on the game screen. */
@@ -339,8 +395,8 @@ export class TouchInputSource implements InputSource {
       target.removeEventListener('pointerup', handlePointerUp);
       target.removeEventListener('pointercancel', handlePointerCancel);
       target.removeEventListener('contextmenu', preventContextMenu);
-      for (const gesture of gestures.values()) {
-        emit(gesture.cancel());
+      for (const pointerId of [...fingers.keys()]) {
+        emit(takeGesture(pointerId)?.cancel() ?? []);
       }
     };
   }
