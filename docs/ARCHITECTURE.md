@@ -96,7 +96,7 @@ Touch and pen work anywhere on the game screen, not just the board, so a finger 
 | Flick down / up            | Hard drop / hold, judged on the last 100 ms only, so a slow drag that stops is not a flick | ≥ 0.6 px/ms over ≥ 24 px, mostly vertical |
 | Tap right / left of centre | Rotate clockwise / counter-clockwise, split at the board's centre line                     | Moves ≤ 16 px and lifts within 400 ms     |
 
-**Flick lock.** No finger swipes straight down, and a flick's sideways drift used to shift the piece a column or two just before the hard drop. Once a finger moves down at half flick speed (≥ 0.3 px/ms over the last 100 ms, mostly vertical), it stops moving the piece sideways until it lifts. Slow soft-drop drags stay under that speed, so they can still steer.
+**Flick lock.** No finger swipes straight down, and a flick's sideways drift used to shift the piece a column or two just before the hard drop. Once a finger moves down at half flick speed (≥ 0.3 px/ms over the last 100 ms, at least 24 px and mostly vertical), it stops moving the piece sideways until it lifts. Slow soft-drop drags stay under that speed, so they can still steer.
 
 A still finger is a tap until 400 ms and a soft drop after, one threshold so a press is never both. It matches Android's long-press timeout.
 
