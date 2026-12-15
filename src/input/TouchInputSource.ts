@@ -15,6 +15,14 @@ export interface Area {
   readonly height: number;
 }
 
+/** Where the board is on screen, measured when each finger lands. */
+export interface BoardMeasurement {
+  /** The board's rectangle. A tap rotates clockwise right of its centre line. */
+  readonly bounds: Area;
+  /** How wide one board column is, so a dragged piece follows the finger. */
+  readonly columnWidthPixels: number;
+}
+
 /** A finger that never strays further than this from where it landed can still be a tap... */
 export const TAP_MAXIMUM_MOVEMENT_PIXELS = 16;
 /** ...if it lifts within this time. */
@@ -35,15 +43,12 @@ interface Sample {
   readonly timeMilliseconds: number;
 }
 
-/** One finger on the play area, from touching down to lifting off. */
+/** One finger, from touching down to lifting off. */
 export interface TouchGesture {
   /** @returns The intents the movement produced, in order. */
   moveTo(point: ScreenPoint, timeMilliseconds: number): InputIntent[];
-  /**
-   * @param area - The play area, whose left and right halves decide a tap's rotation.
-   * @returns The intents produced by lifting the finger, in order.
-   */
-  release(point: ScreenPoint, timeMilliseconds: number, area: Area): InputIntent[];
+  /** @returns The intents produced by lifting the finger, in order. */
+  release(point: ScreenPoint, timeMilliseconds: number): InputIntent[];
   /** @returns `SoftDropEnd` if the gesture was soft-dropping, so the drop never sticks. */
   cancel(): InputIntent[];
 }
@@ -51,20 +56,20 @@ export interface TouchGesture {
 /**
  * Tracks one finger, following the swipe controls of the official Tetris mobile app.
  *
- * - **Drag sideways** to move: one column per `columnWidthPixels` travelled, so the piece follows
- *   the finger.
+ * - **Drag sideways** to move: one column per column width travelled, so the piece follows the
+ *   finger.
  * - **Drag down** and keep the finger at least one column below where it landed to soft drop.
  * - **Flick down** to hard drop, **flick up** to hold.
- * - **Tap** the right half to rotate clockwise, the left half to rotate counter-clockwise.
- *
- * @param columnWidthPixels - How wide one board column is on screen.
+ * - **Tap** right of the board's centre to rotate clockwise, left of it to rotate
+ *   counter-clockwise.
  */
 export const createTouchGesture = (
   start: ScreenPoint,
   startTimeMilliseconds: number,
-  columnWidthPixels: number,
+  board: BoardMeasurement,
 ): TouchGesture => {
-  const columnWidth = Math.max(columnWidthPixels, MINIMUM_COLUMN_WIDTH_PIXELS);
+  const columnWidth = Math.max(board.columnWidthPixels, MINIMUM_COLUMN_WIDTH_PIXELS);
+  const boardCentreX = board.bounds.left + board.bounds.width / 2;
   let anchorX = start.x;
   let hasMovedPiece = false;
   let hasLeftTapRange = false;
@@ -79,14 +84,6 @@ export const createTouchGesture = (
     if (Math.hypot(point.x - start.x, point.y - start.y) > TAP_MAXIMUM_MOVEMENT_PIXELS) {
       hasLeftTapRange = true;
     }
-  };
-
-  const endSoftDrop = (): InputIntent[] => {
-    if (!isSoftDropping) {
-      return [];
-    }
-    isSoftDropping = false;
-    return [InputIntent.SoftDropEnd];
   };
 
   /**
@@ -115,22 +112,34 @@ export const createTouchGesture = (
     return verticalDistance > 0 ? InputIntent.HardDrop : InputIntent.Hold;
   };
 
+  const endSoftDrop = (): InputIntent[] => {
+    if (!isSoftDropping) {
+      return [];
+    }
+    isSoftDropping = false;
+    return [InputIntent.SoftDropEnd];
+  };
+
+  const stepSideways = (point: ScreenPoint): InputIntent[] => {
+    const intents: InputIntent[] = [];
+    while (point.x - anchorX >= columnWidth) {
+      anchorX += columnWidth;
+      intents.push(InputIntent.MoveRight);
+    }
+    while (anchorX - point.x >= columnWidth) {
+      anchorX -= columnWidth;
+      intents.push(InputIntent.MoveLeft);
+    }
+    if (intents.length > 0) {
+      hasMovedPiece = true;
+    }
+    return intents;
+  };
+
   return {
     moveTo(point, timeMilliseconds) {
       recordSample(point, timeMilliseconds);
-      const intents: InputIntent[] = [];
-
-      while (point.x - anchorX >= columnWidth) {
-        anchorX += columnWidth;
-        intents.push(InputIntent.MoveRight);
-      }
-      while (anchorX - point.x >= columnWidth) {
-        anchorX -= columnWidth;
-        intents.push(InputIntent.MoveLeft);
-      }
-      if (intents.length > 0) {
-        hasMovedPiece = true;
-      }
+      const intents = stepSideways(point);
 
       const downwardDistance = point.y - start.y;
       const isMostlyDownward = downwardDistance >= Math.abs(point.x - start.x);
@@ -145,7 +154,7 @@ export const createTouchGesture = (
       return intents;
     },
 
-    release(point, timeMilliseconds, area) {
+    release(point, timeMilliseconds) {
       recordSample(point, timeMilliseconds);
       const intents = endSoftDrop();
 
@@ -159,10 +168,11 @@ export const createTouchGesture = (
         !hasLeftTapRange &&
         !hasMovedPiece &&
         timeMilliseconds - startTimeMilliseconds <= TAP_MAXIMUM_DURATION_MILLISECONDS;
-      if (isTap && area.width > 0) {
-        const isRightHalf = start.x >= area.left + area.width / 2;
+      if (isTap) {
         intents.push(
-          isRightHalf ? InputIntent.RotateClockwise : InputIntent.RotateCounterClockwise,
+          start.x >= boardCentreX
+            ? InputIntent.RotateClockwise
+            : InputIntent.RotateCounterClockwise,
         );
       }
       return intents;
@@ -174,6 +184,24 @@ export const createTouchGesture = (
   };
 };
 
+/**
+ * Touch and pen work anywhere on the game screen. The mouse only works on the board, so clicking
+ * around a desktop page does not move pieces.
+ *
+ * @param pointerType - `PointerEvent.pointerType`: `'mouse'`, `'touch'` or `'pen'`.
+ */
+export const acceptsPress = (pointerType: string, point: ScreenPoint, board: Area): boolean => {
+  if (pointerType !== 'mouse') {
+    return true;
+  }
+  return (
+    point.x >= board.left &&
+    point.x <= board.left + board.width &&
+    point.y >= board.top &&
+    point.y <= board.top + board.height
+  );
+};
+
 const INTERACTIVE_ELEMENTS = 'button, a, input, select, textarea';
 
 const isInsideInteractiveElement = (eventTarget: EventTarget | null): boolean => {
@@ -181,22 +209,22 @@ const isInsideInteractiveElement = (eventTarget: EventTarget | null): boolean =>
 };
 
 /**
- * Touch controls on the play area, one {@link createTouchGesture} per finger, so a second finger
- * can tap to rotate while the first one drags.
+ * Touch controls on the whole game screen, one {@link createTouchGesture} per finger, so a second
+ * finger can tap to rotate while the first one drags.
  *
- * Built on Pointer Events, so touch, pen and mouse all work and the controls can be tried with a
- * mouse on desktop. Presses that start on a button or link inside the play area (such as Start or
- * Resume) are left to the element.
+ * Built on Pointer Events, so touch, pen and mouse all work; see {@link acceptsPress} for where
+ * each is accepted. Presses that start on a button or link (Hold, Pause, Start, Resume) are left
+ * to the element.
  */
 export class TouchInputSource implements InputSource {
-  readonly #measureColumnWidth: () => number;
+  readonly #measureBoard: () => BoardMeasurement | null;
 
   /**
-   * @param measureColumnWidth - Returns how wide one board column currently is on screen, in CSS
-   *   pixels. Measured when each finger lands.
+   * @param measureBoard - Returns where the board currently is on screen, or `null` before it is
+   *   laid out (presses are then ignored). Measured when each finger lands.
    */
-  constructor(measureColumnWidth: () => number) {
-    this.#measureColumnWidth = measureColumnWidth;
+  constructor(measureBoard: () => BoardMeasurement | null) {
+    this.#measureBoard = measureBoard;
   }
 
   attach(target: HTMLElement, onIntent: IntentHandler): DetachInput {
@@ -215,16 +243,14 @@ export class TouchInputSource implements InputSource {
       if (isInsideInteractiveElement(event.target)) {
         return;
       }
+      const board = this.#measureBoard();
+      const point = { x: event.clientX, y: event.clientY };
+      if (board === null || !acceptsPress(event.pointerType, point, board.bounds)) {
+        return;
+      }
       event.preventDefault();
       target.setPointerCapture(event.pointerId);
-      gestures.set(
-        event.pointerId,
-        createTouchGesture(
-          { x: event.clientX, y: event.clientY },
-          event.timeStamp,
-          this.#measureColumnWidth(),
-        ),
-      );
+      gestures.set(event.pointerId, createTouchGesture(point, event.timeStamp, board));
     };
 
     const handlePointerMove = (event: PointerEvent): void => {
@@ -241,13 +267,7 @@ export class TouchInputSource implements InputSource {
       }
       gestures.delete(event.pointerId);
       event.preventDefault();
-      emit(
-        gesture.release(
-          { x: event.clientX, y: event.clientY },
-          event.timeStamp,
-          target.getBoundingClientRect(),
-        ),
-      );
+      emit(gesture.release({ x: event.clientX, y: event.clientY }, event.timeStamp));
     };
 
     const handlePointerCancel = (event: PointerEvent): void => {
@@ -258,7 +278,7 @@ export class TouchInputSource implements InputSource {
       }
     };
 
-    /** Stops long-press menus from appearing on the play area. */
+    /** Stops long-press menus from appearing on the game screen. */
     const preventContextMenu = (event: Event): void => {
       event.preventDefault();
     };

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useInputSources } from '@/hooks/useGame.ts';
+import type { RefObject } from 'react';
 import { PixelArtRenderer } from '@/render/PixelArtRenderer.ts';
 import type { Renderer } from '@/render/Renderer.ts';
 import type { GameController } from '@/runtime/GameController.ts';
@@ -8,6 +8,8 @@ import { Overlay } from '@/components/Overlay.tsx';
 
 interface GameCanvasProps {
   readonly controller: GameController;
+  /** Set to the board canvas, which input measures to follow the finger. */
+  readonly canvasRef: RefObject<HTMLCanvasElement | null>;
 }
 
 /**
@@ -34,14 +36,11 @@ const watchDevicePixelRatio = (onChange: () => void): (() => void) => {
 };
 
 /**
- * The play area: a canvas the renderer draws into every frame outside React, wrapped in the
- * surface that receives touch gestures. Also hosts the {@link Overlay}.
+ * The play area: a canvas the renderer draws into every frame outside React, sized to fit its
+ * surface. Also hosts the {@link Overlay}.
  */
-export const GameCanvas = ({ controller }: GameCanvasProps) => {
+export const GameCanvas = ({ controller, canvasRef }: GameCanvasProps) => {
   const surfaceRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useInputSources(controller, surfaceRef, canvasRef);
 
   useEffect(() => {
     const surface = surfaceRef.current;
@@ -70,7 +69,7 @@ export const GameCanvas = ({ controller }: GameCanvasProps) => {
       stopWatchingPixelRatio();
       stopDrawing();
     };
-  }, [controller]);
+  }, [controller, canvasRef]);
 
   return (
     <div ref={surfaceRef} className={styles.surface}>
