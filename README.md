@@ -13,17 +13,17 @@ Built with React 19, Vite 8 and strict TypeScript, with a pure, fully unit-teste
 
 ## Controls
 
-The Tetris Guideline defaults, with WASD and Q as alternates. Touch follows the swipe controls of the official mobile app.
+The Tetris Guideline defaults, with WASD and Q as alternates. Touch follows the swipe controls of the official mobile app and works anywhere on the screen, not just on the board.
 
-| Action                   | Keyboard  | Touch                           |
-| ------------------------ | --------- | ------------------------------- |
-| Move left / right        | ← → / A D | Drag sideways                   |
-| Soft drop                | ↓ / S     | Drag down and hold              |
-| Hard drop                | Space     | Flick down                      |
-| Rotate clockwise         | ↑ X / W   | Tap the right half of the board |
-| Rotate counter-clockwise | Z / Q     | Tap the left half of the board  |
-| Hold                     | C / Shift | Flick up, or tap the Hold box   |
-| Pause                    | Esc / P   | Pause button                    |
+| Action                   | Keyboard  | Touch                                |
+| ------------------------ | --------- | ------------------------------------ |
+| Move left / right        | ← → / A D | Drag sideways                        |
+| Soft drop                | ↓ / S     | Drag down, or hold a finger still    |
+| Hard drop                | Space     | Flick down                           |
+| Rotate clockwise         | ↑ X / W   | Tap right of the board's centre line |
+| Rotate counter-clockwise | Z / Q     | Tap left of the board's centre line  |
+| Hold                     | C / Shift | Flick up, or tap the Hold box        |
+| Pause                    | Esc / P   | Pause button                         |
 
 ## Getting started
 

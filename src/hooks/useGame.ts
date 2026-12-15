@@ -5,6 +5,7 @@ import type { GameState } from '@/engine/index.ts';
 import type { InputSource } from '@/input/InputSource.ts';
 import { KeyboardInputSource } from '@/input/KeyboardInputSource.ts';
 import { TouchInputSource } from '@/input/TouchInputSource.ts';
+import type { BoardMeasurement } from '@/input/TouchInputSource.ts';
 import { readHighScore, saveHighScore } from '@/lib/highScoreStorage.ts';
 import { measureColumnWidth } from '@/render/PixelArtRenderer.ts';
 import { GameController } from '@/runtime/GameController.ts';
@@ -60,8 +61,10 @@ export const useGameSelector = <Selected>(
  * attached at once and each reacts only to its own events, which is more reliable than guessing
  * the device type.
  *
- * @param touchTargetRef - The play area. Must be set by the time effects run.
- * @param boardCanvasRef - The board canvas, measured so a dragged piece follows the finger.
+ * @param touchTargetRef - The whole game screen, where touch gestures are accepted. Must be set
+ *   by the time effects run.
+ * @param boardCanvasRef - The board canvas, measured so a dragged piece follows the finger and
+ *   taps rotate by which side of the board they land.
  */
 export const useInputSources = (
   controller: GameController,
@@ -73,11 +76,15 @@ export const useInputSources = (
     if (target === null) {
       return;
     }
-    const columnWidth = (): number => {
+    const measureBoard = (): BoardMeasurement | null => {
       const canvas = boardCanvasRef.current;
-      return canvas === null ? 0 : measureColumnWidth(canvas);
+      if (canvas === null) {
+        return null;
+      }
+      const bounds = canvas.getBoundingClientRect();
+      return bounds.width === 0 ? null : { bounds, columnWidthPixels: measureColumnWidth(canvas) };
     };
-    const sources: InputSource[] = [new KeyboardInputSource(), new TouchInputSource(columnWidth)];
+    const sources: InputSource[] = [new KeyboardInputSource(), new TouchInputSource(measureBoard)];
     const detachAll = sources.map((source) =>
       source.attach(target, (intent) => {
         controller.handleIntent(intent);
