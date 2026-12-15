@@ -35,12 +35,30 @@ export const FLICK_MINIMUM_SPEED = 0.6;
 export const FLICK_MINIMUM_DISTANCE_PIXELS = 24;
 /** ...and be at least this many times more vertical than horizontal. */
 export const FLICK_MINIMUM_VERTICAL_RATIO = 2;
+/**
+ * A finger moving down at least this fast (CSS pixels per millisecond, over the flick window, and
+ * as vertical as a flick) is starting a flick, and stops moving the piece sideways until it
+ * lifts, so a flick's drift cannot shift the piece. Half the flick speed, so the lock engages
+ * early in the swipe; a slow soft-drop drag stays below it and can still steer.
+ */
+export const FLICK_LOCK_MINIMUM_SPEED = FLICK_MINIMUM_SPEED / 2;
+/** ...over at least this distance, so a resting finger's jitter never counts. */
+export const FLICK_LOCK_MINIMUM_DISTANCE_PIXELS = 8;
 /** Floor for the drag step, so a board that has not been laid out yet cannot stall the drag. */
 const MINIMUM_COLUMN_WIDTH_PIXELS = 8;
 
 interface Sample {
   readonly point: ScreenPoint;
   readonly timeMilliseconds: number;
+}
+
+/** How far the finger travelled over the flick window, up to a given sample. */
+interface Motion {
+  readonly horizontalDistance: number;
+  /** Positive downwards. */
+  readonly verticalDistance: number;
+  /** Never less than 1, so it can divide. */
+  readonly elapsedMilliseconds: number;
 }
 
 /** One finger, from touching down to lifting off. */
@@ -59,7 +77,8 @@ export interface TouchGesture {
  * - **Drag sideways** to move: one column per column width travelled, so the piece follows the
  *   finger.
  * - **Drag down** and keep the finger at least one column below where it landed to soft drop.
- * - **Flick down** to hard drop, **flick up** to hold.
+ * - **Flick down** to hard drop, **flick up** to hold. Once a finger moves down at
+ *   {@link FLICK_LOCK_MINIMUM_SPEED}, it stops moving the piece sideways.
  * - **Tap** right of the board's centre to rotate clockwise, left of it to rotate
  *   counter-clockwise.
  */
@@ -73,6 +92,7 @@ export const createTouchGesture = (
   let anchorX = start.x;
   let hasMovedPiece = false;
   let hasLeftTapRange = false;
+  let isFlickingDown = false;
   let isSoftDropping = false;
   let samples: Sample[] = [{ point: start, timeMilliseconds: startTimeMilliseconds }];
 
@@ -87,29 +107,50 @@ export const createTouchGesture = (
   };
 
   /**
-   * Measures the speed from the oldest earlier sample inside the flick window, or from the last
-   * sample before it when the finger sent no movement during the window.
-   *
-   * @returns The flick's intent, or `null` when the gesture did not end in a flick.
+   * Measures from the oldest earlier sample inside the flick window, or from the last sample
+   * before it when the finger sent no movement during the window.
    */
-  const classifyFlick = (end: Sample): InputIntent | null => {
+  const recentMotion = (end: Sample): Motion => {
     const earlierSamples = samples.slice(0, -1);
     const windowStart = end.timeMilliseconds - FLICK_WINDOW_MILLISECONDS;
     const reference =
       earlierSamples.find((sample) => sample.timeMilliseconds >= windowStart) ??
       earlierSamples.at(-1) ??
       end;
-    const horizontalDistance = end.point.x - reference.point.x;
-    const verticalDistance = end.point.y - reference.point.y;
-    const elapsedMilliseconds = Math.max(1, end.timeMilliseconds - reference.timeMilliseconds);
+    return {
+      horizontalDistance: end.point.x - reference.point.x,
+      verticalDistance: end.point.y - reference.point.y,
+      elapsedMilliseconds: Math.max(1, end.timeMilliseconds - reference.timeMilliseconds),
+    };
+  };
+
+  const isMostlyVertical = (motion: Motion): boolean => {
+    return (
+      Math.abs(motion.verticalDistance) >=
+      Math.abs(motion.horizontalDistance) * FLICK_MINIMUM_VERTICAL_RATIO
+    );
+  };
+
+  const isStartingFlickDown = (motion: Motion): boolean => {
+    return (
+      motion.verticalDistance >= FLICK_LOCK_MINIMUM_DISTANCE_PIXELS &&
+      isMostlyVertical(motion) &&
+      motion.verticalDistance / motion.elapsedMilliseconds >= FLICK_LOCK_MINIMUM_SPEED
+    );
+  };
+
+  /** @returns The flick's intent, or `null` when the gesture did not end in a flick. */
+  const classifyFlick = (end: Sample): InputIntent | null => {
+    const motion = recentMotion(end);
+    const verticalDistance = Math.abs(motion.verticalDistance);
     const isFlick =
-      Math.abs(verticalDistance) >= FLICK_MINIMUM_DISTANCE_PIXELS &&
-      Math.abs(verticalDistance) >= Math.abs(horizontalDistance) * FLICK_MINIMUM_VERTICAL_RATIO &&
-      Math.abs(verticalDistance) / elapsedMilliseconds >= FLICK_MINIMUM_SPEED;
+      verticalDistance >= FLICK_MINIMUM_DISTANCE_PIXELS &&
+      isMostlyVertical(motion) &&
+      verticalDistance / motion.elapsedMilliseconds >= FLICK_MINIMUM_SPEED;
     if (!isFlick) {
       return null;
     }
-    return verticalDistance > 0 ? InputIntent.HardDrop : InputIntent.Hold;
+    return motion.verticalDistance > 0 ? InputIntent.HardDrop : InputIntent.Hold;
   };
 
   const endSoftDrop = (): InputIntent[] => {
@@ -139,7 +180,10 @@ export const createTouchGesture = (
   return {
     moveTo(point, timeMilliseconds) {
       recordSample(point, timeMilliseconds);
-      const intents = stepSideways(point);
+      if (isStartingFlickDown(recentMotion({ point, timeMilliseconds }))) {
+        isFlickingDown = true;
+      }
+      const intents = isFlickingDown ? [] : stepSideways(point);
 
       const downwardDistance = point.y - start.y;
       const isMostlyDownward = downwardDistance >= Math.abs(point.x - start.x);

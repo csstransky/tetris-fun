@@ -162,6 +162,65 @@ describe('flicks', () => {
   });
 });
 
+describe('the flick lock', () => {
+  it('ignores the sideways drift of a fast swipe down', () => {
+    expect(
+      perform(
+        at(200, 100, 0),
+        at(212, 140, 30),
+        at(224, 190, 60),
+        at(236, 250, 90),
+        at(244, 300, 110),
+      ),
+    ).toEqual([InputIntent.SoftDropStart, InputIntent.SoftDropEnd, InputIntent.HardDrop]);
+  });
+
+  it('still steers during a slow drag down', () => {
+    expect(
+      perform(
+        at(200, 100, 0),
+        at(210, 130, 200),
+        at(225, 180, 500),
+        at(242, 220, 800),
+        at(242, 220, 1100),
+      ),
+    ).toEqual([
+      InputIntent.SoftDropStart,
+      InputIntent.MoveRight,
+      InputIntent.MoveRight,
+      InputIntent.SoftDropEnd,
+    ]);
+  });
+
+  it('keeps the moves made before a flick and ignores the drift during it', () => {
+    expect(
+      perform(
+        at(200, 100, 0),
+        at(222, 110, 300),
+        at(224, 140, 600),
+        at(236, 190, 630),
+        at(250, 250, 660),
+        at(256, 300, 680),
+      ),
+    ).toEqual([
+      InputIntent.MoveRight,
+      InputIntent.SoftDropStart,
+      InputIntent.SoftDropEnd,
+      InputIntent.HardDrop,
+    ]);
+  });
+
+  it('locks before moving when one event crosses a column while flicking down', () => {
+    expect(landAt(200, 100).moveTo({ x: 222, y: 160 }, 40)).toEqual([InputIntent.SoftDropStart]);
+  });
+
+  it('stays locked when the finger slows down without lifting', () => {
+    const gesture = landAt(200, 100);
+    gesture.moveTo({ x: 205, y: 150 }, 30);
+    expect(gesture.moveTo({ x: 260, y: 160 }, 1000)).toEqual([]);
+  });
+});
+
 describe('where presses are accepted', () => {
   const insideBoard = { x: 200, y: 250 };
   const besideBoard = { x: 40, y: 250 };
