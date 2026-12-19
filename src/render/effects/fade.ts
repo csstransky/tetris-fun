@@ -8,6 +8,7 @@ import type { DrawCommand, LineClearEffect } from '@/render/effects/LineClearEff
  * no flashes, for the Simple setting and for players who prefer reduced motion.
  */
 export const fade: LineClearEffect = {
+  id: 'fade',
   name: 'Simple fade',
   commands: (scene) => {
     const coverage = 1 - followThroughProgress(scene.progress);

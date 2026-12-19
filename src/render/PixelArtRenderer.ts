@@ -28,7 +28,7 @@ const WELL_WIDTH = BOARD_COLUMNS * BLOCK_SIZE;
 const WELL_HEIGHT = VISIBLE_ROWS * BLOCK_SIZE;
 
 /** The whole picture, frame included, in art pixels. */
-const NATIVE_SIZE = {
+export const NATIVE_SIZE = {
   width: WELL_WIDTH + FRAME_WIDTH * 2,
   height: WELL_HEIGHT + FRAME_WIDTH * 2,
 } as const;

@@ -14,7 +14,7 @@ export const IMPACT_END_PROGRESS = 0.3;
 export const EFFECT_END_PROGRESS = 0.9;
 
 /** How long the whole well flashes white at the contact of a Tetris: two frames at 60 fps. */
-export const FLASH_MILLISECONDS = 34;
+export const FLASH_MILLISECONDS = 30;
 
 /** How many times bigger, or more numerous, an effect's parts are at each power. */
 export const POWER_SCALE: Readonly<Record<LineClearPower, number>> = { 1: 1, 2: 1.5, 3: 2, 4: 3 };

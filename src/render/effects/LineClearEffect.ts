@@ -74,6 +74,8 @@ export type DrawCommand =
  * the well.
  */
 export interface LineClearEffect {
+  /** A short stable name for links, for example `katana-slash` in `?effects&effect=katana-slash`. */
+  readonly id: string;
   /** Shown in the effects gallery, for example `Katana slash`. */
   readonly name: string;
   /** @returns What to draw for this moment; empty once the effect is over. */
