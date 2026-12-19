@@ -1,0 +1,132 @@
+/*
+ * The settings window wears the game's own panel frame (PixelFrame.module.css) and type: Press
+ * Start 2P at multiples of 8px, palette colours only.
+ */
+.dialog {
+  max-width: calc(100vw - 32px);
+  padding: 8px;
+  color: var(--color-text);
+  background: none;
+  font: inherit;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* The same dim as the pause screen behind the board. */
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--color-ink) 60%, transparent);
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.label {
+  font-size: 8px;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--color-text-dim);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.switchOn,
+.switchOff {
+  width: 32px;
+  height: 16px;
+  background-size: 100% 100%;
+}
+
+.switchOn {
+  background-image: var(--sprite-toggle-on);
+}
+
+.switchOff {
+  background-image: var(--sprite-toggle-off);
+}
+
+/* Fixed width so the switches line up whichever word they show. */
+.state {
+  width: 48px;
+  font-size: 8px;
+  text-align: left;
+}
+
+.switch[aria-checked='true'] .state {
+  color: var(--color-accent);
+}
+
+.done {
+  min-width: 128px;
+  padding: 4px 8px;
+  font-size: 8px;
+}
+
+/* Large panels: wide screens, and screens on their side with room for them (see App.module.css). */
+@media (min-width: 800px), (orientation: landscape) and (min-height: 560px) {
+  .dialog {
+    padding: 16px;
+  }
+
+  .dialog[open] {
+    gap: 24px;
+  }
+
+  .settings {
+    gap: 24px;
+  }
+
+  .setting {
+    gap: 48px;
+  }
+
+  .label,
+  .state,
+  .done {
+    font-size: 16px;
+  }
+
+  .state {
+    width: 96px;
+  }
+
+  .switchOn,
+  .switchOff {
+    width: 64px;
+    height: 32px;
+  }
+
+  .done {
+    min-width: 160px;
+  }
+}

@@ -22,13 +22,28 @@ const SpriteGallery =
       )
     : null;
 
+/**
+ * The line-clear effects gallery, at `?effects` on the dev server. Production builds leave it out
+ * entirely.
+ */
+const EffectGallery =
+  import.meta.env.DEV && new URLSearchParams(window.location.search).has('effects')
+    ? lazy(() =>
+        import('@/components/EffectGallery.tsx').then((module) => ({
+          default: module.EffectGallery,
+        })),
+      )
+    : null;
+
+const DevelopmentPage = SpriteGallery ?? EffectGallery;
+
 createRoot(rootElement).render(
   <StrictMode>
-    {SpriteGallery === null ? (
+    {DevelopmentPage === null ? (
       <App />
     ) : (
       <Suspense fallback={null}>
-        <SpriteGallery />
+        <DevelopmentPage />
       </Suspense>
     )}
   </StrictMode>,

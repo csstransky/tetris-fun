@@ -29,6 +29,17 @@ export const MAXIMUM_GRAVITY_LEVEL = 20;
  * Multiplied by the level the lines were cleared on.
  */
 export const LINE_CLEAR_POINTS = [0, 100, 300, 500, 800] as const;
+/**
+ * The line-clear pause (`lineClearDurationMilliseconds`) at level 1 is this base plus
+ * `LINE_CLEAR_MILLISECONDS_PER_LINE` for each line.
+ */
+export const LINE_CLEAR_BASE_MILLISECONDS = 120;
+export const LINE_CLEAR_MILLISECONDS_PER_LINE = 70;
+/** Each level above the first shortens the line-clear pause by this fraction of its length. */
+export const LINE_CLEAR_SPEED_UP_PER_LEVEL = 0.025;
+/** The line-clear pause never shrinks below this fraction of its level-1 length. */
+export const LINE_CLEAR_MINIMUM_SPEED_FACTOR = 0.6;
+
 export const SOFT_DROP_POINTS_PER_ROW = 1;
 export const HARD_DROP_POINTS_PER_ROW = 2;
 

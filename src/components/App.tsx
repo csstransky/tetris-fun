@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useGameController, useHighScore, useInputSources } from '@/hooks/useGame.ts';
 import styles from '@/components/App.module.css';
 import { ControlsHint } from '@/components/ControlsHint.tsx';
@@ -7,6 +7,8 @@ import { HoldPreview } from '@/components/HoldPreview.tsx';
 import { Hud } from '@/components/Hud.tsx';
 import { NextPreview } from '@/components/NextPreview.tsx';
 import { PauseButton } from '@/components/PauseButton.tsx';
+import { SettingsButton } from '@/components/SettingsButton.tsx';
+import { SettingsModal } from '@/components/SettingsModal.tsx';
 
 /**
  * The whole game screen. Owns the `GameController` for the page's lifetime, and takes touch
@@ -18,6 +20,7 @@ export const App = () => {
   const screenRef = useRef<HTMLDivElement>(null);
   const boardCanvasRef = useRef<HTMLCanvasElement>(null);
   useInputSources(controller, screenRef, boardCanvasRef);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   return (
     <div ref={screenRef} className={styles.app}>
@@ -25,7 +28,15 @@ export const App = () => {
         <h1 className={styles.title}>Tetris Fun</h1>
         <HoldPreview controller={controller} />
         <Hud controller={controller} highScore={highScore} />
-        <PauseButton controller={controller} />
+        <div className={styles.buttons}>
+          <PauseButton controller={controller} />
+          <SettingsButton
+            controller={controller}
+            onOpen={() => {
+              setIsSettingsOpen(true);
+            }}
+          />
+        </div>
       </header>
       <main className={styles.board}>
         <GameCanvas controller={controller} canvasRef={boardCanvasRef} />
@@ -34,6 +45,12 @@ export const App = () => {
         <NextPreview controller={controller} />
         <ControlsHint />
       </aside>
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => {
+          setIsSettingsOpen(false);
+        }}
+      />
     </div>
   );
 };

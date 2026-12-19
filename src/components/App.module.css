@@ -2,11 +2,11 @@
  * Mobile first: the desktop layout folded onto one side. A phone's board is limited by the
  * screen's width, so bars above or below it end up as thin strips; instead the board takes most
  * of the width and one narrow column beside it holds the held piece, the next pieces, the scores
- * and a square pause button. The board's grid column is exactly as wide as the board, so the two
- * sit side by side and are centred together on the page. The column runs exactly from the board's
- * top edge to its bottom edge; the panels stretch to share equally whatever height their contents
- * and the pause button leave. The header and sidebar step aside (`display: contents`) so their
- * panels sit directly in this grid.
+ * and a square cell for the pause and settings buttons. The board's grid column is exactly as
+ * wide as the board, so the two sit side by side and are centred together on the page. The column
+ * runs exactly from the board's top edge to its bottom edge; the panels stretch to share equally
+ * whatever height their contents and the buttons leave. The header and sidebar step aside
+ * (`display: contents`) so their panels sit directly in this grid.
  *
  * CSS can't measure the board, but its height follows from the page: the renderer makes it as
  * large as fits, keeping its 176 × 336 art-pixel shape, so it is the smaller of the height
@@ -75,6 +75,24 @@
     3px 6px 0 var(--color-ink);
 }
 
+/* Pause and settings: stacked in the phone's square cell, side by side everywhere else. */
+.buttons {
+  grid-area: pause;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: var(--gap);
+  min-height: 0;
+}
+
+@media (min-width: 800px), (orientation: landscape) {
+  .buttons {
+    display: flex;
+    gap: 16px;
+    justify-self: start;
+    align-self: start;
+  }
+}
+
 .board {
   grid-area: board;
   min-height: 0;
@@ -83,7 +101,7 @@
 
 /*
  * Screens on their side below desktop width: the desktop arrangement without the title and the
- * controls. The held piece, the scores and the pause button stack left of the board, the next
+ * controls. The held piece, the scores and the buttons stack left of the board, the next
  * pieces sit on its right, and both columns start level with the board's top edge.
  */
 @media (max-width: 799px) and (orientation: landscape) {
@@ -142,7 +160,7 @@
     padding: 24px;
   }
 
-  /* The title, the held piece, the scores and the pause button stacked, all one width. */
+  /* The title, the held piece, the scores and the buttons stacked, all one width. */
   .status {
     grid-area: status;
     justify-self: end;

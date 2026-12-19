@@ -1,5 +1,22 @@
 import type { GameState } from '@/engine/index.ts';
 
+/** How line clears look. None of it changes the game's timing. */
+export interface EffectSettings {
+  /** `full` picks a random effect for each clear; `simple` always fades the rows quietly. */
+  readonly lineClearEffects: 'full' | 'simple';
+  /** Whether the board shakes when a big clear lands. */
+  readonly screenShake: boolean;
+  /** Whether the whole well flashes white on a Tetris. */
+  readonly flashes: boolean;
+}
+
+/** Everything on: the game as designed. */
+export const DEFAULT_EFFECT_SETTINGS: EffectSettings = {
+  lineClearEffects: 'full',
+  screenShake: true,
+  flashes: true,
+};
+
 /**
  * The contract every renderer implements. The game only ever talks to this interface, so the
  * pixel-art canvas renderer could be swapped for another one (WebGL, say) without touching the
@@ -20,4 +37,6 @@ export interface Renderer {
    * @param devicePixelRatio - Usually `window.devicePixelRatio`.
    */
   resize(cssWidth: number, cssHeight: number, devicePixelRatio: number): void;
+  /** Changes how line clears look, from the next frame on. */
+  setEffectSettings(settings: EffectSettings): void;
 }

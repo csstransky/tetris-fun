@@ -130,6 +130,18 @@ export type GameEvent =
   | { readonly type: typeof GameEventType.GameOver };
 
 /**
+ * Full rows waiting to disappear: the line-clear pause. While it lasts nothing moves and no
+ * piece is in play; the rows collapse and the next piece spawns once `elapsedMilliseconds`
+ * reaches `durationMilliseconds`.
+ */
+export interface LineClear {
+  /** Full rows still on the board, top to bottom. */
+  readonly rowIndexes: readonly number[];
+  readonly elapsedMilliseconds: number;
+  readonly durationMilliseconds: number;
+}
+
+/**
  * A complete, immutable snapshot of one game. Created by `createGame` and advanced only by
  * `reduceGame`.
  */
@@ -138,6 +150,8 @@ export interface GameState {
   readonly board: Board;
   /** `null` before the first spawn and after game over. */
   readonly activePiece: ActivePiece | null;
+  /** Set during the pause after a line clear, otherwise `null`. */
+  readonly lineClear: LineClear | null;
   /** The next pieces to spawn, soonest first. Always `NEXT_PREVIEW_COUNT` long. */
   readonly upcomingPieces: readonly Tetromino[];
   /** The piece set aside with `Hold`, or `null` until the first hold. */

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
+import { useEffectSettings } from '@/hooks/useEffectSettings.ts';
 import { PixelArtRenderer } from '@/render/PixelArtRenderer.ts';
 import type { Renderer } from '@/render/Renderer.ts';
 import type { GameController } from '@/runtime/GameController.ts';
@@ -41,6 +42,14 @@ const watchDevicePixelRatio = (onChange: () => void): (() => void) => {
  */
 export const GameCanvas = ({ controller, canvasRef }: GameCanvasProps) => {
   const surfaceRef = useRef<HTMLDivElement>(null);
+  const rendererRef = useRef<Renderer>(null);
+  const effectSettings = useEffectSettings();
+  const effectSettingsRef = useRef(effectSettings);
+
+  useEffect(() => {
+    effectSettingsRef.current = effectSettings;
+    rendererRef.current?.setEffectSettings(effectSettings);
+  }, [effectSettings]);
 
   useEffect(() => {
     const surface = surfaceRef.current;
@@ -50,6 +59,8 @@ export const GameCanvas = ({ controller, canvasRef }: GameCanvasProps) => {
     }
 
     const renderer: Renderer = new PixelArtRenderer(canvas);
+    renderer.setEffectSettings(effectSettingsRef.current);
+    rendererRef.current = renderer;
     const resize = (): void => {
       const { width, height } = surface.getBoundingClientRect();
       renderer.resize(width, height, window.devicePixelRatio);
@@ -68,6 +79,7 @@ export const GameCanvas = ({ controller, canvasRef }: GameCanvasProps) => {
       resizeObserver.disconnect();
       stopWatchingPixelRatio();
       stopDrawing();
+      rendererRef.current = null;
     };
   }, [controller, canvasRef]);
 

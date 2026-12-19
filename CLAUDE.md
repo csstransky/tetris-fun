@@ -34,7 +34,7 @@ components → hooks → runtime / input / render → graphics → engine
 - `src/runtime/` owns the game loop (`requestAnimationFrame`) and exposes the engine state as an external store.
 - `src/input/` translates devices into `InputIntent`s. **Every input device must implement the `InputSource` interface** in `src/input/InputSource.ts`; the rest of the app only knows about `InputSource`.
 - `src/graphics/` is **pure data describing how things look**: the palette and every sprite, written as text pixel maps or, for scenery, small generators. No React, no DOM; it imports only `@/engine/index.ts` and itself. Change the art here; the dev server shows every sprite by name at `?sprites`.
-- `src/render/` draws engine state. **Every renderer must implement `Renderer`** in `src/render/Renderer.ts`. It also bakes sprites into images and publishes the palette to CSS as custom properties (`installTheme`), so stylesheets never hard-code colours.
+- `src/render/` draws engine state. **Every renderer must implement `Renderer`** in `src/render/Renderer.ts`. It also bakes sprites into images and publishes the palette to CSS as custom properties (`installTheme`), so stylesheets never hard-code colours. Line-clear effects live in `src/render/effects/`: pure functions that return draw commands and must draw nothing from 90% of the pause on; the dev server plays them all at `?effects`.
 - `src/hooks/` and `src/components/` are the React layer. React renders the HUD and overlays only; the board is drawn to a canvas by the renderer, never through React state.
 
 ## Conventions

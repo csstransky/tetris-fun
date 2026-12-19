@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Tetromino } from '@/engine/index.ts';
-import { TETROMINO_RAMPS, UI_COLORS } from '@/graphics/palette.ts';
+import { EFFECT_COLORS, TETROMINO_RAMPS, UI_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE, BLOCK_SPRITES, GHOST_SPRITES } from '@/graphics/sprites/blocks.ts';
 import {
   LANDSCAPE_COLORS,
@@ -10,6 +10,14 @@ import {
 } from '@/graphics/sprites/landscape.ts';
 import { BOARD_FRAME, BUTTON_FRAME, PANEL_FRAME, WELL_TILE } from '@/graphics/sprites/scenery.ts';
 import { KEY_CAP, KEY_CAP_SLICES } from '@/graphics/sprites/keys.ts';
+import {
+  FLAME_FRAMES,
+  GEM_SPRITES,
+  ORB_FRAMES,
+  SMOKE_PUFF_FRAMES,
+  SPARKLE_FRAMES,
+} from '@/graphics/sprites/effects.ts';
+import { TOGGLE_OFF, TOGGLE_ON } from '@/graphics/sprites/icons.ts';
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/;
 
@@ -36,6 +44,34 @@ describe('sprites', () => {
 
   it('frames the board with a border that fits whole cells inside', () => {
     expect(BLOCK_SIZE % BOARD_FRAME.slice).toBe(0);
+  });
+});
+
+describe('effect sprites', () => {
+  it('sizes smoke and flame frames to one cell, so they replace a block in place', () => {
+    for (const frame of [...SMOKE_PUFF_FRAMES, ...FLAME_FRAMES]) {
+      expect(frame, frame.name).toMatchObject({ width: BLOCK_SIZE, height: BLOCK_SIZE });
+    }
+  });
+
+  it.each([
+    ['smoke', SMOKE_PUFF_FRAMES],
+    ['flame', FLAME_FRAMES],
+    ['orb', ORB_FRAMES],
+    ['sparkle', SPARKLE_FRAMES],
+  ])('keeps every %s frame the same size, so animations do not jump', (_name, frames) => {
+    const [first, ...rest] = frames;
+    for (const frame of rest) {
+      expect(frame).toMatchObject({ width: first?.width, height: first?.height });
+    }
+  });
+
+  it.each(Object.values(Tetromino))('colours the %s gem with its ramp', (tetromino) => {
+    expect(Object.values(GEM_SPRITES[tetromino].colors)).toContain(TETROMINO_RAMPS[tetromino].base);
+  });
+
+  it('draws both switch positions at the same size', () => {
+    expect(TOGGLE_ON).toMatchObject({ width: TOGGLE_OFF.width, height: TOGGLE_OFF.height });
   });
 });
 
@@ -73,7 +109,11 @@ describe('palette', () => {
       ramp.shine,
     ]);
 
-    const otherColors = [...Object.values(UI_COLORS), ...Object.values(LANDSCAPE_COLORS)];
+    const otherColors = [
+      ...Object.values(UI_COLORS),
+      ...Object.values(LANDSCAPE_COLORS),
+      ...Object.values(EFFECT_COLORS),
+    ];
 
     for (const color of [...rampColors, ...otherColors]) {
       expect(color).toMatch(HEX_COLOR);
