@@ -42,33 +42,29 @@ export const mergePiece = (board: Board, piece: ActivePiece): Board => {
   return rows;
 };
 
-export interface LineClearResult {
-  readonly board: Board;
-  /** Row indexes (before collapsing) that were full and removed, top to bottom. */
-  readonly clearedRowIndexes: readonly number[];
-}
-
-/**
- * Removes full rows and drops everything above them, adding empty rows at the top.
- *
- * @returns The original `board` reference when no row is full, so callers can compare by
- *   reference.
- */
-export const clearCompletedLines = (board: Board): LineClearResult => {
-  const clearedRowIndexes: number[] = [];
-  const remainingRows: BoardRow[] = [];
+/** @returns Indexes of the full rows, top to bottom; empty when none is full. */
+export const findCompletedRows = (board: Board): readonly number[] => {
+  const completedRowIndexes: number[] = [];
   board.forEach((row, rowIndex) => {
     if (row.every((cell) => cell !== null)) {
-      clearedRowIndexes.push(rowIndex);
-    } else {
-      remainingRows.push(row);
+      completedRowIndexes.push(rowIndex);
     }
   });
+  return completedRowIndexes;
+};
 
-  if (clearedRowIndexes.length === 0) {
-    return { board, clearedRowIndexes };
+/**
+ * Removes rows and drops everything above them, adding empty rows at the top.
+ *
+ * @param rowIndexes - Rows to remove, as indexes into `board` before anything collapses.
+ * @returns The original `board` reference when `rowIndexes` is empty, so callers can compare
+ *   by reference.
+ */
+export const removeRows = (board: Board, rowIndexes: readonly number[]): Board => {
+  if (rowIndexes.length === 0) {
+    return board;
   }
-
-  const newEmptyRows = Array.from({ length: clearedRowIndexes.length }, createEmptyRow);
-  return { board: [...newEmptyRows, ...remainingRows], clearedRowIndexes };
+  const remainingRows = board.filter((_row, rowIndex) => !rowIndexes.includes(rowIndex));
+  const newEmptyRows = Array.from({ length: board.length - remainingRows.length }, createEmptyRow);
+  return [...newEmptyRows, ...remainingRows];
 };

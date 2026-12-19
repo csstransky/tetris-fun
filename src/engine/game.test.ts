@@ -9,8 +9,9 @@ import {
   VISIBLE_ROWS,
 } from '@/engine/constants.ts';
 import { createGame, getGhostPiece, reduceGame } from '@/engine/game.ts';
+import { lineClearDurationMilliseconds } from '@/engine/scoring.ts';
 import { createSpawnPiece } from '@/engine/tetrominoes.ts';
-import { boardFromRows, boardToRows } from '@/engine/testHelpers.ts';
+import { boardFromRows, boardToRows, tickThroughLineClear } from '@/engine/testHelpers.ts';
 import {
   GameActionType,
   GameEventType,
@@ -207,28 +208,85 @@ describe('lock delay', () => {
 
 describe('clearing lines', () => {
   const holeForOPiece = ['####..####'];
+  const oPieceAboveHole: ActivePiece = { ...groundedOPiece, position: { row: 5, column: 4 } };
 
-  it('clears a completed line, scores it and reports the cleared row', () => {
-    const game = playingWith({ ...groundedOPiece, position: { row: 5, column: 4 } }, holeForOPiece);
-    const dropped = reduceGame(game, hardDrop);
+  it('scores a completed line on contact and reports the cleared row', () => {
+    const dropped = reduceGame(playingWith(oPieceAboveHole, holeForOPiece), hardDrop);
     const rowsDropped = TOTAL_ROWS - 2 - 5;
     expect(dropped.totalLinesCleared).toBe(1);
     expect(dropped.score).toBe(rowsDropped * 2 + 100);
-    expect(boardToRows(dropped.board).at(-1)).toBe('....OO....');
     expect(dropped.events).toContainEqual({
       type: GameEventType.LinesCleared,
       clearedRowIndexes: [TOTAL_ROWS - 1],
     });
   });
 
-  it('levels up every 10 lines', () => {
-    const game = {
-      ...playingWith({ ...groundedOPiece, position: { row: 5, column: 4 } }, holeForOPiece),
-      totalLinesCleared: 9,
+  it('keeps the full row on the board with no piece in play during the pause', () => {
+    const dropped = reduceGame(playingWith(oPieceAboveHole, holeForOPiece), hardDrop);
+    expect(dropped.lineClear).toEqual({
+      rowIndexes: [TOTAL_ROWS - 1],
+      elapsedMilliseconds: 0,
+      durationMilliseconds: lineClearDurationMilliseconds(1, 1),
+    });
+    expect(dropped.activePiece).toBeNull();
+    expect(boardToRows(dropped.board).at(-1)).toBe('TTTTOOTTTT');
+  });
+
+  it('collapses the rows and spawns the next piece once the pause is over', () => {
+    const dropped = reduceGame(playingWith(oPieceAboveHole, holeForOPiece), hardDrop);
+    const durationMilliseconds = lineClearDurationMilliseconds(1, 1);
+    const almostDone = reduceGame(dropped, tick(durationMilliseconds - 1));
+    expect(almostDone.lineClear?.elapsedMilliseconds).toBe(durationMilliseconds - 1);
+    expect(almostDone.activePiece).toBeNull();
+
+    const cleared = reduceGame(almostDone, tick(1));
+    expect(cleared.lineClear).toBeNull();
+    expect(boardToRows(cleared.board).at(-1)).toBe('....OO....');
+    expect(cleared.activePiece?.tetromino).toBe(dropped.upcomingPieces[0]);
+  });
+
+  it('times the pause by the lines cleared and the level they were cleared on', () => {
+    const fourRowsWithAWell = Array.from({ length: 4 }, () => '#########.');
+    const verticalI: ActivePiece = {
+      tetromino: Tetromino.I,
+      rotation: RotationState.Right,
+      position: { row: 5, column: 7 },
     };
+    const game = { ...playingWith(verticalI, fourRowsWithAWell), level: 10 };
+    const tetris = reduceGame(game, hardDrop);
+    expect(tetris.lineClear?.rowIndexes).toHaveLength(4);
+    expect(tetris.lineClear?.durationMilliseconds).toBe(lineClearDurationMilliseconds(4, 10));
+  });
+
+  it('ignores every input during the pause, and pausing the game stops it', () => {
+    const dropped = reduceGame(playingWith(oPieceAboveHole, holeForOPiece), hardDrop);
+    for (const action of [moveLeft, moveRight, rotateClockwise, hardDrop, hold, tick(0)]) {
+      expect(reduceGame(dropped, action)).toBe(dropped);
+    }
+    const paused = reduceGame(dropped, togglePause);
+    expect(reduceGame(paused, tick(1000))).toBe(paused);
+  });
+
+  it('levels up every 10 lines', () => {
+    const game = { ...playingWith(oPieceAboveHole, holeForOPiece), totalLinesCleared: 9 };
     const dropped = reduceGame(game, hardDrop);
     expect(dropped.level).toBe(2);
     expect(dropped.events).toContainEqual({ type: GameEventType.LevelUp, level: 2 });
+    expect(dropped.lineClear?.durationMilliseconds).toBe(lineClearDurationMilliseconds(1, 1));
+  });
+
+  it('ends the game when the piece after the pause cannot spawn', () => {
+    const blockedSpawnRows = [
+      '....##....',
+      ...Array.from({ length: TOTAL_ROWS - 3 }, () => '.'.repeat(10)),
+    ];
+    const board = boardFromRows([...blockedSpawnRows, ...holeForOPiece]);
+    const game = { ...playingWith(groundedOPiece), board };
+    const dropped = reduceGame(game, hardDrop);
+    expect(dropped.lineClear).not.toBeNull();
+    const over = tickThroughLineClear(dropped);
+    expect(over.status).toBe(GameStatus.GameOver);
+    expect(over.events).toContainEqual({ type: GameEventType.GameOver });
   });
 });
 

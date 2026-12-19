@@ -1,4 +1,10 @@
-import { clearCompletedLines, collides, createEmptyBoard, mergePiece } from '@/engine/board.ts';
+import {
+  collides,
+  createEmptyBoard,
+  findCompletedRows,
+  mergePiece,
+  removeRows,
+} from '@/engine/board.ts';
 import {
   DEFAULT_HANDLING,
   HARD_DROP_POINTS_PER_ROW,
@@ -13,6 +19,7 @@ import { createSevenBag, drawFromBag } from '@/engine/randomizer.ts';
 import {
   gravityIntervalMilliseconds,
   levelForTotalLines,
+  lineClearDurationMilliseconds,
   scoreForClearedLines,
 } from '@/engine/scoring.ts';
 import { isKicked, tryRotate } from '@/engine/superRotationSystem.ts';
@@ -24,6 +31,7 @@ import type {
   GameAction,
   GameEvent,
   GameState,
+  LineClear,
   RotationDirection,
   Tetromino,
 } from '@/engine/types.ts';
@@ -49,6 +57,7 @@ export const createGame = (seed: number): GameState => {
     status: GameStatus.Ready,
     board: createEmptyBoard(),
     activePiece: null,
+    lineClear: null,
     upcomingPieces,
     heldPiece: null,
     isHoldAvailable: true,
@@ -154,6 +163,9 @@ const setSoftDrop = (state: GameState, isActive: boolean): GameState => {
 };
 
 const tick = (state: GameState, elapsedMilliseconds: number): GameState => {
+  if (state.lineClear !== null && state.status === GameStatus.Playing && elapsedMilliseconds > 0) {
+    return advanceLineClear(state, state.lineClear, elapsedMilliseconds);
+  }
   const piece = getControllablePiece(state);
   if (piece === null || elapsedMilliseconds <= 0) {
     return state;
@@ -300,7 +312,9 @@ const trackLowestRow = (state: GameState): GameState => {
 };
 
 /**
- * Locks the active piece into the board, clears lines, scores them and spawns the next piece.
+ * Locks the active piece into the board and scores any lines it completes. Without full rows the
+ * next piece spawns at once; with them the line-clear pause starts, and the rows stay on the
+ * board until it ends.
  *
  * Ends the game on a guideline "lock out": the piece came to rest entirely in the hidden rows.
  *
@@ -323,7 +337,7 @@ const lockActivePiece = (state: GameState, events: readonly GameEvent[]): GameSt
     return endGame({ ...state, board: mergedBoard, activePiece: null }, lockEvents);
   }
 
-  const { board, clearedRowIndexes } = clearCompletedLines(mergedBoard);
+  const clearedRowIndexes = findCompletedRows(mergedBoard);
   const totalLinesCleared = state.totalLinesCleared + clearedRowIndexes.length;
   const level = levelForTotalLines(totalLinesCleared);
   if (clearedRowIndexes.length > 0) {
@@ -333,17 +347,46 @@ const lockActivePiece = (state: GameState, events: readonly GameEvent[]): GameSt
     lockEvents.push({ type: GameEventType.LevelUp, level });
   }
 
-  return spawnNextPiece(
-    {
+  const locked: GameState = {
+    ...state,
+    board: mergedBoard,
+    activePiece: null,
+    isHoldAvailable: true,
+    totalLinesCleared,
+    level,
+    score: state.score + scoreForClearedLines(clearedRowIndexes.length, state.level),
+  };
+  if (clearedRowIndexes.length === 0) {
+    return spawnNextPiece(locked, lockEvents);
+  }
+  const lineClear: LineClear = {
+    rowIndexes: clearedRowIndexes,
+    elapsedMilliseconds: 0,
+    durationMilliseconds: lineClearDurationMilliseconds(clearedRowIndexes.length, state.level),
+  };
+  return { ...locked, lineClear, events: lockEvents };
+};
+
+/**
+ * Runs the line-clear pause. Once it is over the full rows collapse and the next piece spawns;
+ * time left over from the tick is not carried into the new piece.
+ */
+const advanceLineClear = (
+  state: GameState,
+  lineClear: LineClear,
+  elapsedMilliseconds: number,
+): GameState => {
+  const clearElapsedMilliseconds = lineClear.elapsedMilliseconds + elapsedMilliseconds;
+  if (clearElapsedMilliseconds < lineClear.durationMilliseconds) {
+    return {
       ...state,
-      board,
-      activePiece: null,
-      isHoldAvailable: true,
-      totalLinesCleared,
-      level,
-      score: state.score + scoreForClearedLines(clearedRowIndexes.length, state.level),
-    },
-    lockEvents,
+      lineClear: { ...lineClear, elapsedMilliseconds: clearElapsedMilliseconds },
+      events: NO_EVENTS,
+    };
+  }
+  return spawnNextPiece(
+    { ...state, board: removeRows(state.board, lineClear.rowIndexes), lineClear: null },
+    NO_EVENTS,
   );
 };
 
