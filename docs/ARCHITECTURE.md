@@ -24,7 +24,7 @@ For a visual version with a full block diagram, open [architecture.html](archite
 - **runtime/**: `GameController` runs the `requestAnimationFrame` loop, clamps frame time, pauses when the tab is hidden, and is an external store (`subscribe` / `getSnapshot`).
 - **input/**: `KeyboardInputSource` and `TouchInputSource` both implement `InputSource` and emit the same `InputIntent`s. Both are always attached; device sniffing is unreliable (touchscreen laptops, tablets with keyboards). `matchMedia('(pointer: coarse)')` is used only to choose which controls hint to show.
 - **graphics/**: the palette and every sprite as pure data (see [Pixel art](#pixel-art)).
-- **render/**: `PixelArtRenderer` implements `Renderer` and draws the board from sprites with Canvas 2D: about 250 `drawImage` calls a frame, well under a millisecond. `installTheme` publishes the palette and the screen's sprites as CSS custom properties for the React layer.
+- **render/**: `PixelArtRenderer` implements `Renderer` and draws the board from sprites with Canvas 2D: about 250 `drawImage` calls a frame, well under a millisecond. It also plays the line-clear effects in `render/effects/` (see [Line-clear effects](#line-clear-effects)). `installTheme` publishes the palette and the screen's sprites as CSS custom properties for the React layer.
 - **React** renders only the HUD and overlays, re-rendering when a selected value (score, level, status) actually changes, not 60 times a second.
 
 ## Decisions
@@ -62,7 +62,19 @@ The look is NES-era 8-bit art: chunky pixels, dark outlines and a single shine, 
 - **The HUD is DOM**, framed with the same sprites through CSS `border-image` and `image-rendering: pixelated`, in Press Start 2P (OFL-licensed, self-hosted through `@fontsource`). Font sizes stay multiples of 8px, the font's pixel grid.
 - **Layout follows the Guideline**: Hold top-left of the board, Next on the right with the soonest piece first. Preview pieces sit centred in a fixed 4 × 2 cell slot, so every piece gets the same room. Wide screens show the five next pieces with the first at full size and the rest at half. Phones fold the same arrangement onto one side: a phone's board is limited by the screen's width, so bars above or below it end up as thin strips. Instead the board takes most of the width and a narrow column beside it holds Hold, Next, the scores (NES-sized 8px numbers) and a square pause button. The column runs exactly from the board's top edge to its bottom edge; its panels stretch and spread their contents out rather than scaling the art, which would blur it. Screens on their side below desktop width get the desktop arrangement without the title and controls, both columns starting level with the board's top. Panels come in two sizes, one or two screen pixels per art pixel: the desktop's large panels also appear on screens on their side that are at least 560px tall, where they fit.
 - **The controls legend is drawn as key caps.** `KEY_CAP` in `src/graphics/sprites/keys.ts` is one small sprite cut with uneven slices (a deeper bottom for the key's front wall), published with its slice as `--key-cap-slice`, so `border-image` stretches it to any key width, from a letter to the space bar. Arrow keys use arrow sprites; the space bar's name is faint grey because real space bars carry no legend. A test checks the legend against the real key bindings.
+- **The settings window** (the wrench beside the pause button) is a native `<dialog>` drawn with the same panel frame, heading, font and buttons as the HUD; its switches are sprites too (`TOGGLE_ON` / `TOGGLE_OFF`). Opening it pauses the game, and closing it leaves the game paused. Key presses inside it stop at the dialog, so Esc closes the window without also resuming play.
 - **PixiJS was not needed.** Canvas 2D draws a frame in well under a millisecond, so a WebGL renderer would add weight without a visible gain.
+
+### Line-clear effects
+
+Clears are meant to feel heavy, borrowing hit-stop from action games: on contact everything freezes for a moment while the board shakes, then the effect follows through. A freeze on every hit turns into stutter if it is long, so its length grows with the size of the clear and shrinks at higher levels (see [Rules](#rules)).
+
+- **The pause is a game rule, the look is not.** The engine holds the full rows on the board for the line-clear pause (`GameState.lineClear`); the renderer decides what they look like meanwhile. Settings never change the timing.
+- **Effects are pure functions returning draw commands** (`LineClearEffect` in `render/effects/`): given the moment of a clear (`LineClearScene`: the rows, the power, the progress through the pause, a seed), an effect returns sprites and rectangles in well coordinates, and `drawCommands` puts them on the canvas. Effects are unit-tested without a canvas, and fades use a 4×4 ordered dither instead of transparency, in keeping with the art.
+- **Nothing outlasts the pause.** Every effect works in progress (0 to 1), not milliseconds, so it shortens with the pause, and it draws nothing from 90% on; a test holds every effect to this. Only one clear can exist at a time, so effects never overlap.
+- **Three phases.** Impact (0–30%): the hit-stop, the contact frame held while the board shakes sideways with a dying amplitude. Follow-through (30–90%): the effect plays out and fades. Settle (90–100%): the rows above slide down into the gap, ending exactly where the engine puts them.
+- **Power is the number of lines.** It scales each effect's size and particle count, the shake (none for singles and doubles, 1 then 2 art pixels) and adds a two-frame white flash of the whole well for a Tetris.
+- **A random pool.** Each clear picks one of eight effects from its seed: katana slash, dust, light burst, centre wipe, shatter, smoke puff, orb burst and flame burst. The Simple setting, the default for players who prefer reduced motion, always plays a quiet dither fade with no shake or flash. The dev server shows every effect at every power and level at `?effects`, with slow motion, and can freeze one frame for screenshots.
 
 ### Rules
 
@@ -70,6 +82,7 @@ The look is NES-era 8-bit art: chunky pixels, dark outlines and a single shine, 
 - **Super Rotation System (SRS)** with the standard JLSTZ and I wall-kick tables.
 - **Lock delay** 500 ms with up to 15 move/rotate resets (the Guideline's "extended placement").
 - **Hold**: one slot. Holding sets the falling piece aside and brings back the held one (or the next piece, the first time) at the top in spawn orientation. Allowed once per piece, until it locks; the Hold box greys out meanwhile. A held piece that cannot spawn is a block out.
+- **Line-clear pause**: full rows stay on the board for (120 + 70 × lines) × max(0.6, 1 − 0.025 × (level − 1)) ms before they collapse and the next piece spawns: 190 ms for a single and 400 ms for a Tetris at level 1, down to 114 and 240 ms from level 17. Points, lines and level count on contact. Moves, rotations, drops and holds are ignored meanwhile; a held direction keeps its auto-shift charge, so it carries into the next piece.
 - **Scoring**: 100 / 300 / 500 / 800 × level for 1–4 lines; soft drop +1 per row, hard drop +2 per row; level up every 10 lines; Guideline gravity curve.
 
 ### Handling (held keys)

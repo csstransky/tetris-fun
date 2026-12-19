@@ -435,8 +435,8 @@
               <span class="chip" style="--c: var(--render)">render</span>
               <p>
                 <code>onFrame</code> hands the state to <code>PixelArtRenderer</code>, which draws
-                the board, ghost and falling piece from sprites, or skips the frame if the object is
-                unchanged.
+                the board, ghost and falling piece from sprites, plays the line-clear effects during
+                the line-clear pause, or skips the frame if the object is unchanged.
               </p>
             </li>
             <li>
@@ -743,7 +743,7 @@
             layer: 'render',
             folder: 'src/render',
             title: 'PixelArtRenderer',
-            sub: 'sprites, ghost, frame',
+            sub: 'sprites, ghost, line clears',
           },
           react: {
             col: 2,
