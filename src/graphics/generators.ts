@@ -30,7 +30,7 @@ const wrappedDistance = (from: number, to: number, width: number): number => {
  *
  * @returns A number from 0 (inclusive) to 1 (exclusive).
  */
-const noise = (first: number, second: number): number => {
+export const noise = (first: number, second: number): number => {
   let hash = Math.imul(first, 374761393) + Math.imul(second, 668265263);
   hash = Math.imul(hash ^ (hash >>> 13), 1274126177);
   return ((hash ^ (hash >>> 16)) >>> 0) / 4294967296;

@@ -67,3 +67,27 @@ export const UI_COLORS = {
   keyLegend: '#10122a',
   keyLegendFaint: '#7a80a0',
 } as const;
+
+/**
+ * Colours of the line-clear effects, taken from the piece ramps and the screen colours so they
+ * belong to the same palette.
+ */
+export const EFFECT_COLORS = {
+  /** Pure white: the flash, the heart of a slash and the core of a burst of light. */
+  core: '#ffffff',
+  /** The pale halo around white light. */
+  glow: TETROMINO_RAMPS.I.light,
+  /** The cold edge of a slash or an orb. */
+  edge: TETROMINO_RAMPS.I.shadow,
+
+  smokeLight: UI_COLORS.panelLine,
+  smokeMid: UI_COLORS.textDim,
+  smokeShade: UI_COLORS.panelLineShadow,
+  smokeOutline: UI_COLORS.wellMark,
+
+  flameCore: TETROMINO_RAMPS.O.shine,
+  flameLight: TETROMINO_RAMPS.O.light,
+  flameBase: TETROMINO_RAMPS.O.base,
+  flameShadow: TETROMINO_RAMPS.Z.base,
+  flameOutline: TETROMINO_RAMPS.Z.outline,
+} as const;
