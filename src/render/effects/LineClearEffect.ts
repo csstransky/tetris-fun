@@ -93,7 +93,7 @@ export const commandBounds = (command: DrawCommand): PixelRectangle => {
         height: command.source?.height ?? command.sprite.height,
       };
     case 'rectangle':
-      return command;
+      return { x: command.x, y: command.y, width: command.width, height: command.height };
   }
 };
 
@@ -105,8 +105,40 @@ export const isInsideWell = (command: DrawCommand): boolean => {
 };
 
 /**
- * Drops commands that would stray outside the well or draw nothing, so particles near a wall
- * vanish rather than paint over the frame.
+ * Crops a command to the well, keeping the part of a sprite or rectangle that is inside it.
+ *
+ * @returns The cropped command, or `null` when nothing of it is inside the well or it draws
+ *   nothing.
+ */
+const cropToWell = (command: DrawCommand): DrawCommand | null => {
+  const bounds = commandBounds(command);
+  const left = Math.max(bounds.x, 0);
+  const top = Math.max(bounds.y, 0);
+  const right = Math.min(bounds.x + bounds.width, WELL_WIDTH);
+  const bottom = Math.min(bounds.y + bounds.height, WELL_HEIGHT);
+  if (right <= left || bottom <= top || (command.coverage ?? 1) <= 0) {
+    return null;
+  }
+  const cropped = { x: left, y: top, width: right - left, height: bottom - top };
+  switch (command.kind) {
+    case 'sprite': {
+      const sourceX = (command.source?.x ?? 0) + left - bounds.x;
+      const sourceY = (command.source?.y ?? 0) + top - bounds.y;
+      return {
+        ...command,
+        x: left,
+        y: top,
+        source: { x: sourceX, y: sourceY, width: cropped.width, height: cropped.height },
+      };
+    }
+    case 'rectangle':
+      return { ...command, ...cropped };
+  }
+};
+
+/**
+ * Crops commands to the well and drops those that fall entirely outside it or draw nothing, so
+ * nothing paints over the frame and parts leaving the well slide out of view rather than pop.
  */
 export const keepInsideWell = (commands: readonly DrawCommand[]): readonly DrawCommand[] =>
-  commands.filter(isInsideWell);
+  commands.map(cropToWell).filter((command): command is DrawCommand => command !== null);
