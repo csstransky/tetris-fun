@@ -42,7 +42,7 @@ const toKebabCase = (name: string): string =>
 
 /**
  * Publishes the palette and sprites as CSS custom properties on `root`, so stylesheets share one
- * source of colour with the canvas: `--color-text-dim` for `UI_COLORS.textDim`, `--sprite-panel`
+ * source of color with the canvas: `--color-text-dim` for `UI_COLORS.textDim`, `--sprite-panel`
  * (a `url(...)`) for the panel frame, `--key-cap-slice` for cutting the key cap, plus
  * `--sprite-landscape` and `--color-sky` for the page background. Call once, before the first
  * render.

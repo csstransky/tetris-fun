@@ -29,7 +29,7 @@ interface KeycapProps {
 /**
  * One keyboard key drawn as a pixel-art key cap, with its legend: an arrow sprite for the arrow
  * keys, text for the rest. The space bar is long and, like a real one, carries no printed legend,
- * so its name is written in faint grey.
+ * so its name is written in faint gray.
  */
 export const Keycap = ({ code }: KeycapProps) => {
   const arrow = ARROW_KEYS[code];

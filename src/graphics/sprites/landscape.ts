@@ -4,7 +4,7 @@ import { defineSprite } from '@/graphics/Sprite.ts';
 import type { Sprite } from '@/graphics/Sprite.ts';
 
 /**
- * Colours of the daytime forest behind the game, taken mostly from the NES palette.
+ * Colors of the daytime forest behind the game, taken mostly from the NES palette.
  */
 export const LANDSCAPE_COLORS = {
   sky: '#3cbcfc',
@@ -183,7 +183,7 @@ const placed = (sprite: Sprite | undefined, column: number, row: number): Landsc
   return { sprite, column, row, repeat: false };
 };
 
-/** The landscape's layers, back to front. The sky behind them is one flat colour. */
+/** The landscape's layers, back to front. The sky behind them is one flat color. */
 export const LANDSCAPE_LAYERS: readonly LandscapeLayer[] = [
   { sprite: CLOUDS, column: 0, row: 4, repeat: true },
   { sprite: MOUNTAINS, column: 0, row: 60, repeat: false },

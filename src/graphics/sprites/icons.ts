@@ -25,7 +25,7 @@ export const WRENCH_ICON = defineSprite(
 );
 
 /**
- * Switch colours: `K` outline, `D` the unlit track, `G` / `H` the lit track and its shadow, and
+ * Switch colors: `K` outline, `D` the unlit track, `G` / `H` the lit track and its shadow, and
  * `W` / `M` the knob and its shadow.
  */
 const SWITCH = {

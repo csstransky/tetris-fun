@@ -10,14 +10,14 @@ import type {
 } from '@/render/effects/LineClearEffect.ts';
 import { easeOut } from '@/render/effects/parts.ts';
 
-/** One ring of orbs flying out from the centre of the clear. */
+/** One ring of orbs flying out from the center of the clear. */
 interface Ring {
   readonly orbCount: number;
   /** Turns the ring so staggered rings fill each other's gaps, in fractions of a turn. */
   readonly turn: number;
   /** Share of the follow-through before this ring sets off. */
   readonly delay: number;
-  /** Where the ring starts, out from the centre, in art pixels. */
+  /** Where the ring starts, out from the center, in art pixels. */
   readonly start: number;
   /** How far the ring travels from its start, in art pixels. */
   readonly reach: number;
@@ -37,7 +37,7 @@ const ringsFor = (scene: LineClearScene): readonly Ring[] => {
 
 /**
  * The robot's last stand: the rows flash white and vanish at the contact, and rings of glowing
- * orbs burst out from the centre of the clear, pulsing as they fly until they reach the walls or
+ * orbs burst out from the center of the clear, pulsing as they fly until they reach the walls or
  * fade. Bigger clears send more rings.
  */
 export const orbBurst: LineClearEffect = {
@@ -66,7 +66,7 @@ export const orbBurst: LineClearEffect = {
 
     const top = scene.rows[0]?.y ?? 0;
     const bottom = (scene.rows.at(-1)?.y ?? 0) + BLOCK_SIZE;
-    const centre = { x: WELL_WIDTH / 2, y: (top + bottom) / 2 };
+    const center = { x: WELL_WIDTH / 2, y: (top + bottom) / 2 };
     for (const ring of ringsFor(scene)) {
       const flight = (followThrough - ring.delay) / (1 - ring.delay);
       if (flight <= 0) {
@@ -83,8 +83,8 @@ export const orbBurst: LineClearEffect = {
         commands.push({
           kind: 'sprite',
           sprite,
-          x: Math.round(centre.x + Math.cos(angle) * distance - sprite.width / 2),
-          y: Math.round(centre.y + Math.sin(angle) * distance - sprite.height / 2),
+          x: Math.round(center.x + Math.cos(angle) * distance - sprite.width / 2),
+          y: Math.round(center.y + Math.sin(angle) * distance - sprite.height / 2),
           coverage,
         });
       }

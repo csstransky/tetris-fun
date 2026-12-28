@@ -136,7 +136,7 @@ export const getPieceCells = (piece: ActivePiece): readonly Position[] => {
 };
 
 /**
- * @returns The piece in spawn orientation, centred (rounding left) with its bounding box at
+ * @returns The piece in spawn orientation, centered (rounding left) with its bounding box at
  *   `SPAWN_ROW`. It may overlap the stack; the caller checks for block out.
  */
 export const createSpawnPiece = (tetromino: Tetromino): ActivePiece => {

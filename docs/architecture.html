@@ -15,7 +15,7 @@
       rel="stylesheet"
     />
     <style>
-      /* Standalone architecture overview. Open this file in a browser. Colours follow the tetromino palette, one per source folder. */
+      /* Standalone architecture overview. Open this file in a browser. Colors follow the tetromino palette, one per source folder. */
       :root {
         color-scheme: light dark;
         --bg: light-dark(#ffffff, #0b0d17);
@@ -383,10 +383,10 @@
         <h1>Tetris Fun architecture</h1>
         <p class="lead">
           <strong>A pure, deterministic game engine sits at the core.</strong> Thin adapters around
-          it handle time, input, drawing and React. Every block below is coloured by the folder its
+          it handle time, input, drawing and React. Every block below is colored by the folder its
           code lives in.
         </p>
-        <div class="legend" aria-label="Colour key">
+        <div class="legend" aria-label="Color key">
           <span style="color: var(--input)"><i></i>src/input</span>
           <span style="color: var(--runtime)"><i></i>src/runtime</span>
           <span style="color: var(--engine)"><i></i>src/engine</span>
@@ -860,10 +860,10 @@
 
           for (const [key, n] of Object.entries(nodes)) {
             const r = b[key];
-            const colour = `var(--${n.layer})`;
-            out += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="10" style="fill:color-mix(in srgb, ${colour} ${n.main ? 18 : 11}%, var(--bg));stroke:${colour};stroke-width:${n.main ? 2.6 : 1.6}${n.dashed ? ';stroke-dasharray:6 5' : ''}"/>`;
+            const color = `var(--${n.layer})`;
+            out += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="10" style="fill:color-mix(in srgb, ${color} ${n.main ? 18 : 11}%, var(--bg));stroke:${color};stroke-width:${n.main ? 2.6 : 1.6}${n.dashed ? ';stroke-dasharray:6 5' : ''}"/>`;
             const top = n.main ? r.y + 28 : r.y + 21;
-            out += `<text class="nf" x="${r.x + 12}" y="${top}" style="fill:${colour}">${escape(n.folder)}</text>`;
+            out += `<text class="nf" x="${r.x + 12}" y="${top}" style="fill:${color}">${escape(n.folder)}</text>`;
             out += `<text class="nt" x="${r.x + 12}" y="${top + 20}"${n.main ? ' style="font-size:17px"' : ''}>${escape(n.title)}</text>`;
             out += `<text class="ns" x="${r.x + 12}" y="${top + 38}">${escape(n.sub)}</text>`;
             if (n.sub2)

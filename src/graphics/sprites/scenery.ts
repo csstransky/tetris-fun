@@ -1,5 +1,5 @@
 import { UI_COLORS } from '@/graphics/palette.ts';
-import { defineBevelledNineSlice, defineSprite } from '@/graphics/Sprite.ts';
+import { defineBeveledNineSlice, defineSprite } from '@/graphics/Sprite.ts';
 
 /**
  * One empty board cell. Small marks sit where four cells meet, a softer guide than grid lines,
@@ -32,7 +32,7 @@ export const WELL_TILE = defineSprite(
  * The metal frame around the board, with a gold trim on the inside edge. Its middle is
  * see-through; the board is drawn there.
  */
-export const BOARD_FRAME = defineBevelledNineSlice(
+export const BOARD_FRAME = defineBeveledNineSlice(
   'frame.board',
   { lit: 'KHMMMDgK', shaded: 'KDDDDMGK', center: '.' },
   {
@@ -46,7 +46,7 @@ export const BOARD_FRAME = defineBevelledNineSlice(
 );
 
 /** The black, white-edged box behind HUD readouts and the next-piece queue. */
-export const PANEL_FRAME = defineBevelledNineSlice(
+export const PANEL_FRAME = defineBeveledNineSlice(
   'frame.panel',
   { lit: 'KWWKFFFF', shaded: 'KGGKFFFF', center: 'F' },
   {
@@ -58,7 +58,7 @@ export const PANEL_FRAME = defineBevelledNineSlice(
 );
 
 /** A raised gold button. */
-export const BUTTON_FRAME = defineBevelledNineSlice(
+export const BUTTON_FRAME = defineBeveledNineSlice(
   'frame.button',
   { lit: 'KLLBBBBB', shaded: 'KSSBBBBB', center: 'B' },
   {

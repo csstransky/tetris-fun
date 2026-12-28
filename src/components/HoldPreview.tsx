@@ -10,7 +10,7 @@ interface HoldPreviewProps {
 }
 
 /**
- * The held piece, greyed out while it can't be swapped back in. The whole panel is a button, so
+ * The held piece, grayed out while it can't be swapped back in. The whole panel is a button, so
  * touch players can tap it to hold; it stays out of the tab order because keyboard players have
  * their own hold keys.
  */

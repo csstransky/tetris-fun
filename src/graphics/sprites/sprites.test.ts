@@ -66,7 +66,7 @@ describe('effect sprites', () => {
     }
   });
 
-  it.each(Object.values(Tetromino))('colours the %s gem with its ramp', (tetromino) => {
+  it.each(Object.values(Tetromino))('colors the %s gem with its ramp', (tetromino) => {
     expect(Object.values(GEM_SPRITES[tetromino].colors)).toContain(TETROMINO_RAMPS[tetromino].base);
   });
 
@@ -100,7 +100,7 @@ describe('landscape', () => {
 });
 
 describe('palette', () => {
-  it('writes every colour as a six-digit lowercase hex code', () => {
+  it('writes every color as a six-digit lowercase hex code', () => {
     const rampColors = Object.values(TETROMINO_RAMPS).flatMap((ramp) => [
       ramp.outline,
       ramp.shadow,

@@ -3,7 +3,7 @@ import { EFFECT_COLORS, TETROMINO_RAMPS, rampColors } from '@/graphics/palette.t
 import { defineSprite } from '@/graphics/Sprite.ts';
 import type { Sprite } from '@/graphics/Sprite.ts';
 
-/** Smoke greys: `W` lit side, `L` light, `S` shade and `K` outline. */
+/** Smoke grays: `W` lit side, `L` light, `S` shade and `K` outline. */
 const SMOKE = {
   W: EFFECT_COLORS.smokeLight,
   L: EFFECT_COLORS.smokeMid,
@@ -239,7 +239,7 @@ export const SPARKLE_FRAMES: readonly Sprite[] = [
   ),
 ];
 
-/** A cut gem, written with a ramp's letters (`K S B L W`) so it takes each piece's colour. */
+/** A cut gem, written with a ramp's letters (`K S B L W`) so it takes each piece's color. */
 const GEM_ROWS = ['..KKK..', '.KWLBK.', 'KWLLBSK', 'KLLBBSK', '.KLBSK.', '..KSK..', '...K...'];
 
 const defineGem = (tetromino: Tetromino): Sprite =>

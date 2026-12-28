@@ -10,7 +10,7 @@ interface PieceSlotProps {
 }
 
 /**
- * A tetromino in spawn orientation, centred in a fixed box four cells wide and two tall, so every
+ * A tetromino in spawn orientation, centered in a fixed box four cells wide and two tall, so every
  * piece takes the same room and sits evenly in its panel. Cells are `--preview-cell-size` square.
  */
 export const PieceSlot = ({ tetromino }: PieceSlotProps) => {

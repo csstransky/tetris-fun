@@ -104,12 +104,12 @@ describe('defineCloudLayer', () => {
     expect(shape.map((row) => row.charAt(1))).toEqual(shape.map((row) => row.charAt(23)));
   });
 
-  it('rims the underside of a bank with the pale colour', () => {
+  it('rims the underside of a bank with the pale color', () => {
     expect(clouds.rows[4]?.charAt(0)).toBe('S');
     expect(clouds.rows[1]?.charAt(0)).toBe('W');
   });
 
-  it('draws wisps entirely in the pale colour', () => {
+  it('draws wisps entirely in the pale color', () => {
     expect(clouds.rows[6]?.slice(9, 16)).toBe('SSSSSSS');
   });
 });

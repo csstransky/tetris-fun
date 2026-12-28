@@ -18,7 +18,7 @@ interface SwitchProps {
   readonly onChange: (isOn: boolean) => void;
 }
 
-/** A labelled pixel switch. */
+/** A labeled pixel switch. */
 const Switch = ({ label, isOn, onText, offText, onChange }: SwitchProps) => (
   <li className={styles.setting}>
     <span className={styles.label}>{label}</span>

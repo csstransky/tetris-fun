@@ -20,8 +20,8 @@ The Tetris Guideline defaults, with WASD and Q as alternates. Touch follows the 
 | Move left / right        | ← → / A D     | Drag sideways                        |
 | Soft drop                | ↓ / S         | Drag down, or hold a finger still    |
 | Hard drop                | Space         | Flick down                           |
-| Rotate clockwise         | ↑ X / W       | Tap right of the board's centre line |
-| Rotate counter-clockwise | Z / Q         | Tap left of the board's centre line  |
+| Rotate clockwise         | ↑ X / W       | Tap right of the board's center line |
+| Rotate counter-clockwise | Z / Q         | Tap left of the board's center line  |
 | Hold                     | C / Shift     | Flick up, or tap the Hold box        |
 | Pause                    | Esc / P       | Pause button                         |
 | Settings                 | Wrench button | Wrench button                        |

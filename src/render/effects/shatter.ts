@@ -13,7 +13,7 @@ const GRAVITY = 36;
 
 /**
  * Breaking blocks: a white crack of light at the contact, then each block bursts into quarters
- * thrown up and out from its centre, harder for bigger clears. They fade out before they land.
+ * thrown up and out from its center, harder for bigger clears. They fade out before they land.
  */
 export const shatter: LineClearEffect = {
   id: 'shatter',

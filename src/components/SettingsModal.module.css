@@ -1,6 +1,6 @@
 /*
  * The settings window wears the game's own panel frame (PixelFrame.module.css) and type: Press
- * Start 2P at multiples of 8px, palette colours only.
+ * Start 2P at multiples of 8px, palette colors only.
  */
 .dialog {
   max-width: calc(100vw - 32px);

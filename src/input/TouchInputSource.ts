@@ -17,7 +17,7 @@ export interface Area {
 
 /** Where the board is on screen, measured when each finger lands. */
 export interface BoardMeasurement {
-  /** The board's rectangle. A tap rotates clockwise right of its centre line. */
+  /** The board's rectangle. A tap rotates clockwise right of its center line. */
   readonly bounds: Area;
   /** How wide one board column is, so a dragged piece follows the finger. */
   readonly columnWidthPixels: number;
@@ -62,12 +62,12 @@ export interface TouchGesture {
 /**
  * Tracks one finger, following the swipe controls of the official Tetris mobile app.
  *
- * - **Drag sideways** to move: one column per column width travelled, so the piece follows the
+ * - **Drag sideways** to move: one column per column width traveled, so the piece follows the
  *   finger.
  * - **Drag down** and keep the finger at least one column below where it landed to soft drop, or
  *   **hold the finger still** to soft drop until it lifts.
  * - **Flick down** to hard drop, **flick up** to hold.
- * - **Tap** right of the board's centre to rotate clockwise, left of it to rotate
+ * - **Tap** right of the board's center to rotate clockwise, left of it to rotate
  *   counter-clockwise.
  */
 export const createTouchGesture = (
@@ -161,10 +161,10 @@ export const createTouchGesture = (
       }
       const heldMilliseconds = timeMilliseconds - startTimeMilliseconds;
       if (hasStayedStill && heldMilliseconds < TAP_MAXIMUM_DURATION_MILLISECONDS) {
-        const isRightOfCentre = start.x >= bounds.left + bounds.width / 2;
+        const isRightOfCenter = start.x >= bounds.left + bounds.width / 2;
         return [
           ...intents,
-          isRightOfCentre ? InputIntent.RotateClockwise : InputIntent.RotateCounterClockwise,
+          isRightOfCenter ? InputIntent.RotateClockwise : InputIntent.RotateCounterClockwise,
         ];
       }
       return intents;

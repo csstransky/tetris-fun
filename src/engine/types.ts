@@ -163,7 +163,7 @@ export interface GameState {
   readonly level: number;
   readonly totalLinesCleared: number;
   readonly isSoftDropActive: boolean;
-  /** Time accumulated towards the next gravity step. */
+  /** Time accumulated toward the next gravity step. */
   readonly gravityElapsedMilliseconds: number;
   /** Time the active piece has spent resting on the stack or floor. */
   readonly lockDelayElapsedMilliseconds: number;

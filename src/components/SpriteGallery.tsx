@@ -69,7 +69,7 @@ const Swatch = ({ name, color }: { readonly name: string; readonly color: string
 );
 
 /**
- * Every sprite enlarged and labelled with its name, plus the palette, so art can be reviewed and
+ * Every sprite enlarged and labeled with its name, plus the palette, so art can be reviewed and
  * discussed by name. Development only: open the dev server with `?sprites`.
  */
 export const SpriteGallery = () => (
@@ -120,7 +120,7 @@ export const SpriteGallery = () => (
     </section>
 
     <section>
-      <h2 className={styles.heading}>Landscape colours</h2>
+      <h2 className={styles.heading}>Landscape colors</h2>
       <ul className={styles.grid}>
         {Object.entries(LANDSCAPE_COLORS).map(([name, color]) => (
           <Swatch key={name} name={name} color={color} />
@@ -129,7 +129,7 @@ export const SpriteGallery = () => (
     </section>
 
     <section>
-      <h2 className={styles.heading}>Effect colours</h2>
+      <h2 className={styles.heading}>Effect colors</h2>
       <ul className={styles.grid}>
         {Object.entries(EFFECT_COLORS).map(([name, color]) => (
           <Swatch key={name} name={name} color={color} />
@@ -138,7 +138,7 @@ export const SpriteGallery = () => (
     </section>
 
     <section>
-      <h2 className={styles.heading}>Screen colours</h2>
+      <h2 className={styles.heading}>Screen colors</h2>
       <ul className={styles.grid}>
         {Object.entries(UI_COLORS).map(([name, color]) => (
           <Swatch key={name} name={name} color={color} />

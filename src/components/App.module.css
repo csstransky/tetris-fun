@@ -3,14 +3,14 @@
  * screen's width, so bars above or below it end up as thin strips; instead the board takes most
  * of the width and one narrow column beside it holds the held piece, the next pieces, the scores
  * and a square cell for the pause and settings buttons. The board's grid column is exactly as
- * wide as the board, so the two sit side by side and are centred together on the page. The column
+ * wide as the board, so the two sit side by side and are centered together on the page. The column
  * runs exactly from the board's top edge to its bottom edge; the panels stretch to share equally
  * whatever height their contents and the buttons leave. The header and sidebar step aside
  * (`display: contents`) so their panels sit directly in this grid.
  *
  * CSS can't measure the board, but its height follows from the page: the renderer makes it as
  * large as fits, keeping its 176 × 336 art-pixel shape, so it is the smaller of the height
- * available and what the width beside the side columns allows. The board is centred in that
+ * available and what the width beside the side columns allows. The board is centered in that
  * height, so the column starts and ends the same margin away from the page's edges.
  *
  * Panels come in two sizes. Small panels draw the art at one screen pixel per art pixel; large
@@ -148,7 +148,7 @@
 
 /*
  * Wide screens: scores left of the board, what comes next on its right. The side columns always
- * fit their panels and share the leftover space equally, keeping the board centred; the board
+ * fit their panels and share the leftover space equally, keeping the board centered; the board
  * column gives way first when the window narrows.
  */
 @media (min-width: 800px) {

@@ -1,7 +1,7 @@
 /** The character that marks a transparent pixel in every sprite. */
 export const TRANSPARENT_PIXEL = '.';
 
-/** Maps each pixel character of a sprite to a CSS hex colour. */
+/** Maps each pixel character of a sprite to a CSS hex color. */
 export type SpriteColors = Readonly<Record<string, string>>;
 
 /**
@@ -18,7 +18,7 @@ export interface Sprite {
 }
 
 /**
- * A sprite drawn as a 3×3 grid: the corners are drawn once and the edges and centre repeat to
+ * A sprite drawn as a 3×3 grid: the corners are drawn once and the edges and center repeat to
  * fill any size that is a multiple of `slice`.
  */
 export interface NineSliceSprite extends Sprite {
@@ -29,7 +29,7 @@ export interface NineSliceSprite extends Sprite {
 /**
  * Builds a sprite from rows of pixel characters.
  *
- * @throws Error when the sprite is empty, its rows differ in width, or a character has no colour.
+ * @throws Error when the sprite is empty, its rows differ in width, or a character has no color.
  * @example
  * const dot = defineSprite('dot', ['.X.', 'XXX', '.X.'], { X: '#ffffff' });
  */
@@ -50,9 +50,7 @@ export const defineSprite = (
     }
     for (const character of row) {
       if (character !== TRANSPARENT_PIXEL && !Object.hasOwn(colors, character)) {
-        throw new Error(
-          `Sprite "${name}" row ${rowIndex} uses "${character}", which has no colour`,
-        );
+        throw new Error(`Sprite "${name}" row ${rowIndex} uses "${character}", which has no color`);
       }
     }
   });
@@ -62,7 +60,7 @@ export const defineSprite = (
 /**
  * Calls `paint` once for every opaque pixel of `sprite`, in reading order.
  *
- * @param paint - Receives the pixel's column, row and CSS colour.
+ * @param paint - Receives the pixel's column, row and CSS color.
  */
 export const forEachOpaquePixel = (
   sprite: Sprite,
@@ -78,7 +76,7 @@ export const forEachOpaquePixel = (
   });
 };
 
-/** Colours, from the outside in, for each ring of a {@link defineBevelledNineSlice} frame. */
+/** Colors, from the outside in, for each ring of a {@link defineBeveledNineSlice} frame. */
 export interface BevelBands {
   /** Used on the top and left sides, which face the light. One character per ring. */
   readonly lit: string;
@@ -89,15 +87,15 @@ export interface BevelBands {
 }
 
 /**
- * Builds a square nine-slice frame from rings of colour, so a frame's look is a few characters
+ * Builds a square nine-slice frame from rings of color, so a frame's look is a few characters
  * instead of hundreds. The top-left half of each ring uses `bands.lit`, the bottom-right half
  * `bands.shaded`, and the four outermost corner pixels are cut away for a rounded look.
  *
- * @throws Error when `lit` and `shaded` differ in length, or any character has no colour.
+ * @throws Error when `lit` and `shaded` differ in length, or any character has no color.
  * @example
- * defineBevelledNineSlice('panel', { lit: 'KW', shaded: 'KG', center: 'F' }, colors);
+ * defineBeveledNineSlice('panel', { lit: 'KW', shaded: 'KG', center: 'F' }, colors);
  */
-export const defineBevelledNineSlice = (
+export const defineBeveledNineSlice = (
   name: string,
   bands: BevelBands,
   colors: SpriteColors,

@@ -30,11 +30,11 @@ Run `npm run check` before every commit.
 components → hooks → runtime / input / render → graphics → engine
 ```
 
-- `src/engine/` is **pure TypeScript game logic**. No React, no DOM, no `Date`/`performance`/`Math.random`, no imports from outside `engine/`. Time arrives through the `Tick` action and randomness through an injected seeded generator, so every behaviour is deterministic and unit-testable.
+- `src/engine/` is **pure TypeScript game logic**. No React, no DOM, no `Date`/`performance`/`Math.random`, no imports from outside `engine/`. Time arrives through the `Tick` action and randomness through an injected seeded generator, so every behavior is deterministic and unit-testable.
 - `src/runtime/` owns the game loop (`requestAnimationFrame`) and exposes the engine state as an external store.
 - `src/input/` translates devices into `InputIntent`s. **Every input device must implement the `InputSource` interface** in `src/input/InputSource.ts`; the rest of the app only knows about `InputSource`.
 - `src/graphics/` is **pure data describing how things look**: the palette and every sprite, written as text pixel maps or, for scenery, small generators. No React, no DOM; it imports only `@/engine/index.ts` and itself. Change the art here; the dev server shows every sprite by name at `?sprites`.
-- `src/render/` draws engine state. **Every renderer must implement `Renderer`** in `src/render/Renderer.ts`. It also bakes sprites into images and publishes the palette to CSS as custom properties (`installTheme`), so stylesheets never hard-code colours. Line-clear effects live in `src/render/effects/`: pure functions that return draw commands and must draw nothing from 90% of the pause on; the dev server plays them all at `?effects`.
+- `src/render/` draws engine state. **Every renderer must implement `Renderer`** in `src/render/Renderer.ts`. It also bakes sprites into images and publishes the palette to CSS as custom properties (`installTheme`), so stylesheets never hard-code colors. Line-clear effects live in `src/render/effects/`: pure functions that return draw commands and must draw nothing from 90% of the pause on; the dev server plays them all at `?effects`.
 - `src/hooks/` and `src/components/` are the React layer. React renders the HUD and overlays only; the board is drawn to a canvas by the renderer, never through React state.
 
 ## Conventions
@@ -54,6 +54,6 @@ components → hooks → runtime / input / render → graphics → engine
 - **`const` arrow functions, never the `function` keyword:** `const repeatsAfter = (heldMilliseconds: number): number => { ... };`, components included. Class and object methods stay methods. ESLint enforces it.
 - **Imports use the `@/` alias for `src/`** (`import { getCell } from '@/engine/index.ts'`), never relative paths. Code outside `engine/` imports from `@/engine/index.ts` only. ESLint enforces both.
 - Grid reads go through `getCell()` in `engine/board.ts` (handles `noUncheckedIndexedAccess` in one place).
-- **Comments:** document the contract in JSDoc on the declaration (behaviour, units, edge cases, `@returns`, `@throws`, `@example`); add `@param` only when it says more than the name and type. `eslint-plugin-jsdoc` checks that tags match the code and rejects descriptions that only repeat the name. Avoid inline `//` comments: rename, extract a function or write a test instead. Keep one only for a fact the code cannot show, such as a browser quirk. Never write a comment justifying a workaround; fix the cause or add a lint rule.
+- **Comments:** document the contract in JSDoc on the declaration (behavior, units, edge cases, `@returns`, `@throws`, `@example`); add `@param` only when it says more than the name and type. `eslint-plugin-jsdoc` checks that tags match the code and rejects descriptions that only repeat the name. Avoid inline `//` comments: rename, extract a function or write a test instead. Keep one only for a fact the code cannot show, such as a browser quirk. Never write a comment justifying a workaround; fix the cause or add a lint rule.
 - Tests are colocated as `*.test.ts` next to the code they cover.
 - Commits: one per logical block, short plain-sentence messages.

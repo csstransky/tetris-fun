@@ -6,7 +6,7 @@ import { keepInsideWell } from '@/render/effects/LineClearEffect.ts';
 import type { DrawCommand, LineClearEffect } from '@/render/effects/LineClearEffect.ts';
 import { blockCommand, clearedBlocks } from '@/render/effects/parts.ts';
 
-/** Pairs of cells, from the centre out, each vanishing on its own step. */
+/** Pairs of cells, from the center out, each vanishing on its own step. */
 const WIPE_STEPS = BOARD_COLUMNS / 2;
 /** The follow-through is cut into this many steps: the wipe, then time for the last sparkles. */
 const TOTAL_STEPS = WIPE_STEPS + 2;
@@ -23,7 +23,7 @@ const vanishStep = (column: number): number =>
  */
 export const centerWipe: LineClearEffect = {
   id: 'center-wipe',
-  name: 'Centre wipe',
+  name: 'Center wipe',
   commands: (scene) => {
     const followThrough = followThroughProgress(scene.progress);
     if (followThrough >= 1) {

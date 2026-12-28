@@ -25,7 +25,7 @@ const DUST_DRIFT = 10;
 /**
  * Crumbling into dust: a front sweeps across each row from one side, and each block it reaches
  * comes apart pixel by pixel into specks that drift up on the wind, darkening through the
- * block's own colours until they are gone.
+ * block's own colors until they are gone.
  */
 export const dissolve: LineClearEffect = {
   id: 'dust',

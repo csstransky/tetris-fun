@@ -64,7 +64,7 @@ export interface PixelPoint {
 
 /**
  * A straight line drawn the pixel-art way: horizontal runs that step up or down, rather than
- * smooth diagonal pixels. `thickness` is in art pixels, centred on the line.
+ * smooth diagonal pixels. `thickness` is in art pixels, centered on the line.
  *
  * @returns One rectangle per run.
  */

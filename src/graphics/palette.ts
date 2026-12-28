@@ -35,7 +35,7 @@ export const rampColors = (ramp: ColorRamp): SpriteColors => ({
   W: ramp.shine,
 });
 
-/** Colours of the screen around the board: page, well, frames, panels and text. */
+/** Colors of the screen around the board: page, well, frames, panels and text. */
 export const UI_COLORS = {
   ink: '#000000',
   text: '#f4f4ff',
@@ -69,7 +69,7 @@ export const UI_COLORS = {
 } as const;
 
 /**
- * Colours of the line-clear effects, taken from the piece ramps and the screen colours so they
+ * Colors of the line-clear effects, taken from the piece ramps and the screen colors so they
  * belong to the same palette.
  */
 export const EFFECT_COLORS = {

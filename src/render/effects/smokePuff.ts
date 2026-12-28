@@ -24,7 +24,7 @@ const GEM_RISE_SHARE = 0.6;
 
 /**
  * A defeated foe's farewell: the blocks flash white at the contact, then each bursts into a puff
- * of smoke while gems in the pieces' colours pop up out of it and wink out at the top of their
+ * of smoke while gems in the pieces' colors pop up out of it and wink out at the top of their
  * arc.
  */
 export const smokePuff: LineClearEffect = {
