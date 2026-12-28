@@ -71,6 +71,7 @@ export const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
       aria-labelledby="settings-heading"
       onClose={onClose}
       onKeyDown={stopAtWindow}
+      onKeyUp={stopAtWindow}
       onPointerDown={stopAtWindow}
     >
       <h2 id="settings-heading" className={frames.heading}>
