@@ -22,8 +22,14 @@ export const LINE_CLEAR_EFFECTS: readonly LineClearEffect[] = [
   flameBurst,
 ];
 
+/**
+ * The noise index the pick draws from. Effects draw from 0 up through `randomFor`, so a negative
+ * index keeps the pick from deciding an effect's own random choices.
+ */
+const PICK_NOISE_INDEX = -1;
+
 /** @returns The effect for the clear with this seed: random, but the same for its every frame. */
 export const pickLineClearEffect = (seed: number): LineClearEffect => {
-  const index = Math.floor(noise(seed, 0) * LINE_CLEAR_EFFECTS.length);
+  const index = Math.floor(noise(seed, PICK_NOISE_INDEX) * LINE_CLEAR_EFFECTS.length);
   return LINE_CLEAR_EFFECTS[index] ?? fade;
 };

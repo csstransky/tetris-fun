@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { noise } from '@/graphics/generators.ts';
 import { EFFECT_END_PROGRESS } from '@/render/effects/impact.ts';
 import { BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
 import {
@@ -75,6 +76,15 @@ describe('pickLineClearEffect', () => {
       Array.from({ length: 400 }, (_value, seed) => pickLineClearEffect(seed)),
     );
     expect(picked.size).toBe(LINE_CLEAR_EFFECTS.length);
+  });
+
+  it("leaves each effect's own random choices free across their whole range", () => {
+    for (const effect of LINE_CLEAR_EFFECTS) {
+      const firstChoices = Array.from({ length: 800 }, (_value, seed) => seed)
+        .filter((seed) => pickLineClearEffect(seed) === effect)
+        .map((seed) => noise(seed, 0));
+      expect(Math.max(...firstChoices) - Math.min(...firstChoices)).toBeGreaterThan(0.8);
+    }
   });
 });
 
