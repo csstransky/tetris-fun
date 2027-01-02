@@ -36,8 +36,8 @@ const defineTheme = (effect: LineClearEffect, palette: BlockPalette): LineClearT
 /** One theme per level, from level 1. The order is picked by hand; rearrange it freely. */
 export const LINE_CLEAR_THEMES: readonly [LineClearTheme, ...LineClearTheme[]] = [
   defineTheme(centerWipe, CLASSIC_PALETTE),
-  defineTheme(katanaSlash, EDO_PALETTE),
   defineTheme(shatter, STAINED_GLASS_PALETTE),
+  defineTheme(katanaSlash, EDO_PALETTE),
   defineTheme(smokePuff, SMOKE_PALETTE),
   defineTheme(fade, PASTEL_PALETTE),
   defineTheme(flameBurst, FIRE_PALETTE),

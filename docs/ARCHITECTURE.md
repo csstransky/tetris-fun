@@ -71,8 +71,8 @@ The look is NES-era 8-bit art: chunky pixels, dark outlines and a single shine, 
 | Level | Line-clear effect | Palette         | Background |
 | ----- | ----------------- | --------------- | ---------- |
 | 1     | Center wipe       | Classic         | Spring     |
-| 2     | Katana slash      | Edo             | Spring     |
-| 3     | Shatter           | Stained glass   | Summer     |
+| 2     | Shatter           | Stained glass   | Spring     |
+| 3     | Katana slash      | Edo             | Summer     |
 | 4     | Smoke puff        | Smoke and bone  | Summer     |
 | 5     | Simple fade       | Pastel sorbet   | Fall       |
 | 6     | Flame burst       | Fire            | Fall       |
@@ -80,7 +80,7 @@ The look is NES-era 8-bit art: chunky pixels, dark outlines and a single shine, 
 | 8     | Orb burst         | 8-bit robot     | Winter     |
 | 9     | Light burst       | Space station   | Spring     |
 
-- **Two lookups, both from the level number alone.** `lineClearThemeForLevel(level)` gives the effect and palette, `backgroundForLevel(level)` the background, and neither knows about the other. Each reads a plain list in `src/graphics/levels/` with one entry per level that starts over at its end. Themes repeat every nine levels and backgrounds every eight, so the pairings shift on each pass. The order is picked by hand: calm effects alternate with heavy ones, the brightest come last, and neighbors differ clearly in color.
+- **Two lookups, both from the level number alone.** `lineClearThemeForLevel(level)` gives the effect and palette, `backgroundForLevel(level)` the background, and neither knows about the other. Each reads a plain list in `src/graphics/levels/` with one entry per level that starts over at its end. Themes repeat every nine levels and backgrounds every eight, so the pairings shift on each pass. The order is picked by hand: calm effects mix with heavy ones, and the brightest come last.
 - **The look changes when the pause ends.** The engine raises the level on contact, but the clear that earned it should still play in the old colors. `LineClear.level` remembers the level the lines were cleared on, and `displayedLevel(state)` returns that one during the pause. The board, the Hold and Next pieces and the background all use it, so they change together.
 - **A palette covers the board**: blocks, ghosts, effects, the frame and the well's tint. Panels, text and buttons keep their colors so they stay easy to read. Tests check that the seven pieces of a palette are far enough apart in Oklab, a color space built around how people see differences, that no two palettes are too alike, and that every ghost has at least 3:1 contrast with the well.
 - **A background is data too**: a sky color, landscape layers and two tiles of particles (`Background` in `src/graphics/backgrounds/`). `installBackground` publishes it to the stylesheets. All of them are painted and decoded while the start screen shows, so a level up never shows a blank page or makes play stutter.

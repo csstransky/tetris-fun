@@ -48,8 +48,8 @@ const drawnArea = (theme: LineClearTheme, power: 1 | 4): number =>
 describe('lineClearThemeForLevel', () => {
   it.each([
     [1, 'center-wipe', 'classic'],
-    [2, 'katana-slash', 'edo'],
-    [3, 'shatter', 'stained-glass'],
+    [2, 'shatter', 'stained-glass'],
+    [3, 'katana-slash', 'edo'],
     [4, 'smoke-puff', 'smoke'],
     [5, 'fade', 'pastel'],
     [6, 'flame-burst', 'fire'],
@@ -57,7 +57,7 @@ describe('lineClearThemeForLevel', () => {
     [8, 'orb-burst', 'robot'],
     [9, 'light-burst', 'space'],
     [10, 'center-wipe', 'classic'],
-    [11, 'katana-slash', 'edo'],
+    [11, 'shatter', 'stained-glass'],
   ])('plays level %i with the %s effect in the %s palette', (level, effectId, paletteId) => {
     const theme = lineClearThemeForLevel(level);
     expect(theme.effect.id).toBe(effectId);
