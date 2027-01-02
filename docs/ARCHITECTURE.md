@@ -103,7 +103,7 @@ Clears are meant to feel heavy, borrowing hit-stop from action games: on contact
 - **Super Rotation System (SRS)** with the standard JLSTZ and I wall-kick tables.
 - **Lock delay** 500 ms with up to 15 move/rotate resets (the Guideline's "extended placement").
 - **Hold**: one slot. Holding sets the falling piece aside and brings back the held one (or the next piece, the first time) at the top in spawn orientation. Allowed once per piece, until it locks; the Hold box grays out meanwhile. A held piece that cannot spawn is a block out.
-- **Line-clear pause**: full rows stay on the board for (120 + 70 × lines) × max(0.6, 1 − 0.025 × (level − 1)) ms before they collapse and the next piece spawns: 190 ms for a single and 400 ms for a Tetris at level 1, down to 114 and 240 ms from level 17. Points, lines and level count on contact. Moves, rotations, drops and holds are ignored meanwhile; a held direction keeps its auto-shift charge, and a finger dragged sideways and still down moves the next piece to where it is, so both carry into the next piece.
+- **Line-clear pause**: full rows stay on the board for (240 + 140 × lines) × max(0.6, 1 − 0.025 × (level − 1)) ms before they collapse and the next piece spawns: 380 ms for a single and 800 ms for a Tetris at level 1, down to 228 and 480 ms from level 17. Points, lines and level count on contact. Moves, rotations, drops and holds are ignored meanwhile; a held direction keeps its auto-shift charge, and a finger dragged sideways and still down moves the next piece to where it is, so both carry into the next piece.
 - **Scoring**: 100 / 300 / 500 / 800 × level for 1–4 lines; soft drop +1 per row, hard drop +2 per row; level up every 10 lines; Guideline gravity curve.
 
 ### Handling (held keys)

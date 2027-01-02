@@ -48,12 +48,12 @@ describe('gravityIntervalMilliseconds', () => {
 
 describe('lineClearDurationMilliseconds', () => {
   it.each([
-    [1, 1, 190],
-    [4, 1, 400],
-    [1, 10, 147.25],
-    [4, 10, 310],
-    [1, 17, 114],
-    [4, 17, 240],
+    [1, 1, 380],
+    [4, 1, 800],
+    [1, 10, 294.5],
+    [4, 10, 620],
+    [1, 17, 228],
+    [4, 17, 480],
   ])('%i lines at level %i pause for %f ms', (lines, level, expected) => {
     expect(lineClearDurationMilliseconds(lines, level)).toBeCloseTo(expected);
   });
