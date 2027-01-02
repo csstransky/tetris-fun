@@ -3,7 +3,14 @@ import { defineCloudLayer, defineMountainRange, definePineTree } from '@/graphic
 import { TRANSPARENT_PIXEL } from '@/graphics/Sprite.ts';
 import type { Sprite } from '@/graphics/Sprite.ts';
 
-const PINE_COLORS = { K: '#000000', D: '#111111', G: '#222222', T: '#333333' };
+const PINE_COLORS = {
+  K: '#000000',
+  D: '#111111',
+  G: '#222222',
+  L: '#555555',
+  T: '#444444',
+  S: '#333333',
+};
 const ROCK_COLORS = { L: '#000000', S: '#111111', D: '#222222', W: '#ffffff', w: '#eeeeee' };
 const CLOUD_COLORS = { W: '#ffffff', S: '#cccccc' };
 
@@ -32,9 +39,31 @@ describe('definePineTree', () => {
     }
   });
 
-  it('rises to a single-pixel tip and stands on a one-pixel trunk', () => {
+  it('rises to a single-pixel tip', () => {
     expect(silhouette(tree)[0]).toBe('.......#.......');
-    expect(tree.rows.slice(-2)).toEqual(['.......T.......', '.......T.......']);
+  });
+
+  describe('trunk', () => {
+    const tallShape = { width: 45, height: 100, tiers: 7, trunkHeight: 12, seed: 1 };
+    const trunk = definePineTree('tall', tallShape, PINE_COLORS).rows.slice(-12);
+    const widths = trunk.map((row) => row.replaceAll('.', '').length);
+
+    it('is a tenth as thick at the ground as the tree is tall', () => {
+      expect(widths.at(-1)).toBe(11);
+      expect(silhouette(tree).at(-1)).toBe('.....#####.....');
+    });
+
+    it('narrows from the ground up to the branches', () => {
+      expect(widths).toEqual(widths.toSorted((first, second) => first - second));
+      expect(widths[0]).toBe(7);
+    });
+
+    it('is grooved bark, lit on the left and shaded on the right', () => {
+      for (const row of trunk) {
+        expect(row).toMatch(/^\.+L[LTS]+S\.+$/);
+      }
+      expect(trunk.join('')).toMatch(/T[LS]+T/);
+    });
   });
 
   it('comes out the same for the same seed and differently for another', () => {
