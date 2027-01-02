@@ -38,10 +38,10 @@ export const LINE_CLEAR_THEMES: readonly [LineClearTheme, ...LineClearTheme[]] =
   defineTheme(centerWipe, CLASSIC_PALETTE),
   defineTheme(shatter, STAINED_GLASS_PALETTE),
   defineTheme(katanaSlash, EDO_PALETTE),
-  defineTheme(smokePuff, SMOKE_PALETTE),
+  defineTheme(dissolve, TREASURE_PALETTE),
   defineTheme(fade, PASTEL_PALETTE),
   defineTheme(flameBurst, FIRE_PALETTE),
-  defineTheme(dissolve, TREASURE_PALETTE),
+  defineTheme(smokePuff, SMOKE_PALETTE),
   defineTheme(orbBurst, ROBOT_PALETTE),
   defineTheme(lightBurst, SPACE_PALETTE),
 ];
