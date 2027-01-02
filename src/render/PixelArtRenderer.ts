@@ -186,7 +186,7 @@ export class PixelArtRenderer implements Renderer {
    * to the well.
    */
   #drawLineClear(state: GameState, lineClear: LineClear): void {
-    const scene = buildLineClearScene(state.board, lineClear, state.totalLinesCleared);
+    const scene = buildLineClearScene(state, lineClear);
     const settings = this.#effectSettings;
     const shake = settings.screenShake ? shakeOffset(scene.power, scene.progress) : 0;
     const context = this.#scene.context;

@@ -54,6 +54,7 @@ export const createGame = (seed: number): GameState => {
   }
 
   return {
+    seed,
     status: GameStatus.Ready,
     board: createEmptyBoard(),
     activePiece: null,

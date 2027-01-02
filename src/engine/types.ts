@@ -146,6 +146,8 @@ export interface LineClear {
  * `reduceGame`.
  */
 export interface GameState {
+  /** The seed the game was created with. Different for every game, and fixed throughout it. */
+  readonly seed: number;
   readonly status: GameStatus;
   readonly board: Board;
   /** `null` before the first spawn and after game over. */

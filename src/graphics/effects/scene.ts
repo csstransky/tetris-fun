@@ -1,5 +1,5 @@
 import { HIDDEN_ROWS, getCell } from '@/engine/index.ts';
-import type { Board, LineClear, Tetromino } from '@/engine/index.ts';
+import type { GameState, LineClear, Tetromino } from '@/engine/index.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { powerForLineCount } from '@/graphics/effects/impact.ts';
 import type { ClearedRow, LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
@@ -10,14 +10,14 @@ const SEED_STRIDE = 64;
 /**
  * Describes the moment of a line clear for the effects.
  *
- * @param totalLinesCleared - From the game state; with the first row it makes a seed that is
- *   fixed for the whole clear and differs between clears.
+ * Its seed combines the game's own seed with the lines cleared so far and the first row, so it is
+ * fixed for the whole clear, and differs between clears and between games.
  */
 export const buildLineClearScene = (
-  board: Board,
+  state: Pick<GameState, 'board' | 'seed' | 'totalLinesCleared'>,
   lineClear: LineClear,
-  totalLinesCleared: number,
 ): LineClearScene => {
+  const { board } = state;
   const rows = lineClear.rowIndexes.map((rowIndex): ClearedRow => {
     const cells = board[rowIndex]?.map((_cell, column) =>
       getCell(board, { row: rowIndex, column }),
@@ -33,6 +33,6 @@ export const buildLineClearScene = (
     progress: Math.min(lineClear.elapsedMilliseconds / lineClear.durationMilliseconds, 1),
     elapsedMilliseconds: lineClear.elapsedMilliseconds,
     durationMilliseconds: lineClear.durationMilliseconds,
-    seed: totalLinesCleared * SEED_STRIDE + (lineClear.rowIndexes[0] ?? 0),
+    seed: state.seed + state.totalLinesCleared * SEED_STRIDE + (lineClear.rowIndexes[0] ?? 0),
   };
 };
