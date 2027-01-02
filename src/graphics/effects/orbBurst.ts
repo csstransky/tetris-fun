@@ -1,12 +1,15 @@
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress } from '@/graphics/effects/impact.ts';
-import { WELL_WIDTH, isInsideWell } from '@/graphics/effects/DrawCommand.ts';
+import { WELL_WIDTH } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
 import type { LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
 import { easeOut } from '@/graphics/effects/easing.ts';
 
-/** One ring of orbs flying out from the center of the clear. */
+/** Bursts going off at once, each in the middle of its own equal share of the row. */
+const BURST_COUNT = 3;
+
+/** One ring of orbs flying out from the center of a burst. */
 interface Ring {
   readonly orbCount: number;
   /** Turns the ring so staggered rings fill each other's gaps, in fractions of a turn. */
@@ -19,22 +22,23 @@ interface Ring {
   readonly reach: number;
 }
 
+/** Reaches are kept near half the distance between bursts, so neighboring rings meet, not tangle. */
 const ringsFor = (scene: LineClearScene): readonly Ring[] => {
-  const first: Ring = { orbCount: 8, turn: 0, delay: 0, start: 4, reach: 46 + scene.power * 12 };
+  const first: Ring = { orbCount: 8, turn: 0, delay: 0, start: 4, reach: 22 + scene.power * 6 };
   if (scene.power < 3) {
     return [first];
   }
-  const second: Ring = { orbCount: 8, turn: 1 / 16, delay: 0.15, start: 4, reach: 56 };
+  const second: Ring = { orbCount: 8, turn: 1 / 16, delay: 0.15, start: 4, reach: 28 };
   if (scene.power === 3) {
     return [first, second];
   }
-  return [first, second, { orbCount: 16, turn: 1 / 32, delay: 0.3, start: 24, reach: 70 }];
+  return [first, second, { orbCount: 12, turn: 1 / 24, delay: 0.3, start: 12, reach: 36 }];
 };
 
 /**
- * The robot's last stand: the rows flash white and vanish at the contact, and rings of glowing
- * orbs burst out from the center of the clear, pulsing as they fly until they reach the walls or
- * fade. Bigger clears send more rings.
+ * The robot's last stand: the rows flash white and vanish at the contact, and glowing orbs burst
+ * out in rings from three places, the middle of each third of the rows, pulsing as they fly until
+ * they fade. Bigger clears send more rings.
  */
 export const orbBurst = defineLineClearEffect({
   id: 'orb-burst',
@@ -61,7 +65,11 @@ export const orbBurst = defineLineClearEffect({
 
     const top = scene.rows[0]?.y ?? 0;
     const bottom = (scene.rows.at(-1)?.y ?? 0) + BLOCK_SIZE;
-    const center = { x: WELL_WIDTH / 2, y: (top + bottom) / 2 };
+    const centerY = (top + bottom) / 2;
+    const centerColumns = Array.from(
+      { length: BURST_COUNT },
+      (_value, burst) => ((burst + 0.5) / BURST_COUNT) * WELL_WIDTH,
+    );
     for (const ring of ringsFor(scene)) {
       const flight = (followThrough - ring.delay) / (1 - ring.delay);
       if (flight <= 0) {
@@ -73,17 +81,19 @@ export const orbBurst = defineLineClearEffect({
       }
       const distance = ring.start + easeOut(flight) * ring.reach;
       const coverage = flight < 0.7 ? 1 : 1 - (flight - 0.7) / 0.3;
-      for (let orb = 0; orb < ring.orbCount; orb += 1) {
-        const angle = (orb / ring.orbCount + ring.turn) * Math.PI * 2;
-        commands.push({
-          kind: 'sprite',
-          sprite,
-          x: Math.round(center.x + Math.cos(angle) * distance - sprite.width / 2),
-          y: Math.round(center.y + Math.sin(angle) * distance - sprite.height / 2),
-          coverage,
-        });
+      for (const centerX of centerColumns) {
+        for (let orb = 0; orb < ring.orbCount; orb += 1) {
+          const angle = (orb / ring.orbCount + ring.turn) * Math.PI * 2;
+          commands.push({
+            kind: 'sprite',
+            sprite,
+            x: Math.round(centerX + Math.cos(angle) * distance - sprite.width / 2),
+            y: Math.round(centerY + Math.sin(angle) * distance - sprite.height / 2),
+            coverage,
+          });
+        }
       }
     }
-    return commands.filter(isInsideWell);
+    return commands;
   },
 });
