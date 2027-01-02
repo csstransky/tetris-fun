@@ -4,11 +4,8 @@ import type { LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { LINE_CLEAR_THEMES } from '@/graphics/levels/lineClearThemes.ts';
 import { NATIVE_SIZE, PixelArtRenderer } from '@/render/PixelArtRenderer.ts';
 import { Choice, GalleryButton } from '@gallery/Choice.tsx';
-import {
-  FRAME_MILLISECONDS,
-  advanceGame,
-  createClearingGame,
-} from '@gallery/effects/effectGallerySample.ts';
+import { ClearingBoard } from '@gallery/ClearingBoard.tsx';
+import { FRAME_MILLISECONDS, advanceGame, createClearingGame } from '@gallery/clearingGame.ts';
 import styles from '@gallery/effects/EffectGallery.module.css';
 
 const LINE_COUNTS = [
@@ -28,11 +25,7 @@ const ART_CHOICES: readonly (readonly [BlockArt | null, string])[] = [
   [null, 'Own'],
   ...LINE_CLEAR_THEMES.map(({ art }) => [art, art.palette.name] as const),
 ];
-/** Pause between loops, so the end of each clear can be seen. */
-const LOOP_GAP_MILLISECONDS = 700;
 const SLOW_MOTION = 0.25;
-/** Screen pixels per art pixel for the looping boards. */
-const ZOOM = 1.5;
 
 interface CaptureRequest {
   readonly effect: LineClearEffect;
@@ -80,53 +73,6 @@ const EffectCapture = ({ effect, art, lineCount, level, frame }: CaptureRequest)
   return <canvas ref={canvasRef} className={styles.capture} />;
 };
 
-interface EffectBoardProps {
-  readonly effect: LineClearEffect;
-  readonly art: BlockArt;
-  readonly lineCount: number;
-  readonly level: number;
-  readonly speed: number;
-  /** Changes to restart the loop from the contact. */
-  readonly replayCount: number;
-}
-
-/** One effect looping on a board. */
-const EffectBoard = ({ effect, art, lineCount, level, speed, replayCount }: EffectBoardProps) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (canvas === null) {
-      return;
-    }
-    const renderer = new PixelArtRenderer(canvas, { chooseTheme: () => ({ effect, art }) });
-    renderer.resize(NATIVE_SIZE.width * ZOOM, NATIVE_SIZE.height * ZOOM, window.devicePixelRatio);
-    const clearing = createClearingGame(lineCount, level);
-    const loopMilliseconds =
-      (clearing.lineClear?.durationMilliseconds ?? 0) + LOOP_GAP_MILLISECONDS;
-
-    let startTimestamp: number | null = null;
-    let frameHandle = 0;
-    const drawFrame = (timestamp: number): void => {
-      startTimestamp ??= timestamp;
-      const elapsed = ((timestamp - startTimestamp) * speed) % loopMilliseconds;
-      renderer.draw(advanceGame(clearing, elapsed));
-      frameHandle = requestAnimationFrame(drawFrame);
-    };
-    frameHandle = requestAnimationFrame(drawFrame);
-    return () => {
-      cancelAnimationFrame(frameHandle);
-    };
-  }, [effect, art, lineCount, level, speed, replayCount]);
-
-  return (
-    <figure className={styles.card}>
-      <canvas ref={canvasRef} />
-      <figcaption>{effect.name}</figcaption>
-    </figure>
-  );
-};
-
 /** Every effect looping side by side, with the clear size, level and speed to choose. */
 const EffectBrowser = () => {
   const [lineCount, setLineCount] = useState<(typeof LINE_COUNTS)[number][0]>(4);
@@ -166,15 +112,17 @@ const EffectBrowser = () => {
       </div>
       <div className={styles.grid}>
         {LINE_CLEAR_THEMES.map(({ effect, art }) => (
-          <EffectBoard
-            key={effect.id}
-            effect={effect}
-            art={chosenArt ?? art}
-            lineCount={lineCount}
-            level={level}
-            speed={speed}
-            replayCount={replayCount}
-          />
+          <figure key={effect.id} className={styles.card}>
+            <ClearingBoard
+              effect={effect}
+              art={chosenArt ?? art}
+              lineCount={lineCount}
+              level={level}
+              speed={speed}
+              replayCount={replayCount}
+            />
+            <figcaption>{effect.name}</figcaption>
+          </figure>
         ))}
       </div>
     </main>
