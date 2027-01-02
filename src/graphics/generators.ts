@@ -24,16 +24,38 @@ const wrappedDistance = (from: number, to: number, width: number): number => {
   return Math.min(distance, width - distance);
 };
 
+/** How far `to` lies to the right of `from` on a tile that repeats every `width` pixels. */
+const wrappedDistanceRight = (from: number, to: number, width: number): number =>
+  (((to - from) % width) + width) % width;
+
+/** The value `progress` of the way from `start` to `end`, where `progress` runs from 0 to 1. */
+const interpolate = (start: number, end: number, progress: number): number =>
+  start + (end - start) * progress;
+
+/**
+ * Large primes that {@link noise} multiplies by, so that neighboring inputs land far apart. Any
+ * large primes would do, but changing them redraws all the scenery.
+ */
+const HASH_PRIMES = { first: 374761393, second: 668265263, mix: 1274126177 } as const;
+
+/** How far {@link noise} shifts a hash to fold its high bits, the best mixed, into its low bits. */
+const HASH_SHIFTS = { beforeMix: 13, afterMix: 16 } as const;
+
+/** How many values an unsigned 32-bit integer can take. */
+const UNSIGNED_32_BIT_RANGE = 2 ** 32;
+
 /**
  * A repeatable pseudo-random number from two integers, so generated scenery looks hand-placed
- * yet comes out identical every time.
+ * yet comes out identical every time. It hashes the integers in 32-bit arithmetic: multiply by
+ * primes, then fold, multiply and fold again.
  *
  * @returns A number from 0 (inclusive) to 1 (exclusive).
  */
 export const noise = (first: number, second: number): number => {
-  let hash = Math.imul(first, 374761393) + Math.imul(second, 668265263);
-  hash = Math.imul(hash ^ (hash >>> 13), 1274126177);
-  return ((hash ^ (hash >>> 16)) >>> 0) / 4294967296;
+  const combined = Math.imul(first, HASH_PRIMES.first) + Math.imul(second, HASH_PRIMES.second);
+  const mixed = Math.imul(combined ^ (combined >>> HASH_SHIFTS.beforeMix), HASH_PRIMES.mix);
+  const unsignedHash = (mixed ^ (mixed >>> HASH_SHIFTS.afterMix)) >>> 0;
+  return unsignedHash / UNSIGNED_32_BIT_RANGE;
 };
 
 /** The shape of a {@link definePineTree} tree, in art pixels. */
@@ -43,18 +65,154 @@ export interface PineTreeShape {
   readonly height: number;
   /** How many jagged layers of branches the canopy has. */
   readonly tiers: number;
+  /** Height of the bare trunk below the branches. */
   readonly trunkHeight: number;
   /** Varies the jagged edge and needle strokes, so trees of the same shape differ. */
   readonly seed: number;
 }
 
 /**
+ * Added to a tree's seed so that each detail draws its own noise instead of repeating another's
+ * pattern.
+ */
+const PINE_SEED_OFFSETS = { edge: 7, bark: 13 } as const;
+
+/** The trunk of a pine. */
+const TRUNK = {
+  /** Thickness at the ground, as a fraction of the tree's height. */
+  thickness: 0.1,
+  /** Thickness where the trunk meets the branches, as a fraction of its foot. */
+  taper: 0.6,
+} as const;
+
+/** The bark on a pine's trunk, drawn as short vertical strips that are each one tone. */
+const BARK = {
+  /** Rows before a column of bark may change tone. */
+  stripHeight: 4,
+  /** Share of strips that are dark grooves. */
+  grooveShare: 0.3,
+  /** Share of strips that catch the light. */
+  ridgeShare: 0.15,
+  /** Keeps the noise of neighboring columns apart; must exceed the strips in one column. */
+  columnSpacing: 31,
+} as const;
+
+/** The outline of a pine's canopy. Widths are fractions of the widest the canopy may be there. */
+const CANOPY = {
+  /** Width at the tip of the tree; the canopy widens evenly from here to the bottom. */
+  tipWidth: 0.08,
+  /** Width at the top of a tier; each tier flares from here to its full width. */
+  tierTopWidth: 0.55,
+  /** Up to this many pixels, rounded down, are bitten out of each row to make the edge jagged. */
+  jaggedness: 2.5,
+  /** Share of the edge drawn in bright needles. */
+  brightEdgeShare: 0.5,
+} as const;
+
+/**
+ * The broken strokes of needles inside a pine's canopy. Density is the share of dashes drawn, and
+ * reach is the distance from the trunk as a fraction of the distance to the edge.
+ */
+const NEEDLES = {
+  /** Rows from the top of one stroke to the top of the next. */
+  strokeSpacing: 5,
+  strokeThickness: 2,
+  /** Rows a stroke drops per column away from the trunk. */
+  slope: 0.5,
+  /** Columns in each dash of a stroke. */
+  dashLength: 4,
+  densityAtTrunk: 0.1,
+  densityAtEdge: 0.9,
+  /** Beyond this reach, the top row of a stroke is bright. */
+  brightReach: 0.5,
+} as const;
+
+/**
+ * One pixel of a pine's trunk, which narrows from the ground up to the branches. The bark is lit
+ * along the left edge and shaded along the right, with broken vertical grooves between.
+ *
+ * @param offset - Columns right of the trunk's center; negative to the left.
+ * @param row - Rows below the branches.
+ * @returns `L` for lit bark, `T` for plain bark, `S` for shaded bark, or a transparent pixel
+ *   outside the trunk.
+ */
+const pineTreeTrunkPixelAt = (offset: number, row: number, shape: PineTreeShape): string => {
+  const footHalfWidth = Math.round((shape.height * TRUNK.thickness) / 2);
+  const progress = (row + 1) / shape.trunkHeight;
+  const halfWidth = Math.round(footHalfWidth * interpolate(TRUNK.taper, 1, progress));
+  if (Math.abs(offset) > halfWidth) {
+    return TRANSPARENT_PIXEL;
+  }
+  if (offset === halfWidth) {
+    return 'S';
+  }
+  if (offset === -halfWidth) {
+    return 'L';
+  }
+  const strip = Math.floor(row / BARK.stripHeight + noise(offset, shape.seed));
+  const tone = noise(offset * BARK.columnSpacing + strip, shape.seed + PINE_SEED_OFFSETS.bark);
+  if (tone < BARK.grooveShare) {
+    return 'S';
+  }
+  return tone > 1 - BARK.ridgeShare ? 'L' : 'T';
+};
+
+/** Distance from the trunk's center to the edge of a pine's canopy, in whole columns. */
+const pineTreeCanopyHalfWidthAt = (row: number, shape: PineTreeShape): number => {
+  const canopyHeight = shape.height - shape.trunkHeight;
+  const tierHeight = canopyHeight / shape.tiers;
+  const tierProgress = (row % tierHeight) / tierHeight;
+  const widestHalfWidth = (shape.width - 1) / 2;
+  const fullHalfWidth = interpolate(CANOPY.tipWidth, 1, row / canopyHeight) * widestHalfWidth;
+  const flaredHalfWidth = fullHalfWidth * interpolate(CANOPY.tierTopWidth, 1, tierProgress);
+  const bite = Math.floor(noise(row, shape.seed) * CANOPY.jaggedness);
+  return Math.max(0, Math.floor(flaredHalfWidth) - bite);
+};
+
+/**
+ * One pixel of a pine's canopy: an edge of mixed needles around a dark body crossed by broken
+ * needle strokes.
+ *
+ * @param offset - Columns right of the trunk's center; negative to the left.
+ * @param row - Rows below the tip of the tree.
+ * @returns `G` for bright needles, `D` for dark needles, `K` for the body, or a transparent pixel
+ *   outside the canopy.
+ */
+const pineTreeCanopyPixelAt = (offset: number, row: number, shape: PineTreeShape): string => {
+  const distance = Math.abs(offset);
+  const halfWidth = pineTreeCanopyHalfWidthAt(row, shape);
+  if (distance > halfWidth) {
+    return TRANSPARENT_PIXEL;
+  }
+  /** Gives the left and right of the same row or stroke different noise. */
+  const numberedBySide = (index: number): number => index * 2 + (offset < 0 ? 0 : 1);
+
+  if (distance === halfWidth) {
+    const edgeTone = noise(numberedBySide(row), shape.seed + PINE_SEED_OFFSETS.edge);
+    return edgeTone < CANOPY.brightEdgeShare ? 'G' : 'D';
+  }
+  const reach = distance / halfWidth;
+  const unslantedRow = row - Math.floor(distance * NEEDLES.slope);
+  const stroke = Math.floor(unslantedRow / NEEDLES.strokeSpacing);
+  const rowInStroke = unslantedRow % NEEDLES.strokeSpacing;
+  const dash = Math.floor(distance / NEEDLES.dashLength);
+  const density = interpolate(NEEDLES.densityAtTrunk, NEEDLES.densityAtEdge, reach);
+  const isNeedle =
+    rowInStroke < NEEDLES.strokeThickness &&
+    noise(numberedBySide(stroke), dash + shape.seed) < density;
+  if (!isNeedle) {
+    return 'K';
+  }
+  return reach > NEEDLES.brightReach && rowInStroke === 0 ? 'G' : 'D';
+};
+
+/**
  * A pine in the style of 8-bit platformer forests: a dark body under tiers of drooping
  * branches, with needle strokes slanting down and out from the trunk, sparse near the trunk and
- * dense at the branch tips.
+ * dense at the branch tips, standing on a tapered trunk of grooved bark.
  *
  * @param colors - Must define `K` for the shadowed body, `D` and `G` for dark and bright
- *   needles, and `T` for the trunk.
+ *   needles, and `L`, `T` and `S` for lit, plain and shaded bark.
  */
 export const definePineTree = (
   name: string,
@@ -63,40 +221,11 @@ export const definePineTree = (
 ): Sprite => {
   const center = (shape.width - 1) / 2;
   const canopyHeight = shape.height - shape.trunkHeight;
-  const tierHeight = canopyHeight / shape.tiers;
-  const halfWidthAt = (row: number): number => {
-    if (row < 0 || row >= canopyHeight) {
-      return -1;
-    }
-    const progress = row / canopyHeight;
-    const tierProgress = (row % tierHeight) / tierHeight;
-    const envelope = (0.08 + 0.92 * progress) * center;
-    const jag = Math.floor(noise(row, shape.seed) * 2.5);
-    return Math.max(0, Math.floor(envelope * (0.55 + 0.45 * tierProgress)) - jag);
-  };
-
-  return generateSprite(name, shape.width, shape.height, colors, (column, row) => {
-    const offset = Math.abs(column - center);
-    if (row >= canopyHeight) {
-      return offset < 1 ? 'T' : TRANSPARENT_PIXEL;
-    }
-    const halfWidth = halfWidthAt(row);
-    if (offset > halfWidth) {
-      return TRANSPARENT_PIXEL;
-    }
-    const side = column < center ? 0 : 1;
-    if (offset === halfWidth) {
-      return noise(row * 2 + side, shape.seed + 7) < 0.5 ? 'G' : 'D';
-    }
-    const reach = halfWidth === 0 ? 1 : offset / halfWidth;
-    const strokeLine = row - Math.floor(offset * 0.5);
-    const isOnStroke = strokeLine % 5 < 2;
-    const dash = noise(Math.floor(strokeLine / 5) * 2 + side, Math.floor(offset / 4) + shape.seed);
-    if (isOnStroke && dash < 0.1 + 0.8 * reach) {
-      return reach > 0.5 && strokeLine % 5 === 0 ? 'G' : 'D';
-    }
-    return 'K';
-  });
+  return generateSprite(name, shape.width, shape.height, colors, (column, row) =>
+    row < canopyHeight
+      ? pineTreeCanopyPixelAt(column - center, row, shape)
+      : pineTreeTrunkPixelAt(column - center, row - canopyHeight, shape),
+  );
 };
 
 /** A peak of a {@link defineMountainRange}. */
@@ -119,6 +248,18 @@ export interface MountainRangeShape {
   readonly baseHeight: number;
 }
 
+/** Columns in each stair step of a mountain's slopes. */
+const SLOPE_STEP_WIDTH = 2;
+
+/**
+ * Columns the inner facet of each mountain face widens by per row below the peak. Beyond it lies
+ * the darker outer facet.
+ */
+const INNER_FACET_SPREAD = { lit: 0.6, shaded: 0.3 } as const;
+
+/** How many pixels above the snow line each column's snow ends, repeated along the range. */
+const SNOW_EDGE = [0, 1, 2] as const;
+
 /**
  * A seamless range of faceted mountains with stair-stepped slopes. Each peak has a lit face on
  * its left, a shaded face on its right and a darker outer facet on each side; everything above
@@ -133,7 +274,7 @@ export const defineMountainRange = (
   colors: SpriteColors,
 ): Sprite =>
   generateSprite(name, shape.width, shape.height, colors, (column, row) => {
-    const stepColumn = column - (column % 2);
+    const stepColumn = column - (column % SLOPE_STEP_WIDTH);
     let tallestHeight = shape.baseHeight;
     let tallestPeak: MountainPeak | null = null;
     for (const peak of shape.peaks) {
@@ -151,17 +292,18 @@ export const defineMountainRange = (
     if (tallestPeak === null) {
       return 'S';
     }
-    const offset = (column - tallestPeak.column + shape.width * 1.5) % shape.width;
-    const isLitSlope = offset < shape.width / 2;
+    const isLitSlope =
+      wrappedDistanceRight(tallestPeak.column, column, shape.width) >= shape.width / 2;
     const distance = wrappedDistance(column, tallestPeak.column, shape.width);
-    if (elevation > shape.snowLine + ((column * 7) % 3)) {
+    const snowEdge = SNOW_EDGE[column % SNOW_EDGE.length] ?? 0;
+    if (elevation > shape.snowLine + snowEdge) {
       return isLitSlope ? 'W' : 'w';
     }
     const depthBelowPeak = tallestPeak.height - elevation;
     if (isLitSlope) {
-      return distance > depthBelowPeak * 0.6 ? 'S' : 'L';
+      return distance > depthBelowPeak * INNER_FACET_SPREAD.lit ? 'S' : 'L';
     }
-    return distance > depthBelowPeak * 0.3 ? 'D' : 'S';
+    return distance > depthBelowPeak * INNER_FACET_SPREAD.shaded ? 'D' : 'S';
   });
 
 /** One slanted bank of cloud in a {@link defineCloudLayer}. */
@@ -185,6 +327,9 @@ export interface CloudLayerShape {
   readonly banks: readonly CloudBank[];
 }
 
+/** Thickness of the pale rim on a cloud bank, in art pixels. */
+const CLOUD_RIM = { leftEndWidth: 4, undersideHeight: 2 } as const;
+
 /**
  * Long, slanted cloud banks with stair-stepped edges and a pale rim along the left end and the
  * underside.
@@ -197,32 +342,26 @@ export const defineCloudLayer = (
   shape: CloudLayerShape,
   colors: SpriteColors,
 ): Sprite => {
-  const spanCovers = (
-    bank: CloudBank,
-    rowIndex: number,
-    column: number,
-    margin: number,
-  ): boolean => {
+  const spanCovers = (bank: CloudBank, rowIndex: number, column: number): boolean => {
     const width = bank.widths[rowIndex];
     if (width === undefined) {
       return false;
     }
     const center = bank.column + rowIndex * bank.lean;
-    return wrappedDistance(column, center, shape.width) * 2 <= width - margin * 2;
+    return wrappedDistance(column, center, shape.width) <= width / 2;
   };
 
   const isNearLeftEnd = (bank: CloudBank, rowIndex: number, column: number): boolean => {
     const width = bank.widths[rowIndex] ?? 0;
     const leftEnd = bank.column + rowIndex * bank.lean - width / 2;
-    const fromLeft = (column - leftEnd + shape.width * 2) % shape.width;
-    return fromLeft < 4;
+    return wrappedDistanceRight(leftEnd, column, shape.width) < CLOUD_RIM.leftEndWidth;
   };
 
   return generateSprite(name, shape.width, shape.height, colors, (column, row) => {
     let pixel = TRANSPARENT_PIXEL;
     for (const bank of shape.banks) {
       const rowIndex = row - bank.row;
-      if (!spanCovers(bank, rowIndex, column, 0)) {
+      if (!spanCovers(bank, rowIndex, column)) {
         continue;
       }
       if (bank.wisp) {
@@ -230,9 +369,8 @@ export const defineCloudLayer = (
         continue;
       }
       const isRim =
-        rowIndex >= bank.widths.length - 2 ||
         isNearLeftEnd(bank, rowIndex, column) ||
-        !spanCovers(bank, rowIndex + 2, column, 0);
+        !spanCovers(bank, rowIndex + CLOUD_RIM.undersideHeight, column);
       pixel = isRim && pixel !== 'W' ? 'S' : 'W';
     }
     return pixel;
