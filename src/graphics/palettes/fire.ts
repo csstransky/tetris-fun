@@ -44,9 +44,9 @@ export const FIRE_PALETTE = definePalette({
     },
     J: {
       outline: '#2c060e',
-      shadow: '#3d0008',
-      base: '#702020',
-      light: '#9a4c3f',
+      shadow: '#54100c',
+      base: '#8c3020',
+      light: '#b85c40',
       shine: '#fffce0',
     },
     L: {
@@ -57,7 +57,7 @@ export const FIRE_PALETTE = definePalette({
       shine: '#fffce0',
     },
   },
-  ghostColors: { T: '#c73d62', J: '#9a4c3f' },
+  ghostColors: { T: '#c73d62', J: '#b85c40' },
   boardColors: {
     well: '#140806',
     wellMarkFaint: '#26100c',

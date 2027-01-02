@@ -24,9 +24,9 @@ export const SMOKE_PALETTE = definePalette({
     },
     T: {
       outline: '#0c0d11',
-      shadow: '#15151c',
-      base: '#34343c',
-      light: '#56575e',
+      shadow: '#26262e',
+      base: '#484852',
+      light: '#70707c',
       shine: '#ffffff',
     },
     S: {

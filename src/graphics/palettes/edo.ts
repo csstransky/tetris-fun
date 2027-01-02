@@ -45,9 +45,9 @@ export const EDO_PALETTE = definePalette({
     },
     J: {
       outline: '#0d142c',
-      shadow: '#0a1542',
-      base: '#203c6c',
-      light: '#436389',
+      shadow: '#142858',
+      base: '#2c4c88',
+      light: '#587cb0',
       shine: '#fff8e8',
     },
     L: {
@@ -58,7 +58,7 @@ export const EDO_PALETTE = definePalette({
       shine: '#fff8e8',
     },
   },
-  ghostColors: { T: '#80688f', J: '#436389' },
+  ghostColors: { T: '#80688f', J: '#587cb0' },
   boardColors: {
     well: '#100c14',
     wellMarkFaint: '#1e1824',
