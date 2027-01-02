@@ -1,9 +1,10 @@
 import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
+import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
-import { WELL_WIDTH, keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
+import { WELL_WIDTH } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
-import type { LineClearEffect, LineClearPower } from '@/graphics/effects/LineClearEffect.ts';
+import type { LineClearPower } from '@/graphics/effects/LineClearEffect.ts';
 import { blockCommand, clearedBlocks } from '@/graphics/effects/parts.ts';
 
 /** The core grows through these sizes, in art pixels, like a light switching on in steps. */
@@ -45,14 +46,11 @@ const halo = (y: number, height: number, size: number, strength: number): DrawCo
  * the whole row is white, glowing past its edges. Then the band of light narrows to a thread and
  * blinks out.
  */
-export const lightBurst: LineClearEffect = {
+export const lightBurst = defineLineClearEffect({
   id: 'light-burst',
   name: 'Light burst',
-  commands: (scene) => {
+  draw: (scene) => {
     const followThrough = followThroughProgress(scene.progress);
-    if (followThrough >= 1) {
-      return [];
-    }
     const commands: DrawCommand[] = [];
     const glowSize = GLOW_SIZE[scene.power];
 
@@ -74,7 +72,7 @@ export const lightBurst: LineClearEffect = {
       for (const row of scene.rows) {
         commands.push(...halo(row.y, BLOCK_SIZE, glowSize, impact));
       }
-      return keepInsideWell(commands);
+      return commands;
     }
 
     const remaining = (1 - followThrough) * (1 - followThrough);
@@ -94,6 +92,6 @@ export const lightBurst: LineClearEffect = {
       }
       commands.push(...halo(y, height, glowSize, 1 - followThrough));
     }
-    return keepInsideWell(commands);
+    return commands;
   },
-};
+});

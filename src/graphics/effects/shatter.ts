@@ -1,9 +1,8 @@
 import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE, BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
+import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
-import { keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
-import type { LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { blockCommand, clearedBlocks, randomFor } from '@/graphics/effects/parts.ts';
 
 /** How hard shards are thrown, in art pixels over the follow-through. */
@@ -16,14 +15,11 @@ const GRAVITY = 36;
  * Breaking blocks: a white crack of light at the contact, then each block bursts into quarters
  * thrown up and out from its center, harder for bigger clears. They fade out before they land.
  */
-export const shatter: LineClearEffect = {
+export const shatter = defineLineClearEffect({
   id: 'shatter',
   name: 'Shatter',
-  commands: (scene) => {
+  draw: (scene) => {
     const followThrough = followThroughProgress(scene.progress);
-    if (followThrough >= 1) {
-      return [];
-    }
     const commands: DrawCommand[] = [];
     const blocks = clearedBlocks(scene);
 
@@ -40,7 +36,7 @@ export const shatter: LineClearEffect = {
           coverage: flash,
         });
       }
-      return keepInsideWell(commands);
+      return commands;
     }
 
     const shardsAcross = 2;
@@ -79,6 +75,6 @@ export const shatter: LineClearEffect = {
         }
       }
     }
-    return keepInsideWell(commands);
+    return commands;
   },
-};
+});

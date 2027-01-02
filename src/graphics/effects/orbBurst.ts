@@ -1,10 +1,11 @@
 import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { ORB_FRAMES } from '@/graphics/sprites/effects.ts';
+import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress } from '@/graphics/effects/impact.ts';
-import { WELL_WIDTH, isInsideWell, keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
+import { WELL_WIDTH, isInsideWell } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
-import type { LineClearEffect, LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
+import type { LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
 import { easeOut } from '@/graphics/effects/easing.ts';
 
 /** One ring of orbs flying out from the center of the clear. */
@@ -37,14 +38,11 @@ const ringsFor = (scene: LineClearScene): readonly Ring[] => {
  * orbs burst out from the center of the clear, pulsing as they fly until they reach the walls or
  * fade. Bigger clears send more rings.
  */
-export const orbBurst: LineClearEffect = {
+export const orbBurst = defineLineClearEffect({
   id: 'orb-burst',
   name: 'Orb burst',
-  commands: (scene) => {
+  draw: (scene) => {
     const followThrough = followThroughProgress(scene.progress);
-    if (followThrough >= 1) {
-      return [];
-    }
     const commands: DrawCommand[] = [];
 
     if (followThrough === 0) {
@@ -58,7 +56,7 @@ export const orbBurst: LineClearEffect = {
           height: BLOCK_SIZE,
         });
       }
-      return keepInsideWell(commands);
+      return commands;
     }
 
     const top = scene.rows[0]?.y ?? 0;
@@ -86,6 +84,6 @@ export const orbBurst: LineClearEffect = {
         });
       }
     }
-    return keepInsideWell(commands.filter(isInsideWell));
+    return commands.filter(isInsideWell);
   },
-};
+});

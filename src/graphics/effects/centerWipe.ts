@@ -1,10 +1,9 @@
 import { BOARD_COLUMNS } from '@/engine/index.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { SPARKLE_FRAMES } from '@/graphics/sprites/effects.ts';
+import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress } from '@/graphics/effects/impact.ts';
-import { keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
-import type { LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { blockCommand, clearedBlocks } from '@/graphics/effects/parts.ts';
 
 /** Pairs of cells, from the center out, each vanishing on its own step. */
@@ -22,14 +21,11 @@ const vanishStep = (column: number): number =>
  * The classic wipe: the cells of each row vanish in pairs, from the middle out to the walls in
  * five quick steps, each one popping a sparkle as it goes. Bigger clears pop a second sparkle.
  */
-export const centerWipe: LineClearEffect = {
+export const centerWipe = defineLineClearEffect({
   id: 'center-wipe',
   name: 'Center wipe',
-  commands: (scene) => {
+  draw: (scene) => {
     const followThrough = followThroughProgress(scene.progress);
-    if (followThrough >= 1) {
-      return [];
-    }
     const step = followThrough * TOTAL_STEPS;
     const commands: DrawCommand[] = [];
     for (const block of clearedBlocks(scene)) {
@@ -55,6 +51,6 @@ export const centerWipe: LineClearEffect = {
         });
       }
     }
-    return keepInsideWell(commands);
+    return commands;
   },
-};
+});

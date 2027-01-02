@@ -1,10 +1,10 @@
 import { BOARD_COLUMNS } from '@/engine/index.ts';
 import { EFFECT_COLORS, TETROMINO_RAMPS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
+import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
-import { WELL_WIDTH, keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
+import { WELL_WIDTH } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
-import type { LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { clampToUnit } from '@/graphics/effects/easing.ts';
 import { blockCommand, clearedBlocks, randomFor, scaledCount } from '@/graphics/effects/parts.ts';
 
@@ -23,14 +23,11 @@ const DUST_DRIFT = 10;
  * comes apart pixel by pixel into specks that drift up on the wind, darkening through the
  * block's own colors until they are gone.
  */
-export const dissolve: LineClearEffect = {
+export const dissolve = defineLineClearEffect({
   id: 'dust',
   name: 'Dust',
-  commands: (scene) => {
+  draw: (scene) => {
     const followThrough = followThroughProgress(scene.progress);
-    if (followThrough >= 1) {
-      return [];
-    }
     const commands: DrawCommand[] = [];
     const blocks = clearedBlocks(scene);
 
@@ -59,7 +56,7 @@ export const dissolve: LineClearEffect = {
           },
         );
       }
-      return keepInsideWell(commands);
+      return commands;
     }
 
     const fromLeft = randomFor(scene, 200) < 0.5;
@@ -95,6 +92,6 @@ export const dissolve: LineClearEffect = {
         });
       }
     }
-    return keepInsideWell(commands);
+    return commands;
   },
-};
+});

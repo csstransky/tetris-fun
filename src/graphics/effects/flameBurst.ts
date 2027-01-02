@@ -1,10 +1,9 @@
 import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { FLAME_FRAMES } from '@/graphics/sprites/effects.ts';
+import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
-import { keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
-import type { LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { blockCommand, clearedBlocks, randomFor, scaledCount } from '@/graphics/effects/parts.ts';
 
 /** Share of the follow-through the flames flicker before they gutter low. */
@@ -21,14 +20,11 @@ const EMBER_RISE = 26;
  * Burning up: the blocks glow hot through the impact, then each one goes up in a flickering
  * flame that rises, gutters low and goes out, throwing a few embers.
  */
-export const flameBurst: LineClearEffect = {
+export const flameBurst = defineLineClearEffect({
   id: 'flame-burst',
   name: 'Flame burst',
-  commands: (scene) => {
+  draw: (scene) => {
     const followThrough = followThroughProgress(scene.progress);
-    if (followThrough >= 1) {
-      return [];
-    }
     const commands: DrawCommand[] = [];
     const blocks = clearedBlocks(scene);
 
@@ -45,7 +41,7 @@ export const flameBurst: LineClearEffect = {
           coverage: heat,
         });
       }
-      return keepInsideWell(commands);
+      return commands;
     }
 
     const rise = Math.round(followThrough * FLAME_RISE * scene.power);
@@ -80,6 +76,6 @@ export const flameBurst: LineClearEffect = {
         });
       }
     });
-    return keepInsideWell(commands);
+    return commands;
   },
-};
+});

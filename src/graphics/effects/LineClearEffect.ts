@@ -1,5 +1,7 @@
 import type { Tetromino } from '@/engine/index.ts';
+import { keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
+import { EFFECT_END_PROGRESS } from '@/graphics/effects/impact.ts';
 
 /** How hard a clear hits: the number of lines it cleared. */
 export type LineClearPower = 1 | 2 | 3 | 4;
@@ -31,7 +33,7 @@ export interface LineClearScene {
  *
  * Contract: an effect returns nothing from `EFFECT_END_PROGRESS` (in `impact.ts`) onward, so no
  * trace of it is left when the stack settles and play resumes, and every command lies inside
- * the well.
+ * the well. {@link defineLineClearEffect} holds every effect to both.
  */
 export interface LineClearEffect {
   /** A short stable name for links, for example `katana-slash` in `?effects&effect=katana-slash`. */
@@ -41,3 +43,31 @@ export interface LineClearEffect {
   /** @returns What to draw for this moment; empty once the effect is over. */
   commands(scene: LineClearScene): readonly DrawCommand[];
 }
+
+/** An effect as it is written: its look and motion, without the rules every effect shares. */
+export interface LineClearEffectDefinition {
+  readonly id: string;
+  readonly name: string;
+  /**
+   * Only called before `EFFECT_END_PROGRESS`, so it need not check for the end of the effect.
+   * Commands may reach past the well's edges; they are cropped to it.
+   *
+   * @returns What to draw for this moment.
+   */
+  draw(scene: LineClearScene): readonly DrawCommand[];
+}
+
+/**
+ * Builds an effect from its drawing, adding the rules every effect shares: nothing is drawn from
+ * `EFFECT_END_PROGRESS` on, and everything is cropped to the well. An effect only describes its
+ * look and motion.
+ *
+ * @example
+ * export const fade = defineLineClearEffect({ id: 'fade', name: 'Simple fade', draw: (scene) => [] });
+ */
+export const defineLineClearEffect = (definition: LineClearEffectDefinition): LineClearEffect => ({
+  id: definition.id,
+  name: definition.name,
+  commands: (scene) =>
+    scene.progress >= EFFECT_END_PROGRESS ? [] : keepInsideWell(definition.draw(scene)),
+});

@@ -1,10 +1,9 @@
 import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { GEM_SPRITES, SMOKE_PUFF_FRAMES } from '@/graphics/sprites/effects.ts';
+import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
-import { keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
-import type { LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { easeOut } from '@/graphics/effects/easing.ts';
 import { blockCommand, clearedBlocks, randomFor, scaledCount } from '@/graphics/effects/parts.ts';
 
@@ -23,14 +22,11 @@ const GEM_RISE_SHARE = 0.6;
  * of smoke while gems in the pieces' colors pop up out of it and wink out at the top of their
  * arc.
  */
-export const smokePuff: LineClearEffect = {
+export const smokePuff = defineLineClearEffect({
   id: 'smoke-puff',
   name: 'Smoke puff',
-  commands: (scene) => {
+  draw: (scene) => {
     const followThrough = followThroughProgress(scene.progress);
-    if (followThrough >= 1) {
-      return [];
-    }
     const commands: DrawCommand[] = [];
     const blocks = clearedBlocks(scene);
 
@@ -50,7 +46,7 @@ export const smokePuff: LineClearEffect = {
             : blockCommand(block),
         );
       }
-      return keepInsideWell(commands);
+      return commands;
     }
 
     const smokeFrame =
@@ -85,6 +81,6 @@ export const smokePuff: LineClearEffect = {
         });
       }
     });
-    return keepInsideWell(commands);
+    return commands;
   },
-};
+});

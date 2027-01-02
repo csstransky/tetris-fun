@@ -1,9 +1,10 @@
 import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE, BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
+import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
-import { WELL_WIDTH, keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
+import { WELL_WIDTH } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
-import type { LineClearEffect, LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
+import type { LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
 import { clampToUnit, easeOut } from '@/graphics/effects/easing.ts';
 import { blockCommand, clearedBlocks, randomFor, steppedLine } from '@/graphics/effects/parts.ts';
 
@@ -63,14 +64,11 @@ const crossSlash = (scene: LineClearScene, coverage: number): readonly DrawComma
  * hit-stop. Then every block falls apart along the cut, the top halves sliding up and the
  * bottom halves dropping away, both fading out.
  */
-export const katanaSlash: LineClearEffect = {
+export const katanaSlash = defineLineClearEffect({
   id: 'katana-slash',
   name: 'Katana slash',
-  commands: (scene) => {
+  draw: (scene) => {
     const followThrough = followThroughProgress(scene.progress);
-    if (followThrough >= 1) {
-      return [];
-    }
     const slopes = scene.rows.map((_row, rowNumber) => slopeForRow(scene, rowNumber));
     const commands: DrawCommand[] = [];
 
@@ -84,7 +82,7 @@ export const katanaSlash: LineClearEffect = {
       if (scene.power === 4 && impactProgress(scene.progress) >= 0.5) {
         commands.push(...crossSlash(scene, 1));
       }
-      return keepInsideWell(commands);
+      return commands;
     }
 
     const slide = Math.round(easeOut(followThrough) * SLIDE_DISTANCE);
@@ -123,6 +121,6 @@ export const katanaSlash: LineClearEffect = {
         commands.push(...crossSlash(scene, streakCoverage));
       }
     }
-    return keepInsideWell(commands);
+    return commands;
   },
-};
+});
