@@ -2,8 +2,9 @@ import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { GEM_SPRITES, SMOKE_PUFF_FRAMES } from '@/graphics/sprites/effects.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
-import { keepInsideWell } from '@/graphics/effects/LineClearEffect.ts';
-import type { DrawCommand, LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
+import { keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
+import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
+import type { LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import {
   blockCommand,
   clearedBlocks,

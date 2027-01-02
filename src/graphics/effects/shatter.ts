@@ -1,8 +1,9 @@
 import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE, BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
-import { keepInsideWell } from '@/graphics/effects/LineClearEffect.ts';
-import type { DrawCommand, LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
+import { keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
+import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
+import type { LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { blockCommand, clearedBlocks, randomFor } from '@/graphics/effects/parts.ts';
 
 /** How hard shards are thrown, in art pixels over the follow-through. */

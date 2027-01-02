@@ -2,12 +2,9 @@ import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { ORB_FRAMES } from '@/graphics/sprites/effects.ts';
 import { followThroughProgress } from '@/graphics/effects/impact.ts';
-import { WELL_WIDTH, isInsideWell, keepInsideWell } from '@/graphics/effects/LineClearEffect.ts';
-import type {
-  DrawCommand,
-  LineClearEffect,
-  LineClearScene,
-} from '@/graphics/effects/LineClearEffect.ts';
+import { WELL_WIDTH, isInsideWell, keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
+import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
+import type { LineClearEffect, LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
 import { easeOut } from '@/graphics/effects/parts.ts';
 
 /** One ring of orbs flying out from the center of the clear. */

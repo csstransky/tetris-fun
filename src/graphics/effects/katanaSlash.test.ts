@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { katanaSlash } from '@/graphics/effects/katanaSlash.ts';
-import type { DrawCommand } from '@/graphics/effects/LineClearEffect.ts';
+import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
 import { sampleScene } from '@/graphics/effects/testScenes.ts';
 
 const whiteRuns = (commands: readonly DrawCommand[]): DrawCommand[] =>

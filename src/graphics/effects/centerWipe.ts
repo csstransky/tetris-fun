@@ -2,8 +2,9 @@ import { BOARD_COLUMNS } from '@/engine/index.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { SPARKLE_FRAMES } from '@/graphics/sprites/effects.ts';
 import { followThroughProgress } from '@/graphics/effects/impact.ts';
-import { keepInsideWell } from '@/graphics/effects/LineClearEffect.ts';
-import type { DrawCommand, LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
+import { keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
+import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
+import type { LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { blockCommand, clearedBlocks } from '@/graphics/effects/parts.ts';
 
 /** Pairs of cells, from the center out, each vanishing on its own step. */

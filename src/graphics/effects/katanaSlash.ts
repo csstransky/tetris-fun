@@ -1,12 +1,9 @@
 import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE, BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
-import { WELL_WIDTH, keepInsideWell } from '@/graphics/effects/LineClearEffect.ts';
-import type {
-  DrawCommand,
-  LineClearEffect,
-  LineClearScene,
-} from '@/graphics/effects/LineClearEffect.ts';
+import { WELL_WIDTH, keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
+import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
+import type { LineClearEffect, LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
 import {
   blockCommand,
   clampToUnit,

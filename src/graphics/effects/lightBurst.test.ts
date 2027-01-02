@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { lightBurst } from '@/graphics/effects/lightBurst.ts';
-import { commandBounds } from '@/graphics/effects/LineClearEffect.ts';
+import { commandBounds } from '@/graphics/effects/DrawCommand.ts';
 import { sampleScene } from '@/graphics/effects/testScenes.ts';
 
 const whiteHeight = (progress: number): number =>

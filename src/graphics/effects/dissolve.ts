@@ -2,8 +2,9 @@ import { BOARD_COLUMNS } from '@/engine/index.ts';
 import { EFFECT_COLORS, TETROMINO_RAMPS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
-import { WELL_WIDTH, keepInsideWell } from '@/graphics/effects/LineClearEffect.ts';
-import type { DrawCommand, LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
+import { WELL_WIDTH, keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
+import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
+import type { LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import {
   blockCommand,
   clampToUnit,
