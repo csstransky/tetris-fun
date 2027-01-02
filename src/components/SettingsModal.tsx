@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
 import { updateEffectSettings, useEffectSettings } from '@/hooks/useEffectSettings.ts';
+import { useModalDialog } from '@/hooks/useModalDialog.ts';
 import frames from '@/components/PixelFrame.module.css';
 import styles from '@/components/SettingsModal.module.css';
 
@@ -44,20 +44,8 @@ const Switch = ({ label, isOn, onText, offText, onChange }: SwitchProps) => (
  * play.
  */
 export const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useModalDialog(isOpen);
   const settings = useEffectSettings();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog === null) {
-      return;
-    }
-    if (isOpen && !dialog.open) {
-      dialog.showModal();
-    } else if (!isOpen && dialog.open) {
-      dialog.close();
-    }
-  }, [isOpen]);
 
   return (
     <dialog
