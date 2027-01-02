@@ -1,0 +1,78 @@
+/*
+ * Two layers of specks behind the game (src/graphics/backgrounds/), at the same 4 screen pixels per
+ * art pixel as the landscape. Each layer is one tile taller than the page and slides by exactly one
+ * tile per loop, so the loop never shows, in steps of whole art pixels.
+ */
+.particles {
+  --tile-size: 512px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.far,
+.near {
+  --sway: 16px;
+  position: absolute;
+  inset: calc(-1 * var(--tile-size)) calc(-1 * var(--sway)) 0;
+  background-size: var(--tile-size);
+  will-change: transform, translate;
+}
+
+.far {
+  background-image: var(--sprite-particles-far);
+  animation:
+    slide 36s steps(128) infinite,
+    sway 9s steps(8) infinite alternate;
+}
+
+.near {
+  background-image: var(--sprite-particles-near);
+  animation:
+    slide 20s steps(128) infinite,
+    sway 5s steps(8) infinite alternate;
+}
+
+/* Rising slowly instead, and glowing on and off. */
+.hover .far {
+  animation:
+    slide 90s steps(128) infinite reverse,
+    sway 11s steps(8) infinite alternate,
+    glow 3s steps(3) infinite alternate;
+}
+
+.hover .near {
+  animation:
+    slide 70s steps(128) infinite reverse,
+    sway 7s steps(8) infinite alternate,
+    glow 2s steps(3) -1s infinite alternate;
+}
+
+.still .far,
+.still .near {
+  animation: none;
+}
+
+@keyframes slide {
+  to {
+    transform: translateY(var(--tile-size));
+  }
+}
+
+@keyframes sway {
+  from {
+    translate: calc(-1 * var(--sway));
+  }
+
+  to {
+    translate: var(--sway);
+  }
+}
+
+@keyframes glow {
+  to {
+    opacity: 0.1;
+  }
+}
