@@ -23,6 +23,7 @@ const EMBER_RISE = 26;
 export const flameBurst = defineLineClearEffect({
   id: 'flame-burst',
   name: 'Flame burst',
+  flashes: 'impact',
   draw: (scene) => {
     const followThrough = followThroughProgress(scene.progress);
     const commands: DrawCommand[] = [];

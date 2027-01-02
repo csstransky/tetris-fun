@@ -49,6 +49,7 @@ const halo = (y: number, height: number, size: number, strength: number): DrawCo
 export const lightBurst = defineLineClearEffect({
   id: 'light-burst',
   name: 'Light burst',
+  flashes: 'throughout',
   draw: (scene) => {
     const followThrough = followThroughProgress(scene.progress);
     const commands: DrawCommand[] = [];

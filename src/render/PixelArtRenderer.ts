@@ -43,7 +43,7 @@ export interface PixelArtRendererOptions {
 }
 
 const pickRandomEffect = (scene: LineClearScene): LineClearEffect =>
-  pickLineClearEffect(scene.seed);
+  pickLineClearEffect(scene.seed, scene.allowsFlashes);
 
 /**
  * @param canvas - A canvas a {@link PixelArtRenderer} draws into.
@@ -186,8 +186,8 @@ export class PixelArtRenderer implements Renderer {
    * to the well.
    */
   #drawLineClear(state: GameState, lineClear: LineClear): void {
-    const scene = buildLineClearScene(state, lineClear);
     const settings = this.#effectSettings;
+    const scene = buildLineClearScene(state, lineClear, settings.flashes);
     const shake = settings.screenShake ? shakeOffset(scene.power, scene.progress) : 0;
     const context = this.#scene.context;
 

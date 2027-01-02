@@ -6,7 +6,7 @@ export interface EffectSettings {
   readonly lineClearEffects: 'full' | 'simple';
   /** Whether the board shakes when a big clear lands. */
   readonly screenShake: boolean;
-  /** Whether the whole well flashes white on a Tetris. */
+  /** Whether line clears may light up: the white flash on a Tetris, and bright effects. */
   readonly flashes: boolean;
 }
 

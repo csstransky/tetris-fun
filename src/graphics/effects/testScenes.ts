@@ -26,6 +26,7 @@ export const sampleScene = (
   elapsedMilliseconds: progress * durationMilliseconds,
   durationMilliseconds,
   seed,
+  allowsFlashes: true,
 });
 
 /** Moments spread across the whole pause, 0 to 1 inclusive. */

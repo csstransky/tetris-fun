@@ -18,6 +18,7 @@ const GRAVITY = 36;
 export const shatter = defineLineClearEffect({
   id: 'shatter',
   name: 'Shatter',
+  flashes: 'impact',
   draw: (scene) => {
     const followThrough = followThroughProgress(scene.progress);
     const commands: DrawCommand[] = [];

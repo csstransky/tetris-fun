@@ -41,6 +41,7 @@ const ringsFor = (scene: LineClearScene): readonly Ring[] => {
 export const orbBurst = defineLineClearEffect({
   id: 'orb-burst',
   name: 'Orb burst',
+  flashes: 'impact',
   draw: (scene) => {
     const followThrough = followThroughProgress(scene.progress);
     const commands: DrawCommand[] = [];

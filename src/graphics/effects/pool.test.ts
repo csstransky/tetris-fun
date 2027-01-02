@@ -3,12 +3,28 @@ import { noise } from '@/graphics/generators.ts';
 import { EFFECT_END_PROGRESS } from '@/graphics/effects/impact.ts';
 import { commandBounds, isInsideWell } from '@/graphics/effects/DrawCommand.ts';
 import type { LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
+import { brightnessRise } from '@/graphics/effects/testBrightness.ts';
 import { fade } from '@/graphics/effects/fade.ts';
 import { LINE_CLEAR_EFFECTS, pickLineClearEffect } from '@/graphics/effects/pool.ts';
 import { PROGRESS_SAMPLES, sampleScene } from '@/graphics/effects/testScenes.ts';
 
 /** Keeps every frame cheap to draw, even for a Tetris. */
 const MAXIMUM_COMMANDS = 800;
+
+/**
+ * The most an effect may brighten the cleared rows without counting as a flash, in WCAG relative
+ * luminance. The katana's thin streaks reach 0.16; the effects that flash reach 0.37 and up.
+ */
+const FLASH_THRESHOLD = 0.2;
+
+const brightestRise = (effect: LineClearEffect, allowsFlashes: boolean): number =>
+  Math.max(
+    ...([1, 4] as const).flatMap((power) =>
+      PROGRESS_SAMPLES.map((progress) =>
+        brightnessRise(effect, { ...sampleScene(power, progress), allowsFlashes }),
+      ),
+    ),
+  );
 
 /** Total area drawn across the whole effect: a rough measure of how big it looks. */
 const drawnArea = (effect: LineClearEffect, power: 1 | 4): number =>
@@ -56,6 +72,33 @@ describe.each([...LINE_CLEAR_EFFECTS, fade].map((effect) => [effect.name, effect
     });
   },
 );
+
+describe('with flashes off', () => {
+  it.each(
+    [...LINE_CLEAR_EFFECTS, fade]
+      .filter((effect) => effect.canPlayWithoutFlashes)
+      .map((effect) => [effect.name, effect] as const),
+  )('%s never lights the rows up', (_name, effect) => {
+    expect(brightestRise(effect, false)).toBeLessThan(FLASH_THRESHOLD);
+  });
+
+  it('only leaves out effects that really flash', () => {
+    const leftOut = LINE_CLEAR_EFFECTS.filter((effect) => !effect.canPlayWithoutFlashes);
+    expect(leftOut.map((effect) => effect.id)).toEqual(['light-burst']);
+    for (const effect of leftOut) {
+      expect(brightestRise(effect, true)).toBeGreaterThan(FLASH_THRESHOLD);
+    }
+  });
+
+  it('still picks from every other effect', () => {
+    const picked = new Set(
+      Array.from({ length: 400 }, (_value, seed) => pickLineClearEffect(seed, false)),
+    );
+    expect(picked).toEqual(
+      new Set(LINE_CLEAR_EFFECTS.filter((effect) => effect.canPlayWithoutFlashes)),
+    );
+  });
+});
 
 describe('pickLineClearEffect', () => {
   it('always picks one of the pool, and the same one for the same seed', () => {

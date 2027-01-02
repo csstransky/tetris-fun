@@ -1,7 +1,8 @@
 import type { Tetromino } from '@/engine/index.ts';
 import { keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
-import { EFFECT_END_PROGRESS } from '@/graphics/effects/impact.ts';
+import { EFFECT_END_PROGRESS, IMPACT_END_PROGRESS } from '@/graphics/effects/impact.ts';
+import { blockCommand, clearedBlocks } from '@/graphics/effects/parts.ts';
 
 /** How hard a clear hits: the number of lines it cleared. */
 export type LineClearPower = 1 | 2 | 3 | 4;
@@ -25,6 +26,8 @@ export interface LineClearScene {
   readonly durationMilliseconds: number;
   /** Fixed for the whole clear and different for each one: feed it to `noise` for variety. */
   readonly seed: number;
+  /** `false` when the player turned flashes off: nothing may light the rows up. */
+  readonly allowsFlashes: boolean;
 }
 
 /**
@@ -43,6 +46,8 @@ export interface LineClearEffect {
   readonly id: string;
   /** Shown in the effects gallery, for example `Katana slash`. */
   readonly name: string;
+  /** Whether the effect may play for players who turned flashes off. */
+  readonly canPlayWithoutFlashes: boolean;
   /** @returns What to draw for this moment; empty once the effect is over. */
   commands(scene: LineClearScene): readonly DrawCommand[];
 }
@@ -51,6 +56,11 @@ export interface LineClearEffect {
 export interface LineClearEffectDefinition {
   readonly id: string;
   readonly name: string;
+  /**
+   * When the effect lights the rows up: only during the `impact`, or `throughout`. Leave it out
+   * for an effect that never does; a test measures every effect's brightness against this.
+   */
+  readonly flashes?: 'impact' | 'throughout';
   /**
    * Only called before `EFFECT_END_PROGRESS`, so it need not check for the end of the effect.
    * Commands may reach past the well's edges; they are cropped to it.
@@ -62,7 +72,8 @@ export interface LineClearEffectDefinition {
 
 /**
  * Builds an effect from its drawing, adding the rules every effect shares: nothing is drawn from
- * `EFFECT_END_PROGRESS` on, and everything is cropped to the well. An effect only describes its
+ * `EFFECT_END_PROGRESS` on, everything is cropped to the well, and with flashes off an effect that
+ * flashes on impact holds its blocks still until the impact is over. An effect only describes its
  * look and motion.
  *
  * @example
@@ -71,6 +82,17 @@ export interface LineClearEffectDefinition {
 export const defineLineClearEffect = (definition: LineClearEffectDefinition): LineClearEffect => ({
   id: definition.id,
   name: definition.name,
-  commands: (scene) =>
-    scene.progress >= EFFECT_END_PROGRESS ? [] : keepInsideWell(definition.draw(scene)),
+  canPlayWithoutFlashes: definition.flashes !== 'throughout',
+  commands: (scene) => {
+    if (scene.progress >= EFFECT_END_PROGRESS) {
+      return [];
+    }
+    const isFlashMuted =
+      definition.flashes === 'impact' &&
+      !scene.allowsFlashes &&
+      scene.progress <= IMPACT_END_PROGRESS;
+    return isFlashMuted
+      ? clearedBlocks(scene).map((block) => blockCommand(block))
+      : keepInsideWell(definition.draw(scene));
+  },
 });

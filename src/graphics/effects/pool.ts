@@ -28,8 +28,14 @@ export const LINE_CLEAR_EFFECTS: readonly LineClearEffect[] = [
  */
 const PICK_NOISE_INDEX = -1;
 
-/** @returns The effect for the clear with this seed: random, but the same for its every frame. */
-export const pickLineClearEffect = (seed: number): LineClearEffect => {
-  const index = Math.floor(noise(seed, PICK_NOISE_INDEX) * LINE_CLEAR_EFFECTS.length);
-  return LINE_CLEAR_EFFECTS[index] ?? fade;
+const EFFECTS_WITHOUT_FLASHES = LINE_CLEAR_EFFECTS.filter((effect) => effect.canPlayWithoutFlashes);
+
+/**
+ * @param allowsFlashes - `false` leaves out the effects that cannot play without flashing.
+ * @returns The effect for the clear with this seed: random, but the same for its every frame.
+ */
+export const pickLineClearEffect = (seed: number, allowsFlashes = true): LineClearEffect => {
+  const effects = allowsFlashes ? LINE_CLEAR_EFFECTS : EFFECTS_WITHOUT_FLASHES;
+  const index = Math.floor(noise(seed, PICK_NOISE_INDEX) * effects.length);
+  return effects[index] ?? fade;
 };

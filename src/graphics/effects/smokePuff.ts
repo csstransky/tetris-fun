@@ -25,6 +25,7 @@ const GEM_RISE_SHARE = 0.6;
 export const smokePuff = defineLineClearEffect({
   id: 'smoke-puff',
   name: 'Smoke puff',
+  flashes: 'impact',
   draw: (scene) => {
     const followThrough = followThroughProgress(scene.progress);
     const commands: DrawCommand[] = [];

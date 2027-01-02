@@ -16,6 +16,7 @@ const SEED_STRIDE = 64;
 export const buildLineClearScene = (
   state: Pick<GameState, 'board' | 'seed' | 'totalLinesCleared'>,
   lineClear: LineClear,
+  allowsFlashes = true,
 ): LineClearScene => {
   const { board } = state;
   const rows = lineClear.rowIndexes.map((rowIndex): ClearedRow => {
@@ -34,5 +35,6 @@ export const buildLineClearScene = (
     elapsedMilliseconds: lineClear.elapsedMilliseconds,
     durationMilliseconds: lineClear.durationMilliseconds,
     seed: state.seed + state.totalLinesCleared * SEED_STRIDE + (lineClear.rowIndexes[0] ?? 0),
+    allowsFlashes,
   };
 };
