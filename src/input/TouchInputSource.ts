@@ -1,5 +1,6 @@
 import { InputIntent } from '@/input/InputSource.ts';
 import type { DetachInput, InputSource, IntentHandler } from '@/input/InputSource.ts';
+import { isInsideInteractiveElement } from '@/input/interactiveElements.ts';
 
 /** A point in viewport CSS pixels, as in `PointerEvent.clientX` / `clientY`. */
 export interface ScreenPoint {
@@ -192,12 +193,6 @@ export const acceptsPress = (pointerType: string, point: ScreenPoint, board: Are
     point.y >= board.top &&
     point.y <= board.top + board.height
   );
-};
-
-const INTERACTIVE_ELEMENTS = 'button, a, input, select, textarea';
-
-const isInsideInteractiveElement = (eventTarget: EventTarget | null): boolean => {
-  return eventTarget instanceof Element && eventTarget.closest(INTERACTIVE_ELEMENTS) !== null;
 };
 
 interface Finger {

@@ -256,6 +256,7 @@ export class KeyboardInputSource implements InputSource {
       view.removeEventListener('keydown', handleKeyDown);
       view.removeEventListener('keyup', handleKeyUp);
       view.removeEventListener('blur', releaseAll);
+      releaseAll();
       if (frameHandle !== null) {
         view.cancelAnimationFrame(frameHandle);
       }

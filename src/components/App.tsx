@@ -19,8 +19,8 @@ export const App = () => {
   const highScore = useHighScore(controller);
   const screenRef = useRef<HTMLDivElement>(null);
   const boardCanvasRef = useRef<HTMLCanvasElement>(null);
-  useInputSources(controller, screenRef, boardCanvasRef);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  useInputSources(controller, screenRef, boardCanvasRef, !isSettingsOpen);
 
   return (
     <div ref={screenRef} className={styles.app}>

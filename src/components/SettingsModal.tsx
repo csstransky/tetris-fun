@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import type { KeyboardEvent, PointerEvent } from 'react';
 import { updateEffectSettings, useEffectSettings } from '@/hooks/useEffectSettings.ts';
 import frames from '@/components/PixelFrame.module.css';
 import styles from '@/components/SettingsModal.module.css';
@@ -38,15 +37,11 @@ const Switch = ({ label, isOn, onText, offText, onChange }: SwitchProps) => (
   </li>
 );
 
-/** Keeps key and pointer presses inside the window from reaching the game's input. */
-const stopAtWindow = (event: KeyboardEvent | PointerEvent): void => {
-  event.stopPropagation();
-};
-
 /**
  * The settings window, drawn with the game's own panel, heading, font and buttons. A native
- * modal dialog: it traps focus, closes with Esc and dims the page behind it. Key presses inside
- * never reach the game, so Esc closes the window without also resuming play.
+ * modal dialog: it traps focus, closes with Esc and dims the page behind it. The game stops
+ * listening to input while it is open (see `App`), so Esc closes the window without also resuming
+ * play.
  */
 export const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -70,9 +65,6 @@ export const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
       className={`${frames.panel} ${styles.dialog}`}
       aria-labelledby="settings-heading"
       onClose={onClose}
-      onKeyDown={stopAtWindow}
-      onKeyUp={stopAtWindow}
-      onPointerDown={stopAtWindow}
     >
       <h2 id="settings-heading" className={frames.heading}>
         Settings

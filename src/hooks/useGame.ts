@@ -65,15 +65,18 @@ export const useGameSelector = <Selected>(
  *   by the time effects run.
  * @param boardCanvasRef - The board canvas, measured so a dragged piece follows the finger and
  *   taps rotate by which side of the board they land.
+ * @param isListening - `false` detaches every device, for when a window covers the game. Held
+ *   keys and fingers are let go, so nothing stays stuck when it closes.
  */
 export const useInputSources = (
   controller: GameController,
   touchTargetRef: RefObject<HTMLElement | null>,
   boardCanvasRef: RefObject<HTMLCanvasElement | null>,
+  isListening: boolean,
 ): void => {
   useEffect(() => {
     const target = touchTargetRef.current;
-    if (target === null) {
+    if (target === null || !isListening) {
       return;
     }
     const measureBoard = (): BoardMeasurement | null => {
@@ -95,7 +98,7 @@ export const useInputSources = (
         detach();
       }
     };
-  }, [controller, touchTargetRef, boardCanvasRef]);
+  }, [controller, touchTargetRef, boardCanvasRef, isListening]);
 };
 
 /**

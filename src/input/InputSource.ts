@@ -21,7 +21,7 @@ export type InputIntent = (typeof InputIntent)[keyof typeof InputIntent];
 
 export type IntentHandler = (intent: InputIntent) => void;
 
-/** Stops listening and releases any timers. */
+/** Stops listening, lets go of everything still held, and releases any timers. */
 export type DetachInput = () => void;
 
 /**
