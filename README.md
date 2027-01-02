@@ -37,6 +37,8 @@ npm run dev -- --host  # also reachable from a phone on the same network
 npm run check        # lint, format, typecheck, test, build
 ```
 
+With the dev server running, http://localhost:5173/gallery shows every sprite and line-clear effect in the game.
+
 ## Docs
 
 - [Architecture and decisions](docs/ARCHITECTURE.md), with a visual overview in [docs/architecture.html](docs/architecture.html) (open it in a browser)

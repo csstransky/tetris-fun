@@ -26,7 +26,7 @@ For a visual version with a full block diagram, open [architecture.html](archite
 - **graphics/**: the palette, every sprite and the line-clear effects as pure data (see [Pixel art](#pixel-art) and [Line-clear effects](#line-clear-effects)).
 - **render/**: `PixelArtRenderer` implements `Renderer` and draws the board from sprites with Canvas 2D: about 250 `drawImage` calls a frame, well under a millisecond. It also plays the line-clear effects from `graphics/effects/`, putting their draw commands on the canvas. `installTheme` publishes the palette and the screen's sprites as CSS custom properties for the React layer.
 - **React** renders only the HUD and overlays, re-rendering when a selected value (score, level, status) actually changes, not 60 times a second.
-- **gallery/** (beside `src/`): one folder per page for reviewing the art, every sprite at `/gallery/sprites/` and every line-clear effect at `/gallery/effects/`. They are separate HTML pages rather than routes, so the game's entry point knows nothing about them, and `vite build` bundles only the root `index.html`, which keeps them out of production. Vite runs with `appType: 'mpa'` so a mistyped address is a 404 instead of the game.
+- **gallery/** (beside `src/`): one folder per page for reviewing the art, every sprite at `/gallery/sprites/` and every line-clear effect at `/gallery/effects/`, with a menu of them at `/gallery/`. They are separate HTML pages rather than routes, so the game's entry point knows nothing about them, and `vite build` bundles only the root `index.html`, which keeps them out of production. Vite runs with `appType: 'mpa'` so a mistyped address is a 404 instead of the game, and a small plugin in `vite.config.ts` adds a missing trailing slash.
 
 ## Decisions
 
