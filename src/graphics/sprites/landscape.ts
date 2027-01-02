@@ -21,11 +21,14 @@ export const LANDSCAPE_COLORS = {
   farTreeBody: '#004058',
   farTreeDark: '#005870',
   farTreeLight: '#007890',
+  farTrunkShade: '#002c40',
 
   pineBody: '#000000',
   pineDark: '#005810',
   pineLight: '#108c20',
-  trunk: '#503000',
+  trunkShade: '#301c00',
+  trunk: '#5c3800',
+  trunkLight: '#8c5c10',
 
   grassLight: '#b8f818',
   grass: '#00a800',
@@ -93,28 +96,32 @@ const FAR_TREE_COLORS = {
   K: LANDSCAPE_COLORS.farTreeBody,
   D: LANDSCAPE_COLORS.farTreeDark,
   G: LANDSCAPE_COLORS.farTreeLight,
-  T: LANDSCAPE_COLORS.farTreeBody,
+  L: LANDSCAPE_COLORS.farTreeLight,
+  T: LANDSCAPE_COLORS.farTreeDark,
+  S: LANDSCAPE_COLORS.farTrunkShade,
 };
 
 const PINE_COLORS = {
   K: LANDSCAPE_COLORS.pineBody,
   D: LANDSCAPE_COLORS.pineDark,
   G: LANDSCAPE_COLORS.pineLight,
+  L: LANDSCAPE_COLORS.trunkLight,
   T: LANDSCAPE_COLORS.trunk,
+  S: LANDSCAPE_COLORS.trunkShade,
 };
 
 const FAR_TREE_SHAPE: Omit<PineTreeShape, 'seed'> = {
   width: 21,
-  height: 44,
+  height: 48,
   tiers: 5,
-  trunkHeight: 2,
+  trunkHeight: 6,
 };
 
 const PINE_SHAPE: Omit<PineTreeShape, 'seed'> = {
   width: 45,
-  height: 92,
+  height: 98,
   tiers: 7,
-  trunkHeight: 4,
+  trunkHeight: 10,
 };
 
 const FAR_TREES = [1, 2, 3].map((seed) =>
