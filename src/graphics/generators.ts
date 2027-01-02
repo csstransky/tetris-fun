@@ -43,18 +43,55 @@ export interface PineTreeShape {
   readonly height: number;
   /** How many jagged layers of branches the canopy has. */
   readonly tiers: number;
+  /** Height of the bare trunk below the branches. */
   readonly trunkHeight: number;
   /** Varies the jagged edge and needle strokes, so trees of the same shape differ. */
   readonly seed: number;
 }
 
+/** Thickness of a pine's trunk at the ground, as a fraction of the tree's height. */
+const TRUNK_THICKNESS = 0.1;
+
+/** Thickness of a pine's trunk where it meets the branches, as a fraction of its foot. */
+const TRUNK_TAPER = 0.6;
+
+/**
+ * One pixel of a pine's trunk, which narrows from the ground up to the branches. The bark is lit
+ * along the left edge and shaded along the right, with broken vertical grooves between.
+ *
+ * @param offset - Columns right of the trunk's center; negative to the left.
+ * @param row - Rows below the branches.
+ * @returns `L` for lit bark, `T` for plain bark, `S` for shaded bark, or a transparent pixel
+ *   outside the trunk.
+ */
+const trunkPixel = (offset: number, row: number, shape: PineTreeShape): string => {
+  const footHalfWidth = Math.round((shape.height * TRUNK_THICKNESS) / 2);
+  const progress = (row + 1) / shape.trunkHeight;
+  const halfWidth = Math.round(footHalfWidth * (TRUNK_TAPER + (1 - TRUNK_TAPER) * progress));
+  if (Math.abs(offset) > halfWidth) {
+    return TRANSPARENT_PIXEL;
+  }
+  if (offset === halfWidth) {
+    return 'S';
+  }
+  if (offset === -halfWidth) {
+    return 'L';
+  }
+  const plate = Math.floor(row / 4 + noise(offset, shape.seed));
+  const roughness = noise(offset * 31 + plate, shape.seed + 13);
+  if (roughness < 0.3) {
+    return 'S';
+  }
+  return roughness > 0.85 ? 'L' : 'T';
+};
+
 /**
  * A pine in the style of 8-bit platformer forests: a dark body under tiers of drooping
  * branches, with needle strokes slanting down and out from the trunk, sparse near the trunk and
- * dense at the branch tips.
+ * dense at the branch tips, standing on a tapered trunk of grooved bark.
  *
  * @param colors - Must define `K` for the shadowed body, `D` and `G` for dark and bright
- *   needles, and `T` for the trunk.
+ *   needles, and `L`, `T` and `S` for lit, plain and shaded bark.
  */
 export const definePineTree = (
   name: string,
@@ -78,7 +115,7 @@ export const definePineTree = (
   return generateSprite(name, shape.width, shape.height, colors, (column, row) => {
     const offset = Math.abs(column - center);
     if (row >= canopyHeight) {
-      return offset < 1 ? 'T' : TRANSPARENT_PIXEL;
+      return trunkPixel(column - center, row - canopyHeight, shape);
     }
     const halfWidth = halfWidthAt(row);
     if (offset > halfWidth) {
