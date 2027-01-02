@@ -301,32 +301,6 @@
         font-weight: 600;
         white-space: nowrap;
       }
-      .bars {
-        display: grid;
-        gap: 10px;
-        margin-top: 8px;
-      }
-      .bar {
-        display: grid;
-        grid-template-columns: 8.5em minmax(0, 1fr) 3em;
-        gap: 12px;
-        align-items: center;
-        font-size: 15px;
-      }
-      .bar .track {
-        height: 22px;
-        border-radius: 4px;
-        background: var(--band);
-      }
-      .bar .fill {
-        height: 100%;
-        border-radius: 4px;
-        background: var(--c);
-      }
-      .bar b {
-        text-align: right;
-        font-variant-numeric: tabular-nums;
-      }
       .note {
         font-size: 14px;
         color: var(--soft);
@@ -370,9 +344,6 @@
         }
         .layer {
           grid-template-columns: minmax(0, 1fr);
-        }
-        .bar {
-          grid-template-columns: 6.5em minmax(0, 1fr) 2.5em;
         }
       }
     </style>
@@ -588,10 +559,49 @@
       <div class="wrap two">
         <div>
           <h2>Tested where the logic lives</h2>
-          <div class="bars" id="bars"></div>
+          <table class="stack">
+            <thead>
+              <tr>
+                <th>Folder</th>
+                <th>What the tests cover</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-l="Folder">graphics/</td>
+                <td data-l="Covers">
+                  Every sprite is valid, and every line-clear effect ends on time and stays in the
+                  well
+                </td>
+              </tr>
+              <tr>
+                <td data-l="Folder">engine/</td>
+                <td data-l="Covers">
+                  The rules: board, rotation, scoring, randomizer, lock delay and the line-clear
+                  pause
+                </td>
+              </tr>
+              <tr>
+                <td data-l="Folder">input/</td>
+                <td data-l="Covers">Held-key timing and touch gestures</td>
+              </tr>
+              <tr>
+                <td data-l="Folder">runtime/</td>
+                <td data-l="Covers">The game loop and the store React reads</td>
+              </tr>
+              <tr>
+                <td data-l="Folder">lib/</td>
+                <td data-l="Covers">Saving the high score and settings</td>
+              </tr>
+              <tr>
+                <td data-l="Folder">components/</td>
+                <td data-l="Covers">The controls legend matches the real keys</td>
+              </tr>
+            </tbody>
+          </table>
           <p class="note">
-            Total: 328 unit tests, all passing, in a few seconds with no browser. CI runs Lint,
-            Typecheck, Test and Build as four parallel GitHub jobs, each its own status check.
+            300+ unit tests run in a few seconds with no browser. CI runs Lint, Typecheck, Test and
+            Build as four parallel GitHub jobs, each its own status check.
           </p>
         </div>
         <div>
@@ -665,16 +675,6 @@
           ['T-spins, combos', 'New actions and reducer cases', 'Yes, test-first'],
           ['Online leaderboard', 'TanStack Query in hooks/ plus a small backend', 'None'],
         ];
-        const tests = [
-          ['src/graphics', 144, 'render'],
-          ['src/engine', 90, 'engine'],
-          ['src/input', 39, 'input'],
-          ['src/components', 17, 'react'],
-          ['src/lib', 17, 'browser'],
-          ['src/runtime', 9, 'runtime'],
-          ['src/render', 7, 'render'],
-          ['gallery', 5, 'browser'],
-        ];
         const escape = (text) =>
           String(text).replace(
             /[&<>"']/g,
@@ -693,14 +693,6 @@
               `<tr><td data-l="Item">${escape(item)}</td><td data-l="Plugs in at">${escape(where)}</td><td data-l="Engine" class="${engine === 'None' ? '' : 'yes'}">${escape(engine)}</td></tr>`,
           )
           .join('');
-        const most = Math.max(...tests.map((t) => t[1]));
-        document.getElementById('bars').innerHTML = tests
-          .map(
-            ([name, count, layer]) =>
-              `<div class="bar"><code>${escape(name)}</code><div class="track"><div class="fill" style="--c:var(--${layer});width:${((count / most) * 100).toFixed(1)}%"></div></div><b>${count}</b></div>`,
-          )
-          .join('');
-
         const svg = document.getElementById('arch');
         const nodes = {
           keyboard: {
