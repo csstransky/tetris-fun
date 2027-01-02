@@ -59,5 +59,5 @@ components → hooks → runtime / input / render → graphics → engine
 - **No inline lint suppressions:** `eslint-disable` comments have no effect. Fix the cause, or change the rule in `eslint.config.js`, where it gets reviewed.
 - Grid reads go through `getCell()` in `engine/board.ts` (handles `noUncheckedIndexedAccess` in one place).
 - **Comments:** document the contract in JSDoc on the declaration (behavior, units, edge cases, `@returns`, `@throws`, `@example`); add `@param` only when it says more than the name and type. `eslint-plugin-jsdoc` checks that tags match the code and rejects descriptions that only repeat the name. Avoid inline `//` comments: rename, extract a function or write a test instead. Keep one only for a fact the code cannot show, such as a browser quirk. Never write a comment justifying a workaround; fix the cause or add a lint rule.
-- Tests are colocated as `*.test.ts` next to the code they cover.
+- Tests are colocated as `*.test.ts` next to the code they cover. `engine/gameInvariants.test.ts` plays random games and checks what must always hold; add to it when a new engine rule implies something that is always true.
 - Commits: one per logical block, short plain-sentence messages.
