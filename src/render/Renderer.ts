@@ -2,7 +2,7 @@ import type { GameState } from '@/engine/index.ts';
 
 /** How line clears look. None of it changes the game's timing. */
 export interface EffectSettings {
-  /** `full` picks a random effect for each clear; `simple` always fades the rows quietly. */
+  /** `full` plays the level's own effect; `simple` always fades the rows quietly. */
   readonly lineClearEffects: 'full' | 'simple';
   /** Whether the board shakes when a big clear lands. */
   readonly screenShake: boolean;

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
+import { CLASSIC_ART } from '@/graphics/effects/testScenes.ts';
 import { WELL_HEIGHT, keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
 
 describe('keepInsideWell', () => {
   it('crops a sprite leaving the bottom of the well to the part still inside it', () => {
     const [cropped] = keepInsideWell([
-      { kind: 'sprite', sprite: BLOCK_SPRITES.T, x: 10, y: WELL_HEIGHT - 6 },
+      { kind: 'sprite', sprite: CLASSIC_ART.blocks.T, x: 10, y: WELL_HEIGHT - 6 },
     ]);
     expect(cropped).toMatchObject({
       y: WELL_HEIGHT - 6,
@@ -17,7 +17,7 @@ describe('keepInsideWell', () => {
     const [cropped] = keepInsideWell([
       {
         kind: 'sprite',
-        sprite: BLOCK_SPRITES.T,
+        sprite: CLASSIC_ART.blocks.T,
         x: 10,
         y: -4,
         source: { x: 0, y: 8, width: 16, height: 8 },

@@ -1,4 +1,5 @@
 import type { Tetromino } from '@/engine/index.ts';
+import type { BlockArt } from '@/graphics/BlockArt.ts';
 import { keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
 import { EFFECT_END_PROGRESS, IMPACT_END_PROGRESS } from '@/graphics/effects/impact.ts';
@@ -24,6 +25,8 @@ export interface LineClearScene {
   readonly progress: number;
   readonly elapsedMilliseconds: number;
   readonly durationMilliseconds: number;
+  /** The sprites and colors to draw with: those of the level the lines were cleared on. */
+  readonly art: BlockArt;
   /** Fixed for the whole clear and different for each one: feed it to `noise` for variety. */
   readonly seed: number;
   /** `false` when the player turned flashes off: nothing may light the rows up. */

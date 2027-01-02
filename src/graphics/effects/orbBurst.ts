@@ -1,6 +1,4 @@
-import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
-import { ORB_FRAMES } from '@/graphics/sprites/effects.ts';
 import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress } from '@/graphics/effects/impact.ts';
 import { WELL_WIDTH, isInsideWell } from '@/graphics/effects/DrawCommand.ts';
@@ -43,6 +41,7 @@ export const orbBurst = defineLineClearEffect({
   name: 'Orb burst',
   flashes: 'impact',
   draw: (scene) => {
+    const { orbFrames, palette } = scene.art;
     const followThrough = followThroughProgress(scene.progress);
     const commands: DrawCommand[] = [];
 
@@ -50,7 +49,7 @@ export const orbBurst = defineLineClearEffect({
       for (const row of scene.rows) {
         commands.push({
           kind: 'rectangle',
-          color: EFFECT_COLORS.core,
+          color: palette.effectColors.core,
           x: 0,
           y: row.y,
           width: WELL_WIDTH,
@@ -68,7 +67,7 @@ export const orbBurst = defineLineClearEffect({
       if (flight <= 0) {
         continue;
       }
-      const sprite = ORB_FRAMES[Math.floor(flight * 10) % ORB_FRAMES.length] ?? ORB_FRAMES[0];
+      const sprite = orbFrames[Math.floor(flight * 10) % orbFrames.length] ?? orbFrames[0];
       if (sprite === undefined) {
         continue;
       }

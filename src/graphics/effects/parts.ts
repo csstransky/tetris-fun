@@ -1,6 +1,7 @@
 import type { Tetromino } from '@/engine/index.ts';
+import type { Sprite } from '@/graphics/Sprite.ts';
 import { noise } from '@/graphics/generators.ts';
-import { BLOCK_SIZE, BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
+import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { POWER_SCALE } from '@/graphics/effects/impact.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
 import type { LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
@@ -15,6 +16,7 @@ export const scaledCount = (scene: LineClearScene, count: number): number =>
 /** Every block of the cleared rows, with its place in the well. */
 export interface ClearedBlock {
   readonly tetromino: Tetromino;
+  readonly sprite: Sprite;
   readonly x: number;
   readonly y: number;
   readonly column: number;
@@ -29,6 +31,7 @@ export const clearedBlocks = (scene: LineClearScene): readonly ClearedBlock[] =>
   scene.rows.flatMap((row, rowNumber) =>
     row.cells.map((tetromino, column) => ({
       tetromino,
+      sprite: scene.art.blocks[tetromino],
       x: column * BLOCK_SIZE,
       y: row.y,
       column,
@@ -45,7 +48,7 @@ export const blockCommand = (
   coverage = 1,
 ): DrawCommand => ({
   kind: 'sprite',
-  sprite: BLOCK_SPRITES[block.tetromino],
+  sprite: block.sprite,
   x,
   y,
   coverage,

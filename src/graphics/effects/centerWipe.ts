@@ -1,6 +1,5 @@
 import { BOARD_COLUMNS } from '@/engine/index.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
-import { SPARKLE_FRAMES } from '@/graphics/sprites/effects.ts';
 import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress } from '@/graphics/effects/impact.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
@@ -25,6 +24,7 @@ export const centerWipe = defineLineClearEffect({
   id: 'center-wipe',
   name: 'Center wipe',
   draw: (scene) => {
+    const { sparkleFrames } = scene.art;
     const followThrough = followThroughProgress(scene.progress);
     const step = followThrough * TOTAL_STEPS;
     const commands: DrawCommand[] = [];
@@ -34,8 +34,8 @@ export const centerWipe = defineLineClearEffect({
         commands.push(blockCommand(block));
         continue;
       }
-      const frameIndex = Math.floor(((step - vanishesAt) / SPARKLE_STEPS) * SPARKLE_FRAMES.length);
-      const sparkle = SPARKLE_FRAMES[frameIndex];
+      const frameIndex = Math.floor(((step - vanishesAt) / SPARKLE_STEPS) * sparkleFrames.length);
+      const sparkle = sparkleFrames[frameIndex];
       if (sparkle === undefined) {
         continue;
       }

@@ -1,5 +1,4 @@
 import { BOARD_COLUMNS } from '@/engine/index.ts';
-import { EFFECT_COLORS, TETROMINO_RAMPS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
@@ -27,6 +26,8 @@ export const dissolve = defineLineClearEffect({
   id: 'dust',
   name: 'Dust',
   draw: (scene) => {
+    const { palette } = scene.art;
+    const colors = palette.effectColors;
     const followThrough = followThroughProgress(scene.progress);
     const commands: DrawCommand[] = [];
     const blocks = clearedBlocks(scene);
@@ -38,7 +39,7 @@ export const dissolve = defineLineClearEffect({
         commands.push(
           {
             kind: 'rectangle',
-            color: EFFECT_COLORS.glow,
+            color: colors.glow,
             x: 0,
             y: row.y - 1,
             width: WELL_WIDTH,
@@ -47,7 +48,7 @@ export const dissolve = defineLineClearEffect({
           },
           {
             kind: 'rectangle',
-            color: EFFECT_COLORS.glow,
+            color: colors.glow,
             x: 0,
             y: row.y + BLOCK_SIZE,
             width: WELL_WIDTH,
@@ -69,7 +70,7 @@ export const dissolve = defineLineClearEffect({
       if (crumbled < 1) {
         commands.push(blockCommand(block, block.x, block.y, 1 - crumbled));
       }
-      const ramp = TETROMINO_RAMPS[block.tetromino];
+      const ramp = palette.ramps[block.tetromino];
       for (let speck = 0; speck < dustPerBlock; speck += 1) {
         const seedIndex = 1000 + (block.index * 16 + speck) * 4;
         const bornAt = reachedAt + randomFor(scene, seedIndex) * 0.1;

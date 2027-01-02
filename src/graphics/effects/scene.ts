@@ -1,5 +1,6 @@
 import { HIDDEN_ROWS, getCell } from '@/engine/index.ts';
 import type { GameState, LineClear, Tetromino } from '@/engine/index.ts';
+import type { BlockArt } from '@/graphics/BlockArt.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { powerForLineCount } from '@/graphics/effects/impact.ts';
 import type { ClearedRow, LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
@@ -16,6 +17,7 @@ const SEED_STRIDE = 64;
 export const buildLineClearScene = (
   state: Pick<GameState, 'board' | 'seed' | 'totalLinesCleared'>,
   lineClear: LineClear,
+  art: BlockArt,
   allowsFlashes = true,
 ): LineClearScene => {
   const { board } = state;
@@ -35,6 +37,7 @@ export const buildLineClearScene = (
     elapsedMilliseconds: lineClear.elapsedMilliseconds,
     durationMilliseconds: lineClear.durationMilliseconds,
     seed: state.seed + state.totalLinesCleared * SEED_STRIDE + (lineClear.rowIndexes[0] ?? 0),
+    art,
     allowsFlashes,
   };
 };

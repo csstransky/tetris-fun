@@ -1,5 +1,4 @@
-import { EFFECT_COLORS } from '@/graphics/palette.ts';
-import { BLOCK_SIZE, BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
+import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
@@ -29,7 +28,7 @@ export const shatter = defineLineClearEffect({
       for (const block of blocks) {
         commands.push(blockCommand(block), {
           kind: 'rectangle',
-          color: EFFECT_COLORS.core,
+          color: scene.art.palette.effectColors.core,
           x: block.x,
           y: block.y,
           width: BLOCK_SIZE,
@@ -57,7 +56,7 @@ export const shatter = defineLineClearEffect({
             (1 - shardRow / shardsAcross / 2);
           commands.push({
             kind: 'sprite',
-            sprite: BLOCK_SPRITES[block.tetromino],
+            sprite: block.sprite,
             x: Math.round(block.x + shardColumn * shardSize + sideways * followThrough),
             y: Math.round(
               block.y +

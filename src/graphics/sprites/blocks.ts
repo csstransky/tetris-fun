@@ -1,5 +1,6 @@
 import type { Tetromino } from '@/engine/index.ts';
-import { TETROMINO_RAMPS, rampColors } from '@/graphics/palette.ts';
+import { rampColors } from '@/graphics/palette.ts';
+import type { ColorRamp } from '@/graphics/palette.ts';
 import { defineSprite } from '@/graphics/Sprite.ts';
 import type { Sprite } from '@/graphics/Sprite.ts';
 
@@ -124,23 +125,9 @@ const surroundWithBevel = (emblem: readonly string[]): readonly string[] => {
   ];
 };
 
-const defineBlock = (tetromino: Tetromino): Sprite =>
-  defineSprite(
-    `block.${tetromino}`,
-    surroundWithBevel(EMBLEMS[tetromino]),
-    rampColors(TETROMINO_RAMPS[tetromino]),
-  );
-
 /** The 16×16 block every cell of a tetromino is drawn with, locked or falling. */
-export const BLOCK_SPRITES: Readonly<Record<Tetromino, Sprite>> = {
-  I: defineBlock('I'),
-  O: defineBlock('O'),
-  T: defineBlock('T'),
-  S: defineBlock('S'),
-  Z: defineBlock('Z'),
-  J: defineBlock('J'),
-  L: defineBlock('L'),
-};
+export const createBlockSprite = (tetromino: Tetromino, ramp: ColorRamp): Sprite =>
+  defineSprite(`block.${tetromino}`, surroundWithBevel(EMBLEMS[tetromino]), rampColors(ramp));
 
 const GHOST_ROWS = [
   'LLLBBBBBBBBBBLLL',
@@ -161,19 +148,14 @@ const GHOST_ROWS = [
   'LLLBBBBBBBBBBLLL',
 ];
 
-const defineGhost = (tetromino: Tetromino): Sprite =>
-  defineSprite(`ghost.${tetromino}`, GHOST_ROWS, rampColors(TETROMINO_RAMPS[tetromino]));
-
 /**
  * The landing preview: a hollow outline in the piece's base tone with bright corners, so it
  * reads clearly without competing with real blocks.
+ *
+ * @param color - Drawn instead of the ramp's base, for pieces too dark to see against the well.
  */
-export const GHOST_SPRITES: Readonly<Record<Tetromino, Sprite>> = {
-  I: defineGhost('I'),
-  O: defineGhost('O'),
-  T: defineGhost('T'),
-  S: defineGhost('S'),
-  Z: defineGhost('Z'),
-  J: defineGhost('J'),
-  L: defineGhost('L'),
-};
+export const createGhostSprite = (
+  tetromino: Tetromino,
+  ramp: ColorRamp,
+  color = ramp.base,
+): Sprite => defineSprite(`ghost.${tetromino}`, GHOST_ROWS, { B: color, L: ramp.light });
