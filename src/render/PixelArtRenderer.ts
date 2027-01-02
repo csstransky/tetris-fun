@@ -9,8 +9,9 @@ import type { ActivePiece, GameState, LineClear, Tetromino } from '@/engine/inde
 import type { BlockArt } from '@/graphics/BlockArt.ts';
 import type { Sprite } from '@/graphics/Sprite.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
+import { boardShakeOffset } from '@/render/boardShake.ts';
 import { drawCommands } from '@/render/drawCommands.ts';
-import { isFlashing, settleOffset, shakeOffset } from '@/graphics/effects/impact.ts';
+import { isFlashing, settleOffset } from '@/graphics/effects/impact.ts';
 import { buildLineClearScene } from '@/graphics/effects/scene.ts';
 import { displayedLevel } from '@/graphics/levels/displayedLevel.ts';
 import { lineClearThemeForLevel } from '@/graphics/levels/lineClearThemes.ts';
@@ -131,6 +132,7 @@ export class PixelArtRenderer implements Renderer {
     }
     this.#lastDrawnState = state;
 
+    this.#shiftCanvas(boardShakeOffset(state, this.#effectSettings));
     const theme = this.#chooseTheme(displayedLevel(state));
     const { art } = theme;
     const scene = this.#scene.context;
@@ -164,6 +166,19 @@ export class PixelArtRenderer implements Renderer {
     this.#context.drawImage(prescaled.canvas, 0, 0, this.#canvas.width, this.#canvas.height);
   }
 
+  /**
+   * Moves the canvas on the page, so the board shakes frame and all without being cut off at the
+   * canvas's edges. Layout around it stays put.
+   *
+   * @param offset - Sideways, in art pixels; rounded to whole device pixels to stay sharp.
+   */
+  #shiftCanvas(offset: number): void {
+    const { width, style } = this.#canvas;
+    const cssPixelsPerDevicePixel = Number.parseFloat(style.width) / width;
+    const deviceOffset = Math.round((offset * width) / NATIVE_SIZE.width);
+    style.translate = offset === 0 ? '' : `${deviceOffset * cssPixelsPerDevicePixel}px`;
+  }
+
   #getBackdrop(art: BlockArt): HTMLCanvasElement {
     const backdrop = this.#backdrops.get(art) ?? PixelArtRenderer.#drawBackdrop(art);
     this.#backdrops.set(art, backdrop);
@@ -187,14 +202,12 @@ export class PixelArtRenderer implements Renderer {
   }
 
   /**
-   * Draws the board during the line-clear pause: the stack (shaking through the impact, then
-   * sliding down into the gap), the effect on the cleared rows, and the Tetris flash, all clipped
-   * to the well.
+   * Draws the board during the line-clear pause: the stack (sliding down into the gap at the end),
+   * the effect on the cleared rows, and the Tetris flash, all clipped to the well.
    */
   #drawLineClear(state: GameState, lineClear: LineClear, { art, effect }: LineClearTheme): void {
     const settings = this.#effectSettings;
     const scene = buildLineClearScene(state, lineClear, art, settings.flashes);
-    const shake = settings.screenShake ? shakeOffset(scene.power, scene.progress) : 0;
     const context = this.#scene.context;
 
     context.save();
@@ -216,7 +229,7 @@ export class PixelArtRenderer implements Renderer {
         if (cell !== null) {
           context.drawImage(
             getSpriteImage(art.blocks[cell]),
-            FRAME_WIDTH + columnIndex * BLOCK_SIZE + shake,
+            FRAME_WIDTH + columnIndex * BLOCK_SIZE,
             FRAME_WIDTH + y,
           );
         }
@@ -224,7 +237,7 @@ export class PixelArtRenderer implements Renderer {
     });
 
     const commands = effectForSettings(effect, settings).commands(scene);
-    drawCommands(context, commands, FRAME_WIDTH + shake, FRAME_WIDTH);
+    drawCommands(context, commands, FRAME_WIDTH, FRAME_WIDTH);
 
     if (settings.flashes && isFlashing(scene.power, scene.elapsedMilliseconds)) {
       context.fillStyle = art.palette.effectColors.core;

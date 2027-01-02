@@ -1,10 +1,10 @@
 import type { GameState } from '@/engine/index.ts';
 
-/** How line clears look. None of it changes the game's timing. */
+/** How line clears look and what shakes. None of it changes the game's timing. */
 export interface EffectSettings {
   /** `full` plays the level's own effect; `simple` always fades the rows quietly. */
   readonly lineClearEffects: 'full' | 'simple';
-  /** Whether the board shakes when a big clear lands. */
+  /** Whether the board shakes when a big clear lands, and the Hold box when a piece goes in. */
   readonly screenShake: boolean;
   /** Whether line clears may light up: the white flash on a Tetris, and bright effects. */
   readonly flashes: boolean;
