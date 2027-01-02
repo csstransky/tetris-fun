@@ -36,7 +36,10 @@ export interface LineClearScene {
  * the well. {@link defineLineClearEffect} holds every effect to both.
  */
 export interface LineClearEffect {
-  /** A short stable name for links, for example `katana-slash` in `?effects&effect=katana-slash`. */
+  /**
+   * A short stable name for links, for example `katana-slash` in
+   * `/gallery/effects/?effect=katana-slash`.
+   */
   readonly id: string;
   /** Shown in the effects gallery, for example `Katana slash`. */
   readonly name: string;

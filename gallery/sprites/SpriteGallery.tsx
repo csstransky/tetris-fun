@@ -31,7 +31,7 @@ import {
 import { BOARD_FRAME, BUTTON_FRAME, PANEL_FRAME, WELL_TILE } from '@/graphics/sprites/scenery.ts';
 import { getLandscapeDataUrl } from '@/render/landscape.ts';
 import { getSpriteDataUrl } from '@/render/spriteAtlas.ts';
-import styles from '@/components/SpriteGallery.module.css';
+import styles from '@gallery/sprites/SpriteGallery.module.css';
 
 /** Screen pixels per art pixel in the gallery. */
 const ZOOM = 4;
@@ -70,7 +70,7 @@ const Swatch = ({ name, color }: { readonly name: string; readonly color: string
 
 /**
  * Every sprite enlarged and labeled with its name, plus the palette, so art can be reviewed and
- * discussed by name. Development only: open the dev server with `?sprites`.
+ * discussed by name. Development only: open the dev server with `/gallery/sprites/`.
  */
 export const SpriteGallery = () => (
   <main className={styles.gallery}>

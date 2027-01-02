@@ -59,7 +59,7 @@ export default defineConfig([
 
   // Doc comments must stay valid and match the code. Nothing here forces docs to exist.
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['{src,gallery}/**/*.{ts,tsx}'],
     extends: [
       jsdoc.configs['flat/logical-typescript-error'],
       jsdoc.configs['flat/stylistic-typescript-error'],

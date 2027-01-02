@@ -26,6 +26,7 @@ For a visual version with a full block diagram, open [architecture.html](archite
 - **graphics/**: the palette, every sprite and the line-clear effects as pure data (see [Pixel art](#pixel-art) and [Line-clear effects](#line-clear-effects)).
 - **render/**: `PixelArtRenderer` implements `Renderer` and draws the board from sprites with Canvas 2D: about 250 `drawImage` calls a frame, well under a millisecond. It also plays the line-clear effects from `graphics/effects/`, putting their draw commands on the canvas. `installTheme` publishes the palette and the screen's sprites as CSS custom properties for the React layer.
 - **React** renders only the HUD and overlays, re-rendering when a selected value (score, level, status) actually changes, not 60 times a second.
+- **gallery/** (beside `src/`): one folder per page for reviewing the art, every sprite at `/gallery/sprites/` and every line-clear effect at `/gallery/effects/`. They are separate HTML pages rather than routes, so the game's entry point knows nothing about them, and `vite build` bundles only the root `index.html`, which keeps them out of production. Vite runs with `appType: 'mpa'` so a mistyped address is a 404 instead of the game.
 
 ## Decisions
 
@@ -74,7 +75,7 @@ Clears are meant to feel heavy, borrowing hit-stop from action games: on contact
 - **Nothing outlasts the pause.** Every effect works in progress (0 to 1), not milliseconds, so it shortens with the pause, and it draws nothing from 90% on. Effects are built with `defineLineClearEffect`, which applies that cut-off and crops everything to the well, so each effect describes only its own look and motion; a shared test still holds every effect in the pool to the rule. Only one clear can exist at a time, so effects never overlap.
 - **Three phases.** Impact (0–30%): the hit-stop, the contact frame held while the board shakes sideways with a dying amplitude. Follow-through (30–90%): the effect plays out and fades. Settle (90–100%): the rows above slide down into the gap, ending exactly where the engine puts them.
 - **Power is the number of lines.** It scales each effect's size and particle count, the shake (none for singles and doubles, 1 then 2 art pixels) and adds a two-frame white flash of the whole well for a Tetris.
-- **A random pool.** Each clear picks one of eight effects from its seed: katana slash, dust, light burst, center wipe, shatter, smoke puff, orb burst and flame burst. The Simple setting, the default for players who prefer reduced motion, always plays a quiet dither fade with no shake or flash. The dev server shows every effect at every power and level at `?effects`, with slow motion, and can freeze one frame for screenshots.
+- **A random pool.** Each clear picks one of eight effects from its seed: katana slash, dust, light burst, center wipe, shatter, smoke puff, orb burst and flame burst. The Simple setting, the default for players who prefer reduced motion, always plays a quiet dither fade with no shake or flash. The dev server shows every effect at every power and level at `/gallery/effects/`, with slow motion, and can freeze one frame for screenshots.
 
 ### Rules
 

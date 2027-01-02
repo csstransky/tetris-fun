@@ -7,8 +7,8 @@ import {
   FRAME_MILLISECONDS,
   advanceGame,
   createClearingGame,
-} from '@/components/effectGallerySample.ts';
-import styles from '@/components/EffectGallery.module.css';
+} from '@gallery/effects/effectGallerySample.ts';
+import styles from '@gallery/effects/EffectGallery.module.css';
 
 /** The pool plus the quiet fade, each once. */
 const ALL_EFFECTS: readonly LineClearEffect[] = [...new Set([...LINE_CLEAR_EFFECTS, fade])];
@@ -44,8 +44,8 @@ const readCaptureRequest = (search: string): CaptureRequest | null => {
 
 /**
  * One board frozen at one frame of a clear, at one screen pixel per art pixel and nothing else
- * on the page, for screenshots: `?effects&effect=katana-slash&lines=4&level=1&frame=6`. The
- * canvas gets `data-ready` once drawn.
+ * on the page, for screenshots: `/gallery/effects/?effect=katana-slash&lines=4&level=1&frame=6`.
+ * The canvas gets `data-ready` once drawn.
  */
 const EffectCapture = ({ effect, lineCount, level, frame }: CaptureRequest) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -190,8 +190,8 @@ const EffectBrowser = () => {
 
 /**
  * Every line-clear effect playing on a real board, for reviewing them side by side. Development
- * only: open the dev server with `?effects`. Add `&effect=<id>&lines=<n>&level=<n>&frame=<i>` for
- * one frozen frame, for screenshots.
+ * only: open the dev server with `/gallery/effects/`. Add
+ * `?effect=<id>&lines=<n>&level=<n>&frame=<i>` for one frozen frame, for screenshots.
  */
 export const EffectGallery = () => {
   const captureRequest = readCaptureRequest(window.location.search);
