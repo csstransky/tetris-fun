@@ -12,6 +12,36 @@
   touch-action: manipulation;
 }
 
+/*
+ * Knocked sideways once as a piece goes in. The class stays until the next piece locks, when
+ * holding is possible again, so each hold plays the shake from the start.
+ */
+.shaking {
+  animation: shake 240ms step-end;
+}
+
+@keyframes shake {
+  0% {
+    translate: 4px;
+  }
+
+  20% {
+    translate: -4px;
+  }
+
+  40% {
+    translate: 3px;
+  }
+
+  60% {
+    translate: -2px;
+  }
+
+  80% {
+    translate: 1px;
+  }
+}
+
 /* Centers the piece in whatever height is left under the heading. */
 .piece {
   flex: 1;
