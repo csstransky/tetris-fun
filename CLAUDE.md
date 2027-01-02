@@ -24,7 +24,7 @@ Node 26 (see `.nvmrc`).
 
 Run `npm run check` before every commit.
 
-## Layering (enforced by ESLint where possible)
+## Layering (enforced by ESLint: `LAYER_IMPORTS` in `eslint.config.js`)
 
 ```
 components → hooks → runtime / input / render → graphics → engine
@@ -54,6 +54,9 @@ components → hooks → runtime / input / render → graphics → engine
 - **Selector rule for `useSyncExternalStore`:** selector hooks must return a primitive or a reference that already exists in state. Never build a new object or array inside a selector or `getSnapshot` — it causes an infinite render loop.
 - **`const` arrow functions, never the `function` keyword:** `const repeatsAfter = (heldMilliseconds: number): number => { ... };`, components included. Class and object methods stay methods. ESLint enforces it.
 - **Imports use the `@/` alias for `src/`** (`import { getCell } from '@/engine/index.ts'`) and `@gallery/` for `gallery/`, never relative paths. Code outside `engine/` imports from `@/engine/index.ts` only. ESLint enforces both.
+- **No `useEffect` in components.** Derive the value while rendering or handle it in the event that caused it. To connect to an outside system, write a named hook in `src/hooks/`. ESLint enforces it.
+- **No timers or animation frames** outside `src/runtime/` and `src/input/`. ESLint enforces it.
+- **No inline lint suppressions:** `eslint-disable` comments have no effect. Fix the cause, or change the rule in `eslint.config.js`, where it gets reviewed.
 - Grid reads go through `getCell()` in `engine/board.ts` (handles `noUncheckedIndexedAccess` in one place).
 - **Comments:** document the contract in JSDoc on the declaration (behavior, units, edge cases, `@returns`, `@throws`, `@example`); add `@param` only when it says more than the name and type. `eslint-plugin-jsdoc` checks that tags match the code and rejects descriptions that only repeat the name. Avoid inline `//` comments: rename, extract a function or write a test instead. Keep one only for a fact the code cannot show, such as a browser quirk. Never write a comment justifying a workaround; fix the cause or add a lint rule.
 - Tests are colocated as `*.test.ts` next to the code they cover.
