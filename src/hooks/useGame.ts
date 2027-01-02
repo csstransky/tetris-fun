@@ -87,7 +87,11 @@ export const useInputSources = (
       const bounds = canvas.getBoundingClientRect();
       return bounds.width === 0 ? null : { bounds, columnWidthPixels: measureColumnWidth(canvas) };
     };
-    const sources: InputSource[] = [new KeyboardInputSource(), new TouchInputSource(measureBoard)];
+    const isNotClearingLines = (): boolean => controller.getSnapshot().lineClear === null;
+    const sources: InputSource[] = [
+      new KeyboardInputSource(),
+      new TouchInputSource(measureBoard, isNotClearingLines),
+    ];
     const detachAll = sources.map((source) =>
       source.attach(target, (intent) => {
         controller.handleIntent(intent);

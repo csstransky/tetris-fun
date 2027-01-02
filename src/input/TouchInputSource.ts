@@ -55,6 +55,8 @@ export interface TouchGesture {
    * finger sends no events, so the gesture cannot notice by itself.
    */
   holdStill(): InputIntent[];
+  /** Makes the sideways moves that were held back while no piece could move. */
+  catchUp(): InputIntent[];
   release(point: ScreenPoint, timeMilliseconds: number): InputIntent[];
   /** Ends any soft drop, so it never sticks when the browser takes the finger away. */
   cancel(): InputIntent[];
@@ -70,11 +72,15 @@ export interface TouchGesture {
  * - **Flick down** to hard drop, **flick up** to hold.
  * - **Tap** right of the board's center to rotate clockwise, left of it to rotate
  *   counter-clockwise.
+ *
+ * @param canMovePiece - While it returns `false` (the line-clear pause), sideways moves are held
+ *   back instead of lost, so the next piece can still catch up with the finger.
  */
 export const createTouchGesture = (
   start: ScreenPoint,
   startTimeMilliseconds: number,
   { bounds, columnWidthPixels }: BoardMeasurement,
+  canMovePiece: () => boolean = () => true,
 ): TouchGesture => {
   let latestSample: Sample = { point: start, timeMilliseconds: startTimeMilliseconds };
   let recentSamples: readonly Sample[] = [latestSample];
@@ -115,8 +121,11 @@ export const createTouchGesture = (
     if (columnOffset === 0) {
       return [];
     }
-    anchorX += columnOffset * columnWidthPixels;
     hasStayedStill = false;
+    if (!canMovePiece()) {
+      return [];
+    }
+    anchorX += columnOffset * columnWidthPixels;
     const intent = columnOffset > 0 ? InputIntent.MoveRight : InputIntent.MoveLeft;
     return Array.from({ length: Math.abs(columnOffset) }, () => intent);
   };
@@ -149,6 +158,10 @@ export const createTouchGesture = (
       }
       isHoldDropping = true;
       return setSoftDrop(true);
+    },
+
+    catchUp() {
+      return isFlickingDown ? [] : stepSideways(latestSample.point);
     },
 
     release(point, timeMilliseconds) {
@@ -211,21 +224,44 @@ interface Finger {
  */
 export class TouchInputSource implements InputSource {
   readonly #measureBoard: () => BoardMeasurement | null;
+  readonly #canMovePiece: () => boolean;
 
   /**
    * @param measureBoard - Returns where the board currently is on screen, or `null` before it is
    *   laid out (presses are then ignored). Measured when each finger lands.
+   * @param canMovePiece - Returns `false` while there is no piece to move, as in the line-clear
+   *   pause. Fingers dragged meanwhile move the next piece as soon as it returns `true`.
    */
-  constructor(measureBoard: () => BoardMeasurement | null) {
+  constructor(
+    measureBoard: () => BoardMeasurement | null,
+    canMovePiece: () => boolean = () => true,
+  ) {
     this.#measureBoard = measureBoard;
+    this.#canMovePiece = canMovePiece;
   }
 
   attach(target: HTMLElement, onIntent: IntentHandler): DetachInput {
     const fingers = new Map<number, Finger>();
+    let catchUpHandle: number | null = null;
 
     const emit = (intents: readonly InputIntent[]): void => {
       for (const intent of intents) {
         onIntent(intent);
+      }
+    };
+
+    /** Waits until a piece can move again, then moves it to where the fingers are. */
+    const catchUpWhenPossible = (): void => {
+      catchUpHandle = null;
+      if (fingers.size === 0) {
+        return;
+      }
+      if (!this.#canMovePiece()) {
+        catchUpHandle = window.requestAnimationFrame(catchUpWhenPossible);
+        return;
+      }
+      for (const { gesture } of fingers.values()) {
+        emit(gesture.catchUp());
       }
     };
 
@@ -251,7 +287,7 @@ export class TouchInputSource implements InputSource {
       }
       event.preventDefault();
       target.setPointerCapture(event.pointerId);
-      const gesture = createTouchGesture(point, event.timeStamp, board);
+      const gesture = createTouchGesture(point, event.timeStamp, board, this.#canMovePiece);
       const holdTimer = window.setTimeout(() => {
         emit(gesture.holdStill());
       }, TAP_MAXIMUM_DURATION_MILLISECONDS);
@@ -262,6 +298,9 @@ export class TouchInputSource implements InputSource {
       const finger = fingers.get(event.pointerId);
       if (finger !== undefined) {
         emit(finger.gesture.moveTo({ x: event.clientX, y: event.clientY }, event.timeStamp));
+        if (!this.#canMovePiece()) {
+          catchUpHandle ??= window.requestAnimationFrame(catchUpWhenPossible);
+        }
       }
     };
 
@@ -301,6 +340,9 @@ export class TouchInputSource implements InputSource {
       target.removeEventListener('pointerup', handlePointerUp);
       target.removeEventListener('pointercancel', handlePointerCancel);
       target.removeEventListener('contextmenu', preventLongPressMenu);
+      if (catchUpHandle !== null) {
+        window.cancelAnimationFrame(catchUpHandle);
+      }
       for (const pointerId of fingers.keys()) {
         cancelGesture(pointerId);
       }

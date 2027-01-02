@@ -293,3 +293,46 @@ describe('where presses are accepted', () => {
     expect(acceptsPress('mouse', besideBoard, area)).toBe(false);
   });
 });
+
+describe('dragging while no piece can move', () => {
+  const land = (canMovePiece: () => boolean): TouchGesture =>
+    createTouchGesture({ x: 200, y: 200 }, 0, board, canMovePiece);
+
+  it('holds sideways moves back and makes them once a piece can move', () => {
+    let canMove = false;
+    const gesture = land(() => canMove);
+    expect(gesture.moveTo({ x: 200 + COLUMN_WIDTH * 3, y: 200 }, 200)).toEqual([]);
+    expect(gesture.catchUp()).toEqual([]);
+    canMove = true;
+    expect(gesture.catchUp()).toEqual([
+      InputIntent.MoveRight,
+      InputIntent.MoveRight,
+      InputIntent.MoveRight,
+    ]);
+    expect(gesture.catchUp()).toEqual([]);
+  });
+
+  it('only counts where the finger ends up, not the way there', () => {
+    let canMove = false;
+    const gesture = land(() => canMove);
+    gesture.moveTo({ x: 200 + COLUMN_WIDTH * 4, y: 200 }, 200);
+    gesture.moveTo({ x: 200 - COLUMN_WIDTH, y: 200 }, 400);
+    canMove = true;
+    expect(gesture.catchUp()).toEqual([InputIntent.MoveLeft]);
+  });
+
+  it('does not mistake the drag for a tap or a still finger', () => {
+    const gesture = land(() => false);
+    gesture.moveTo({ x: 200 + COLUMN_WIDTH, y: 200 }, 100);
+    expect(gesture.holdStill()).toEqual([]);
+    expect(gesture.release({ x: 200 + COLUMN_WIDTH, y: 200 }, 200)).toEqual([]);
+  });
+
+  it('does not let a flick drift the next piece sideways', () => {
+    let canMove = false;
+    const gesture = land(() => canMove);
+    gesture.moveTo({ x: 200 + COLUMN_WIDTH, y: 300 }, 50);
+    canMove = true;
+    expect(gesture.catchUp()).toEqual([]);
+  });
+});
