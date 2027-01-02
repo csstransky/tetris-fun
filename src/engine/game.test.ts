@@ -303,6 +303,11 @@ describe('game over', () => {
     expect(reduceGame(over, hardDrop)).toBe(over);
   });
 
+  it('ignores soft drop once the game is over', () => {
+    const over: GameState = { ...createGame(SEED), status: GameStatus.GameOver };
+    expect(reduceGame(over, { type: GameActionType.SetSoftDrop, isActive: true })).toBe(over);
+  });
+
   it('ends the game when a piece locks entirely above the visible field', () => {
     const oPieceInHiddenRows: ActivePiece = { ...groundedOPiece, position: { row: 0, column: 0 } };
     const leftColumnsStackedToTheTop = Array.from({ length: VISIBLE_ROWS }, () => '##........');

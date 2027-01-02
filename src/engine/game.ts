@@ -148,10 +148,10 @@ const togglePause = (state: GameState): GameState => {
 
 /**
  * Turns soft drop on or off. Either way the gravity timer restarts, so time banked at one speed
- * is never spent at the other.
+ * is never spent at the other. Ignored once the game is over.
  */
 const setSoftDrop = (state: GameState, isActive: boolean): GameState => {
-  if (state.isSoftDropActive === isActive) {
+  if (state.isSoftDropActive === isActive || state.status === GameStatus.GameOver) {
     return state;
   }
   return {
