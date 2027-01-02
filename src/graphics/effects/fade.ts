@@ -1,4 +1,4 @@
-import { BLOCK_SIZE, BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
+import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress } from '@/graphics/effects/impact.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
@@ -15,7 +15,7 @@ export const fade = defineLineClearEffect({
     return scene.rows.flatMap((row) =>
       row.cells.map((tetromino, column): DrawCommand => ({
         kind: 'sprite',
-        sprite: BLOCK_SPRITES[tetromino],
+        sprite: scene.art.blocks[tetromino],
         x: column * BLOCK_SIZE,
         y: row.y,
         coverage,

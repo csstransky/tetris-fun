@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { useGameController, useHighScore, useInputSources } from '@/hooks/useGame.ts';
+import { useLevelBackground } from '@/hooks/useLevelLook.ts';
 import styles from '@/components/App.module.css';
+import { BackgroundParticles } from '@/components/BackgroundParticles.tsx';
 import { ControlsHint } from '@/components/ControlsHint.tsx';
 import { GameCanvas } from '@/components/GameCanvas.tsx';
 import { HoldPreview } from '@/components/HoldPreview.tsx';
@@ -16,6 +18,7 @@ import { SettingsModal } from '@/components/SettingsModal.tsx';
  */
 export const App = () => {
   const controller = useGameController();
+  const background = useLevelBackground(controller);
   const highScore = useHighScore(controller);
   const screenRef = useRef<HTMLDivElement>(null);
   const boardCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -24,6 +27,7 @@ export const App = () => {
 
   return (
     <div ref={screenRef} className={styles.app}>
+      <BackgroundParticles motion={background.particles.motion} />
       <header className={styles.status}>
         <h1 className={styles.title}>Tetris Fun</h1>
         <HoldPreview controller={controller} />

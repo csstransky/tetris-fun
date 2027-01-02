@@ -1,0 +1,28 @@
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.choice legend {
+  float: left;
+  margin-right: 8px;
+  line-height: 26px;
+}
+
+.option {
+  padding: 4px 10px;
+  border: 1px solid var(--color-metal-light);
+  background: var(--color-metal-dark);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.option[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}

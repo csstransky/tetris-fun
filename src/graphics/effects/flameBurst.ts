@@ -1,6 +1,4 @@
-import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
-import { FLAME_FRAMES } from '@/graphics/sprites/effects.ts';
 import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
@@ -25,6 +23,8 @@ export const flameBurst = defineLineClearEffect({
   name: 'Flame burst',
   flashes: 'impact',
   draw: (scene) => {
+    const { flameFrames, palette } = scene.art;
+    const colors = palette.effectColors;
     const followThrough = followThroughProgress(scene.progress);
     const commands: DrawCommand[] = [];
     const blocks = clearedBlocks(scene);
@@ -34,7 +34,7 @@ export const flameBurst = defineLineClearEffect({
       for (const block of blocks) {
         commands.push(blockCommand(block), {
           kind: 'rectangle',
-          color: EFFECT_COLORS.flameLight,
+          color: colors.flameLight,
           x: block.x,
           y: block.y,
           width: BLOCK_SIZE,
@@ -50,8 +50,8 @@ export const flameBurst = defineLineClearEffect({
     for (const block of blocks) {
       const frame =
         followThrough < FLICKER_SHARE
-          ? FLAME_FRAMES[(Math.floor(followThrough * FLICKERS) + block.column) % 2]
-          : FLAME_FRAMES[2];
+          ? flameFrames[(Math.floor(followThrough * FLICKERS) + block.column) % 2]
+          : flameFrames[2];
       if (frame !== undefined) {
         commands.push({ kind: 'sprite', sprite: frame, x: block.x, y: block.y - rise, coverage });
       }
@@ -69,7 +69,7 @@ export const flameBurst = defineLineClearEffect({
         const sway = Math.sin((life + randomFor(scene, seedIndex + 2)) * Math.PI * 4) * 2;
         commands.push({
           kind: 'rectangle',
-          color: life < 0.5 ? EFFECT_COLORS.flameCore : EFFECT_COLORS.flameBase,
+          color: life < 0.5 ? colors.flameCore : colors.flameBase,
           x: Math.round(x + sway),
           y: Math.round(row.y + BLOCK_SIZE / 2 - life * EMBER_RISE),
           width: 1,

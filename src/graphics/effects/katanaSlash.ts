@@ -1,5 +1,5 @@
-import { EFFECT_COLORS } from '@/graphics/palette.ts';
-import { BLOCK_SIZE, BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
+import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
+import type { EffectColors } from '@/graphics/palettes/BlockPalette.ts';
 import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
 import { WELL_WIDTH } from '@/graphics/effects/DrawCommand.ts';
@@ -35,6 +35,7 @@ const slashY = (rowY: number, slope: number, x: number): number =>
 
 /** A white core with a cold edge either side; `length` is how far it has crossed the well. */
 const streak = (
+  colors: EffectColors,
   rowY: number,
   slope: number,
   length: number,
@@ -44,8 +45,8 @@ const streak = (
   const end = { x: length, y: slashY(rowY, slope, length) };
   const start = { x: 0, y: slashY(rowY, slope, 0) };
   return [
-    ...steppedLine(start, end, thickness + 2, EFFECT_COLORS.edge, coverage * 0.5),
-    ...steppedLine(start, end, thickness, EFFECT_COLORS.core, coverage),
+    ...steppedLine(start, end, thickness + 2, colors.edge, coverage * 0.5),
+    ...steppedLine(start, end, thickness, colors.core, coverage),
   ];
 };
 
@@ -53,9 +54,10 @@ const streak = (
 const crossSlash = (scene: LineClearScene, coverage: number): readonly DrawCommand[] => {
   const top = (scene.rows[0]?.y ?? 0) - BLOCK_SIZE / 2;
   const bottom = (scene.rows.at(-1)?.y ?? 0) + BLOCK_SIZE * 1.5;
+  const { core } = scene.art.palette.effectColors;
   return [
-    ...steppedLine({ x: 0, y: top }, { x: WELL_WIDTH, y: bottom }, 2, EFFECT_COLORS.core, coverage),
-    ...steppedLine({ x: 0, y: bottom }, { x: WELL_WIDTH, y: top }, 2, EFFECT_COLORS.core, coverage),
+    ...steppedLine({ x: 0, y: top }, { x: WELL_WIDTH, y: bottom }, 2, core, coverage),
+    ...steppedLine({ x: 0, y: bottom }, { x: WELL_WIDTH, y: top }, 2, core, coverage),
   ];
 };
 
@@ -68,6 +70,7 @@ export const katanaSlash = defineLineClearEffect({
   id: 'katana-slash',
   name: 'Katana slash',
   draw: (scene) => {
+    const { effectColors } = scene.art.palette;
     const followThrough = followThroughProgress(scene.progress);
     const slopes = scene.rows.map((_row, rowNumber) => slopeForRow(scene, rowNumber));
     const commands: DrawCommand[] = [];
@@ -77,7 +80,9 @@ export const katanaSlash = defineLineClearEffect({
       const thickness = impactProgress(scene.progress) < 0.5 ? 1 : 3;
       commands.push(...clearedBlocks(scene).map((block) => blockCommand(block)));
       scene.rows.forEach((row, rowNumber) => {
-        commands.push(...streak(row.y, slopes[rowNumber] ?? 0, sweep * WELL_WIDTH, thickness, 1));
+        commands.push(
+          ...streak(effectColors, row.y, slopes[rowNumber] ?? 0, sweep * WELL_WIDTH, thickness, 1),
+        );
       });
       if (scene.power === 4 && impactProgress(scene.progress) >= 0.5) {
         commands.push(...crossSlash(scene, 1));
@@ -92,7 +97,7 @@ export const katanaSlash = defineLineClearEffect({
       const slope = slopes[block.rowNumber] ?? 0;
       const cut = Math.round(slashY(block.y, slope, block.x + BLOCK_SIZE / 2) - block.y);
       const split = Math.min(Math.max(cut, MINIMUM_HALF), BLOCK_SIZE - MINIMUM_HALF);
-      const sprite = BLOCK_SPRITES[block.tetromino];
+      const { sprite } = block;
       commands.push(
         {
           kind: 'sprite',
@@ -115,7 +120,9 @@ export const katanaSlash = defineLineClearEffect({
     const streakCoverage = 1 - followThrough * 3;
     if (streakCoverage > 0) {
       scene.rows.forEach((row, rowNumber) => {
-        commands.push(...streak(row.y, slopes[rowNumber] ?? 0, WELL_WIDTH, 1, streakCoverage));
+        commands.push(
+          ...streak(effectColors, row.y, slopes[rowNumber] ?? 0, WELL_WIDTH, 1, streakCoverage),
+        );
       });
       if (scene.power === 4) {
         commands.push(...crossSlash(scene, streakCoverage));

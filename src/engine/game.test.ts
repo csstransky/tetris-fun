@@ -225,6 +225,7 @@ describe('clearing lines', () => {
     const dropped = reduceGame(playingWith(oPieceAboveHole, holeForOPiece), hardDrop);
     expect(dropped.lineClear).toEqual({
       rowIndexes: [TOTAL_ROWS - 1],
+      level: 1,
       elapsedMilliseconds: 0,
       durationMilliseconds: lineClearDurationMilliseconds(1, 1),
     });
@@ -272,6 +273,7 @@ describe('clearing lines', () => {
     const dropped = reduceGame(game, hardDrop);
     expect(dropped.level).toBe(2);
     expect(dropped.events).toContainEqual({ type: GameEventType.LevelUp, level: 2 });
+    expect(dropped.lineClear?.level).toBe(1);
     expect(dropped.lineClear?.durationMilliseconds).toBe(lineClearDurationMilliseconds(1, 1));
   });
 

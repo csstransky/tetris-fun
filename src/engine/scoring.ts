@@ -41,7 +41,7 @@ export const gravityIntervalMilliseconds = (level: number): number => {
  * How long full rows stay on the board before they collapse and the next piece spawns: the
  * line-clear pause, during which nothing moves. It grows linearly with the lines cleared and
  * shrinks at higher levels, down to a floor:
- * (120 + 70 × lines) × max(0.6, 1 − 0.025 × (level − 1)).
+ * (240 + 140 × lines) × max(0.6, 1 − 0.025 × (level − 1)).
  *
  * @param clearedLineCount - Lines cleared by a single piece, 1 to 4.
  * @param level - The level the lines were cleared on; clamped to 1 – `MAXIMUM_GRAVITY_LEVEL`.

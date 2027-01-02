@@ -39,15 +39,21 @@ describe('shakeOffset', () => {
     }
   });
 
-  it('swings both ways on a Tetris and dies away by the end of the impact', () => {
-    const offsets = Array.from({ length: 30 }, (_value, index) =>
-      shakeOffset(4, (index / 30) * IMPACT_END_PROGRESS),
-    );
-    expect(Math.max(...offsets)).toBe(2);
-    expect(Math.min(...offsets)).toBeLessThan(0);
-    expect(shakeOffset(4, IMPACT_END_PROGRESS)).toBe(0);
-    expect(shakeOffset(4, 0.5)).toBe(0);
-  });
+  it.each([
+    [3, 2],
+    [4, 4],
+  ] as const)(
+    'swings both ways on %i lines, %i pixels at its widest, and dies away by the end of the impact',
+    (power, widest) => {
+      const offsets = Array.from({ length: 30 }, (_value, index) =>
+        shakeOffset(power, (index / 30) * IMPACT_END_PROGRESS),
+      );
+      expect(Math.max(...offsets)).toBe(widest);
+      expect(Math.min(...offsets)).toBeLessThan(0);
+      expect(shakeOffset(power, IMPACT_END_PROGRESS)).toBe(0);
+      expect(shakeOffset(power, 0.5)).toBe(0);
+    },
+  );
 });
 
 describe('isFlashing', () => {

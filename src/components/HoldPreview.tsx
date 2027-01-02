@@ -1,5 +1,6 @@
 import { InputIntent } from '@/input/InputSource.ts';
 import { useGameSelector } from '@/hooks/useGame.ts';
+import { useLevelBlocks } from '@/hooks/useLevelLook.ts';
 import type { GameController } from '@/runtime/GameController.ts';
 import frames from '@/components/PixelFrame.module.css';
 import styles from '@/components/HoldPreview.module.css';
@@ -16,6 +17,7 @@ interface HoldPreviewProps {
  */
 export const HoldPreview = ({ controller }: HoldPreviewProps) => {
   const heldPiece = useGameSelector(controller, (state) => state.heldPiece);
+  const blocks = useLevelBlocks(controller);
   const isHoldAvailable = useGameSelector(controller, (state) => state.isHoldAvailable);
 
   return (
@@ -30,7 +32,7 @@ export const HoldPreview = ({ controller }: HoldPreviewProps) => {
     >
       <span className={frames.heading}>Hold</span>
       <span className={`${styles.piece} ${isHoldAvailable ? '' : styles.unavailable}`}>
-        <PieceSlot tetromino={heldPiece} />
+        <PieceSlot tetromino={heldPiece} blocks={blocks} />
       </span>
     </button>
   );

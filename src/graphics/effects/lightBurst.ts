@@ -1,4 +1,3 @@
-import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
@@ -13,14 +12,20 @@ const CORE_SIZES = [2, 4, 8, 12, BLOCK_SIZE] as const;
 const GLOW_SIZE: Readonly<Record<LineClearPower, number>> = { 1: 1, 2: 2, 3: 3, 4: 4 };
 
 /** A dithered halo around a band of light: denser near it, sparser further out. */
-const halo = (y: number, height: number, size: number, strength: number): DrawCommand[] => {
+const halo = (
+  color: string,
+  y: number,
+  height: number,
+  size: number,
+  strength: number,
+): DrawCommand[] => {
   const rings: DrawCommand[] = [];
   for (let ring = 1; ring <= size; ring += 1) {
     const coverage = strength * (1 - ring / (size + 1)) * 0.75;
     rings.push(
       {
         kind: 'rectangle',
-        color: EFFECT_COLORS.glow,
+        color,
         x: 0,
         y: y - ring,
         width: WELL_WIDTH,
@@ -29,7 +34,7 @@ const halo = (y: number, height: number, size: number, strength: number): DrawCo
       },
       {
         kind: 'rectangle',
-        color: EFFECT_COLORS.glow,
+        color,
         x: 0,
         y: y + height + ring - 1,
         width: WELL_WIDTH,
@@ -51,6 +56,7 @@ export const lightBurst = defineLineClearEffect({
   name: 'Light burst',
   flashes: 'throughout',
   draw: (scene) => {
+    const { core: white, glow } = scene.art.palette.effectColors;
     const followThrough = followThroughProgress(scene.progress);
     const commands: DrawCommand[] = [];
     const glowSize = GLOW_SIZE[scene.power];
@@ -63,7 +69,7 @@ export const lightBurst = defineLineClearEffect({
       for (const block of clearedBlocks(scene)) {
         commands.push(blockCommand(block), {
           kind: 'rectangle',
-          color: EFFECT_COLORS.core,
+          color: white,
           x: block.x + inset,
           y: block.y + inset,
           width: core,
@@ -71,7 +77,7 @@ export const lightBurst = defineLineClearEffect({
         });
       }
       for (const row of scene.rows) {
-        commands.push(...halo(row.y, BLOCK_SIZE, glowSize, impact));
+        commands.push(...halo(glow, row.y, BLOCK_SIZE, glowSize, impact));
       }
       return commands;
     }
@@ -84,14 +90,14 @@ export const lightBurst = defineLineClearEffect({
       if (!isBlinkingOut) {
         commands.push({
           kind: 'rectangle',
-          color: EFFECT_COLORS.core,
+          color: white,
           x: 0,
           y,
           width: WELL_WIDTH,
           height,
         });
       }
-      commands.push(...halo(y, height, glowSize, 1 - followThrough));
+      commands.push(...halo(glow, y, height, glowSize, 1 - followThrough));
     }
     return commands;
   },

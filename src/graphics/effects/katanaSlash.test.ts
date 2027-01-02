@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { katanaSlash } from '@/graphics/effects/katanaSlash.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
-import { sampleScene } from '@/graphics/effects/testScenes.ts';
+import { CLASSIC_ART, sampleScene } from '@/graphics/effects/testScenes.ts';
 
 const whiteRuns = (commands: readonly DrawCommand[]): DrawCommand[] =>
   commands.filter(
-    (command) => command.kind === 'rectangle' && command.color === EFFECT_COLORS.core,
+    (command) =>
+      command.kind === 'rectangle' && command.color === CLASSIC_ART.palette.effectColors.core,
   );
 
 describe('katanaSlash', () => {

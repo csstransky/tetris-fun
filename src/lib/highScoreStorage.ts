@@ -1,16 +1,7 @@
+import { getBrowserStorage } from '@/lib/browserStorage.ts';
+import type { KeyValueStorage } from '@/lib/browserStorage.ts';
+
 export const HIGH_SCORE_STORAGE_KEY = 'tetris-fun:high-score';
-
-/** The subset of the Web Storage API this module uses, so tests can pass an in-memory version. */
-export type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem'>;
-
-/** @returns `localStorage`, or `null` where reading it throws (some privacy modes do). */
-const getBrowserStorage = (): KeyValueStorage | null => {
-  try {
-    return globalThis.localStorage;
-  } catch {
-    return null;
-  }
-};
 
 /**
  * Reads the saved high score. Never throws.

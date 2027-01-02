@@ -1,4 +1,5 @@
 import { useGameSelector } from '@/hooks/useGame.ts';
+import { useLevelBlocks } from '@/hooks/useLevelLook.ts';
 import type { GameController } from '@/runtime/GameController.ts';
 import frames from '@/components/PixelFrame.module.css';
 import styles from '@/components/NextPreview.module.css';
@@ -11,6 +12,7 @@ interface NextPreviewProps {
 /** The upcoming pieces, soonest first. */
 export const NextPreview = ({ controller }: NextPreviewProps) => {
   const upcomingPieces = useGameSelector(controller, (state) => state.upcomingPieces);
+  const blocks = useLevelBlocks(controller);
 
   return (
     <section className={`${frames.panel} ${styles.next}`} aria-label="Next pieces">
@@ -18,7 +20,7 @@ export const NextPreview = ({ controller }: NextPreviewProps) => {
       <div className={styles.queue}>
         {upcomingPieces.map((tetromino, index) => (
           // Pieces repeat across bags, so the queue position is the stable identity here.
-          <PieceSlot key={index} tetromino={tetromino} />
+          <PieceSlot key={index} tetromino={tetromino} blocks={blocks} />
         ))}
       </div>
     </section>

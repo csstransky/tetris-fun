@@ -362,6 +362,7 @@ const lockActivePiece = (state: GameState, events: readonly GameEvent[]): GameSt
   }
   const lineClear: LineClear = {
     rowIndexes: clearedRowIndexes,
+    level: state.level,
     elapsedMilliseconds: 0,
     durationMilliseconds: lineClearDurationMilliseconds(clearedRowIndexes.length, state.level),
   };

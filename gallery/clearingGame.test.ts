@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lineClearDurationMilliseconds } from '@/engine/index.ts';
-import { advanceGame, createClearingGame } from '@gallery/effects/effectGallerySample.ts';
+import { advanceGame, createClearingGame } from '@gallery/clearingGame.ts';
 
 describe('createClearingGame', () => {
   it.each([1, 2, 3, 4])('starts a real clear of %i lines', (lineCount) => {

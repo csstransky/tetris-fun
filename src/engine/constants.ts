@@ -33,8 +33,8 @@ export const LINE_CLEAR_POINTS = [0, 100, 300, 500, 800] as const;
  * The line-clear pause (`lineClearDurationMilliseconds`) at level 1 is this base plus
  * `LINE_CLEAR_MILLISECONDS_PER_LINE` for each line.
  */
-export const LINE_CLEAR_BASE_MILLISECONDS = 120;
-export const LINE_CLEAR_MILLISECONDS_PER_LINE = 70;
+export const LINE_CLEAR_BASE_MILLISECONDS = 240;
+export const LINE_CLEAR_MILLISECONDS_PER_LINE = 140;
 /** Each level above the first shortens the line-clear pause by this fraction of its length. */
 export const LINE_CLEAR_SPEED_UP_PER_LEVEL = 0.025;
 /** The line-clear pause never shrinks below this fraction of its level-1 length. */

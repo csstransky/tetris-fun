@@ -1,49 +1,55 @@
 import { UI_COLORS } from '@/graphics/palette.ts';
+import type { BoardColors } from '@/graphics/palettes/BlockPalette.ts';
 import { defineBeveledNineSlice, defineSprite } from '@/graphics/Sprite.ts';
+import type { NineSliceSprite, Sprite } from '@/graphics/Sprite.ts';
+
+const WELL_ROWS = [
+  'Mm------------mm',
+  'm---------------',
+  '----------------',
+  '----------------',
+  '----------------',
+  '----------------',
+  '----------------',
+  '----------------',
+  '----------------',
+  '----------------',
+  '----------------',
+  '----------------',
+  '----------------',
+  '----------------',
+  'm---------------',
+  'm---------------',
+];
 
 /**
  * One empty board cell. Small marks sit where four cells meet, a softer guide than grid lines,
  * which would be thinner than an art pixel.
  */
-export const WELL_TILE = defineSprite(
-  'well.cell',
-  [
-    'Mm............mm',
-    'm...............',
-    '................',
-    '................',
-    '................',
-    '................',
-    '................',
-    '................',
-    '................',
-    '................',
-    '................',
-    '................',
-    '................',
-    '................',
-    'm...............',
-    'm...............',
-  ].map((row) => row.replaceAll('.', 'W')),
-  { W: UI_COLORS.well, m: UI_COLORS.wellMarkFaint, M: UI_COLORS.wellMark },
-);
+export const createWellTile = (colors: BoardColors): Sprite =>
+  defineSprite('well.cell', WELL_ROWS, {
+    '-': colors.well,
+    m: colors.wellMarkFaint,
+    M: colors.wellMark,
+  });
 
 /**
- * The metal frame around the board, with a gold trim on the inside edge. Its middle is
+ * The metal frame around the board, with a bright trim on the inside edge. Its middle is
  * see-through; the board is drawn there.
  */
-export const BOARD_FRAME = defineBeveledNineSlice(
-  'frame.board',
-  { lit: 'KHMMMDgK', shaded: 'KDDDDMGK', center: '.' },
-  {
-    K: UI_COLORS.ink,
-    H: UI_COLORS.metalLight,
-    M: UI_COLORS.metal,
-    D: UI_COLORS.metalDark,
-    G: UI_COLORS.gold,
-    g: UI_COLORS.goldShadow,
-  },
-);
+export const createBoardFrame = (colors: BoardColors): NineSliceSprite =>
+  defineBeveledNineSlice(
+    'frame.board',
+    { lit: 'KHMMMDgK', shaded: 'KDDDDMGK', center: '.' },
+    {
+      K: UI_COLORS.ink,
+      H: colors.frameLight,
+      M: colors.frame,
+      D: colors.frameDark,
+      G: colors.trim,
+      g: colors.trimShadow,
+    },
+  );
 
 /** The black, white-edged box behind HUD readouts and the next-piece queue. */
 export const PANEL_FRAME = defineBeveledNineSlice(

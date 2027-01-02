@@ -6,16 +6,16 @@ import {
   getPieceCells,
 } from '@/engine/index.ts';
 import type { ActivePiece, GameState, LineClear, Tetromino } from '@/engine/index.ts';
-import { EFFECT_COLORS } from '@/graphics/palette.ts';
+import type { BlockArt } from '@/graphics/BlockArt.ts';
 import type { Sprite } from '@/graphics/Sprite.ts';
-import { BLOCK_SIZE, BLOCK_SPRITES, GHOST_SPRITES } from '@/graphics/sprites/blocks.ts';
-import { BOARD_FRAME, WELL_TILE } from '@/graphics/sprites/scenery.ts';
+import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { drawCommands } from '@/render/drawCommands.ts';
-import { fade } from '@/graphics/effects/fade.ts';
 import { isFlashing, settleOffset, shakeOffset } from '@/graphics/effects/impact.ts';
-import type { LineClearEffect, LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
-import { pickLineClearEffect } from '@/graphics/effects/pool.ts';
 import { buildLineClearScene } from '@/graphics/effects/scene.ts';
+import { displayedLevel } from '@/graphics/levels/displayedLevel.ts';
+import { lineClearThemeForLevel } from '@/graphics/levels/lineClearThemes.ts';
+import type { LineClearTheme } from '@/graphics/levels/lineClearThemes.ts';
+import { effectForSettings } from '@/render/effectForSettings.ts';
 import { drawNineSlice } from '@/render/nineSlice.ts';
 import { computeFitScale, computePrescale } from '@/render/pixelScale.ts';
 import { DEFAULT_EFFECT_SETTINGS } from '@/render/Renderer.ts';
@@ -23,7 +23,8 @@ import type { EffectSettings, Renderer } from '@/render/Renderer.ts';
 import { createPixelCanvas, getSpriteImage } from '@/render/spriteAtlas.ts';
 import type { PixelCanvas } from '@/render/spriteAtlas.ts';
 
-const FRAME_WIDTH = BOARD_FRAME.slice;
+/** Thickness of the frame around the well, in art pixels: the slice of every palette's frame. */
+const FRAME_WIDTH = 8;
 const WELL_WIDTH = BOARD_COLUMNS * BLOCK_SIZE;
 const WELL_HEIGHT = VISIBLE_ROWS * BLOCK_SIZE;
 
@@ -36,14 +37,11 @@ export const NATIVE_SIZE = {
 /** Options for a {@link PixelArtRenderer}. */
 export interface PixelArtRendererOptions {
   /**
-   * Decides which effect a line clear plays when effects are on. Random by default; the effects
-   * gallery passes one that always picks the effect on show.
+   * Decides how the board looks at a level. The game's own themes by default; the gallery passes
+   * one that always picks the theme on show.
    */
-  readonly chooseEffect?: (scene: LineClearScene) => LineClearEffect;
+  readonly chooseTheme?: (level: number) => LineClearTheme;
 }
-
-const pickRandomEffect = (scene: LineClearScene): LineClearEffect =>
-  pickLineClearEffect(scene.seed, scene.allowsFlashes);
 
 /**
  * @param canvas - A canvas a {@link PixelArtRenderer} draws into.
@@ -55,7 +53,8 @@ export const measureColumnWidth = (canvas: HTMLCanvasElement): number => {
 
 /**
  * Draws the board as pixel art: the framed well, locked blocks, the ghost and the falling piece,
- * and the effects of the line-clear pause. Hidden spawn rows are never drawn.
+ * and the effects of the line-clear pause, all in the theme of the level. Hidden spawn rows are
+ * never drawn.
  *
  * Everything is drawn at one pixel per art pixel into an off-screen scene. That scene is enlarged
  * by a whole number with smoothing off, then smoothly shrunk to fill the canvas ("sharp
@@ -70,13 +69,13 @@ export class PixelArtRenderer implements Renderer {
   readonly #canvas: HTMLCanvasElement;
   readonly #context: CanvasRenderingContext2D;
   readonly #scene: PixelCanvas;
-  /** The empty, framed well, drawn once and copied under every frame. */
-  readonly #backdrop: HTMLCanvasElement;
+  /** The empty, framed well of each palette, drawn once and copied under every frame. */
+  readonly #backdrops = new Map<BlockArt, HTMLCanvasElement>();
   /** The scene enlarged by a whole number, the step before the final shrink. */
   #prescaled: PixelCanvas | null = null;
   #lastDrawnState: GameState | null = null;
   #effectSettings: EffectSettings = DEFAULT_EFFECT_SETTINGS;
-  readonly #chooseEffect: (scene: LineClearScene) => LineClearEffect;
+  readonly #chooseTheme: (level: number) => LineClearTheme;
 
   /** @throws Error when the browser cannot provide a 2D context for `canvas`. */
   constructor(canvas: HTMLCanvasElement, options: PixelArtRendererOptions = {}) {
@@ -87,8 +86,7 @@ export class PixelArtRenderer implements Renderer {
     this.#canvas = canvas;
     this.#context = context;
     this.#scene = createPixelCanvas(NATIVE_SIZE.width, NATIVE_SIZE.height);
-    this.#backdrop = PixelArtRenderer.#drawBackdrop();
-    this.#chooseEffect = options.chooseEffect ?? pickRandomEffect;
+    this.#chooseTheme = options.chooseTheme ?? lineClearThemeForLevel;
   }
 
   setEffectSettings(settings: EffectSettings): void {
@@ -133,25 +131,27 @@ export class PixelArtRenderer implements Renderer {
     }
     this.#lastDrawnState = state;
 
+    const theme = this.#chooseTheme(displayedLevel(state));
+    const { art } = theme;
     const scene = this.#scene.context;
     scene.clearRect(0, 0, NATIVE_SIZE.width, NATIVE_SIZE.height);
-    scene.drawImage(this.#backdrop, 0, 0);
+    scene.drawImage(this.#getBackdrop(art), 0, 0);
 
     if (state.lineClear === null) {
       state.board.forEach((row, rowIndex) => {
         row.forEach((cell, columnIndex) => {
           if (cell !== null) {
-            this.#drawCell(rowIndex, columnIndex, BLOCK_SPRITES[cell]);
+            this.#drawCell(rowIndex, columnIndex, art.blocks[cell]);
           }
         });
       });
     } else {
-      this.#drawLineClear(state, state.lineClear);
+      this.#drawLineClear(state, state.lineClear, theme);
     }
 
     if (state.activePiece !== null) {
-      this.#drawPiece(getGhostPiece(state.board, state.activePiece), GHOST_SPRITES);
-      this.#drawPiece(state.activePiece, BLOCK_SPRITES);
+      this.#drawPiece(getGhostPiece(state.board, state.activePiece), art.ghosts);
+      this.#drawPiece(state.activePiece, art.blocks);
     }
 
     prescaled.context.drawImage(
@@ -164,9 +164,15 @@ export class PixelArtRenderer implements Renderer {
     this.#context.drawImage(prescaled.canvas, 0, 0, this.#canvas.width, this.#canvas.height);
   }
 
-  static #drawBackdrop(): HTMLCanvasElement {
+  #getBackdrop(art: BlockArt): HTMLCanvasElement {
+    const backdrop = this.#backdrops.get(art) ?? PixelArtRenderer.#drawBackdrop(art);
+    this.#backdrops.set(art, backdrop);
+    return backdrop;
+  }
+
+  static #drawBackdrop(art: BlockArt): HTMLCanvasElement {
     const { canvas, context } = createPixelCanvas(NATIVE_SIZE.width, NATIVE_SIZE.height);
-    const wellTile = getSpriteImage(WELL_TILE);
+    const wellTile = getSpriteImage(art.wellTile);
     for (let row = 0; row < VISIBLE_ROWS; row += 1) {
       for (let column = 0; column < BOARD_COLUMNS; column += 1) {
         context.drawImage(
@@ -176,7 +182,7 @@ export class PixelArtRenderer implements Renderer {
         );
       }
     }
-    drawNineSlice(context, BOARD_FRAME, 0, 0, NATIVE_SIZE.width, NATIVE_SIZE.height);
+    drawNineSlice(context, art.boardFrame, 0, 0, NATIVE_SIZE.width, NATIVE_SIZE.height);
     return canvas;
   }
 
@@ -185,9 +191,9 @@ export class PixelArtRenderer implements Renderer {
    * sliding down into the gap), the effect on the cleared rows, and the Tetris flash, all clipped
    * to the well.
    */
-  #drawLineClear(state: GameState, lineClear: LineClear): void {
+  #drawLineClear(state: GameState, lineClear: LineClear, { art, effect }: LineClearTheme): void {
     const settings = this.#effectSettings;
-    const scene = buildLineClearScene(state, lineClear, settings.flashes);
+    const scene = buildLineClearScene(state, lineClear, art, settings.flashes);
     const shake = settings.screenShake ? shakeOffset(scene.power, scene.progress) : 0;
     const context = this.#scene.context;
 
@@ -209,7 +215,7 @@ export class PixelArtRenderer implements Renderer {
       row.forEach((cell, columnIndex) => {
         if (cell !== null) {
           context.drawImage(
-            getSpriteImage(BLOCK_SPRITES[cell]),
+            getSpriteImage(art.blocks[cell]),
             FRAME_WIDTH + columnIndex * BLOCK_SIZE + shake,
             FRAME_WIDTH + y,
           );
@@ -217,11 +223,11 @@ export class PixelArtRenderer implements Renderer {
       });
     });
 
-    const effect = settings.lineClearEffects === 'simple' ? fade : this.#chooseEffect(scene);
-    drawCommands(context, effect.commands(scene), FRAME_WIDTH + shake, FRAME_WIDTH);
+    const commands = effectForSettings(effect, settings).commands(scene);
+    drawCommands(context, commands, FRAME_WIDTH + shake, FRAME_WIDTH);
 
     if (settings.flashes && isFlashing(scene.power, scene.elapsedMilliseconds)) {
-      context.fillStyle = EFFECT_COLORS.core;
+      context.fillStyle = art.palette.effectColors.core;
       context.fillRect(FRAME_WIDTH, FRAME_WIDTH, WELL_WIDTH, WELL_HEIGHT);
     }
     context.restore();

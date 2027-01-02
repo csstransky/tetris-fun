@@ -3,7 +3,8 @@ import type { Sprite } from '@/graphics/Sprite.ts';
 import { DITHER_LEVELS, isPixelDrawn } from '@/graphics/effects/dither.ts';
 import { createPixelCanvas, getSpriteImage } from '@/render/spriteAtlas.ts';
 
-const ditheredSprites = new Map<string, HTMLCanvasElement>();
+/** Keyed by the sprite itself: sprites of different palettes share names. */
+const ditheredSprites = new Map<Sprite, Map<number, HTMLCanvasElement>>();
 const ditherPatterns = new WeakMap<CanvasRenderingContext2D, Map<string, CanvasPattern>>();
 
 /**
@@ -16,8 +17,9 @@ export const getDitheredSpriteImage = (sprite: Sprite, level: number): HTMLCanva
   if (level >= DITHER_LEVELS) {
     return getSpriteImage(sprite);
   }
-  const key = `${sprite.name}@${String(level)}`;
-  const cached = ditheredSprites.get(key);
+  const levels = ditheredSprites.get(sprite) ?? new Map<number, HTMLCanvasElement>();
+  ditheredSprites.set(sprite, levels);
+  const cached = levels.get(level);
   if (cached !== undefined) {
     return cached;
   }
@@ -28,7 +30,7 @@ export const getDitheredSpriteImage = (sprite: Sprite, level: number): HTMLCanva
       context.fillRect(column, row, 1, 1);
     }
   });
-  ditheredSprites.set(key, canvas);
+  levels.set(level, canvas);
   return canvas;
 };
 

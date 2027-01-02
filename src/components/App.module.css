@@ -33,6 +33,9 @@
   );
   --board-margin: calc((100dvh - var(--page-top) - var(--page-bottom) - var(--board-height)) / 2);
 
+  /* Its own stacking context, so the particles sit behind the panels but over the landscape. */
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-areas:
     'board hold'

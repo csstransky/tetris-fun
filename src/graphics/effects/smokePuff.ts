@@ -1,6 +1,4 @@
-import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
-import { GEM_SPRITES, SMOKE_PUFF_FRAMES } from '@/graphics/sprites/effects.ts';
 import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
@@ -27,6 +25,7 @@ export const smokePuff = defineLineClearEffect({
   name: 'Smoke puff',
   flashes: 'impact',
   draw: (scene) => {
+    const { gems, palette, smokePuffFrames } = scene.art;
     const followThrough = followThroughProgress(scene.progress);
     const commands: DrawCommand[] = [];
     const blocks = clearedBlocks(scene);
@@ -38,7 +37,7 @@ export const smokePuff = defineLineClearEffect({
           isWhite
             ? {
                 kind: 'rectangle',
-                color: EFFECT_COLORS.core,
+                color: palette.effectColors.core,
                 x: block.x,
                 y: block.y,
                 width: BLOCK_SIZE,
@@ -51,7 +50,7 @@ export const smokePuff = defineLineClearEffect({
     }
 
     const smokeFrame =
-      SMOKE_PUFF_FRAMES[Math.floor((followThrough / SMOKE_SHARE) * SMOKE_PUFF_FRAMES.length)];
+      smokePuffFrames[Math.floor((followThrough / SMOKE_SHARE) * smokePuffFrames.length)];
     if (smokeFrame !== undefined) {
       for (const block of blocks) {
         commands.push({ kind: 'sprite', sprite: smokeFrame, x: block.x, y: block.y });
@@ -70,7 +69,7 @@ export const smokePuff = defineLineClearEffect({
         if (tetromino === undefined) {
           continue;
         }
-        const sprite = GEM_SPRITES[tetromino];
+        const sprite = gems[tetromino];
         const drift = (randomFor(scene, seedIndex + 1) - 0.5) * 2 * GEM_DRIFT;
         const height = GEM_RISE * (0.6 + randomFor(scene, seedIndex + 2) * 0.6);
         commands.push({

@@ -1,4 +1,5 @@
-import type { KeyValueStorage } from '@/lib/highScoreStorage.ts';
+import { getBrowserStorage } from '@/lib/browserStorage.ts';
+import type { KeyValueStorage } from '@/lib/browserStorage.ts';
 import { DEFAULT_EFFECT_SETTINGS } from '@/render/Renderer.ts';
 import type { EffectSettings } from '@/render/Renderer.ts';
 
@@ -9,15 +10,6 @@ export const REDUCED_MOTION_EFFECT_SETTINGS: EffectSettings = {
   lineClearEffects: 'simple',
   screenShake: false,
   flashes: false,
-};
-
-/** @returns `localStorage`, or `null` where reading it throws (some privacy modes do). */
-const getBrowserStorage = (): KeyValueStorage | null => {
-  try {
-    return globalThis.localStorage;
-  } catch {
-    return null;
-  }
 };
 
 const isEffectSettings = (value: unknown): value is EffectSettings => {

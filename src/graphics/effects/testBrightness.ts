@@ -1,5 +1,5 @@
 import { forEachOpaquePixel } from '@/graphics/Sprite.ts';
-import { UI_COLORS } from '@/graphics/palette.ts';
+import { luminance } from '@/graphics/testColors.ts';
 import { WELL_WIDTH } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
 import { DITHER_LEVELS, ditherLevel, isPixelDrawn } from '@/graphics/effects/dither.ts';
@@ -7,31 +7,10 @@ import type { LineClearEffect, LineClearScene } from '@/graphics/effects/LineCle
 import { blockCommand, clearedBlocks } from '@/graphics/effects/parts.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 
-const linearChannel = (color: string, offset: number): number => {
-  const channel = Number.parseInt(color.slice(offset, offset + 2), 16) / 255;
-  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-};
-
-const luminances = new Map<string, number>();
-
-/** @returns The WCAG relative luminance of a `#rrggbb` color: 0 for black, 1 for white. */
-const luminance = (color: string): number => {
-  const known = luminances.get(color);
-  if (known !== undefined) {
-    return known;
-  }
-  const value =
-    0.2126 * linearChannel(color, 1) +
-    0.7152 * linearChannel(color, 3) +
-    0.0722 * linearChannel(color, 5);
-  luminances.set(color, value);
-  return value;
-};
-
 const averageLuminance = (scene: LineClearScene, commands: readonly DrawCommand[]): number => {
   const top = scene.rows[0]?.y ?? 0;
   const height = scene.rows.length * BLOCK_SIZE;
-  const pixels = new Array<string>(WELL_WIDTH * height).fill(UI_COLORS.well);
+  const pixels = new Array<string>(WELL_WIDTH * height).fill(scene.art.palette.boardColors.well);
 
   for (const command of commands) {
     const level = ditherLevel(command.coverage ?? 1);

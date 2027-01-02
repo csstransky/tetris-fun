@@ -1,0 +1,91 @@
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100%;
+  padding: 24px;
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.title,
+.heading {
+  margin: 0;
+  color: var(--color-accent);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.heading {
+  margin-top: 24px;
+  font-size: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+  gap: 24px;
+  margin-top: 12px;
+}
+
+.card,
+.background {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+/* Its own stacking context, so the particles drift behind the board but over the landscape. */
+.scene,
+.landscape,
+.preview {
+  position: relative;
+  isolation: isolate;
+}
+
+.scene,
+.landscape {
+  background: var(--sprite-landscape) repeat-x left bottom / 1024px auto var(--color-sky);
+}
+
+.scene {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.level {
+  margin-right: 12px;
+  color: var(--color-accent);
+}
+
+.ramps {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ramps li {
+  display: flex;
+}
+
+.tone {
+  width: 14px;
+  height: 20px;
+}
+
+.landscape {
+  height: 704px;
+}
+
+.preview {
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+}
