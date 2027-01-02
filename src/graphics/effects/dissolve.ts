@@ -71,14 +71,14 @@ export const dissolve = defineLineClearEffect({
       }
       const ramp = TETROMINO_RAMPS[block.tetromino];
       for (let speck = 0; speck < dustPerBlock; speck += 1) {
-        const seedIndex = 1000 + block.index * 16 + speck;
+        const seedIndex = 1000 + (block.index * 16 + speck) * 4;
         const bornAt = reachedAt + randomFor(scene, seedIndex) * 0.1;
         const life = (followThrough - bornAt) / DUST_LIFE;
         if (life <= 0 || life >= 1) {
           continue;
         }
-        const startX = block.x + Math.floor(randomFor(scene, seedIndex + 7) * BLOCK_SIZE);
-        const startY = block.y + Math.floor(randomFor(scene, seedIndex + 13) * BLOCK_SIZE);
+        const startX = block.x + Math.floor(randomFor(scene, seedIndex + 1) * BLOCK_SIZE);
+        const startY = block.y + Math.floor(randomFor(scene, seedIndex + 2) * BLOCK_SIZE);
         const color = life < 0.33 ? ramp.light : life < 0.66 ? ramp.base : ramp.shadow;
         commands.push({
           kind: 'rectangle',

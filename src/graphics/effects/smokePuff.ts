@@ -64,7 +64,7 @@ export const smokePuff = defineLineClearEffect({
     const gemsPerRow = scaledCount(scene, GEMS_PER_ROW);
     scene.rows.forEach((row, rowNumber) => {
       for (let gem = 0; gem < gemsPerRow; gem += 1) {
-        const seedIndex = 4000 + rowNumber * 32 + gem;
+        const seedIndex = 4000 + rowNumber * 32 + gem * 3;
         const column = Math.floor(randomFor(scene, seedIndex) * row.cells.length);
         const tetromino = row.cells[column];
         if (tetromino === undefined) {

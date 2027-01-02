@@ -47,7 +47,7 @@ export const shatter = defineLineClearEffect({
     for (const block of blocks) {
       for (let shardRow = 0; shardRow < shardsAcross; shardRow += 1) {
         for (let shardColumn = 0; shardColumn < shardsAcross; shardColumn += 1) {
-          const seedIndex = 3000 + block.index * 16 + shardRow * shardsAcross + shardColumn;
+          const seedIndex = 3000 + block.index * 16 + (shardRow * shardsAcross + shardColumn) * 2;
           const outward = (shardColumn + 0.5) / shardsAcross - 0.5;
           const sideways =
             outward * 2 * SIDEWAYS_SPEED * throwStrength * (0.6 + randomFor(scene, seedIndex));

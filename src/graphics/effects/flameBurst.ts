@@ -60,7 +60,7 @@ export const flameBurst = defineLineClearEffect({
     const embersPerRow = scaledCount(scene, EMBERS_PER_ROW);
     scene.rows.forEach((row, rowNumber) => {
       for (let ember = 0; ember < embersPerRow; ember += 1) {
-        const seedIndex = 5000 + rowNumber * 32 + ember;
+        const seedIndex = 5000 + rowNumber * 32 + ember * 3;
         const life = followThrough / (0.6 + randomFor(scene, seedIndex) * 0.3);
         if (life >= 1) {
           continue;
