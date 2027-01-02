@@ -19,6 +19,7 @@ const stateAfter = (totalLinesCleared: number, seed = 1) => ({
 describe('buildLineClearScene', () => {
   const lineClear = {
     rowIndexes: [TOTAL_ROWS - 1],
+    level: 1,
     elapsedMilliseconds: 95,
     durationMilliseconds: 190,
   };

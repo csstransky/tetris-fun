@@ -195,6 +195,14 @@ describe('any sequence of actions', () => {
     });
   });
 
+  it('remembers the level lines were cleared on until the line clear is over', () => {
+    expectInEveryState((state, previous) => {
+      if (state.lineClear !== null) {
+        expect(state.lineClear.level).toBe(previous.lineClear?.level ?? previous.level);
+      }
+    });
+  });
+
   it('changes nothing once the game is over', () => {
     expectInEveryState((state, previous) => {
       if (previous.status === GameStatus.GameOver) {

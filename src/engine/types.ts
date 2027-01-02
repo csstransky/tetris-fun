@@ -137,6 +137,11 @@ export type GameEvent =
 export interface LineClear {
   /** Full rows still on the board, top to bottom. */
   readonly rowIndexes: readonly number[];
+  /**
+   * The level the lines were cleared on. `GameState.level` moves up as soon as the lines count, so
+   * it is already one higher during a clear that levels up.
+   */
+  readonly level: number;
   readonly elapsedMilliseconds: number;
   readonly durationMilliseconds: number;
 }
