@@ -427,8 +427,9 @@
             <li>
               <span class="chip" style="--c: var(--engine)">engine</span>
               <p>
-                <code>dispatch(Tick)</code> runs <code>reduceGame</code>: gravity, soft drop and
-                lock delay. When nothing changes, the same state object comes back.
+                <code>dispatch(Tick)</code> runs <code>reduceGame</code>: gravity, soft drop, lock
+                delay and the line-clear pause. When nothing changes, the same state object comes
+                back.
               </p>
             </li>
             <li>
@@ -464,15 +465,15 @@
               <span class="chip" style="--c: var(--input)">input</span>
               <p>
                 It emits a device-free <code>InputIntent</code> such as <code>moveLeft</code>.
-                <code>TouchInputSource</code> emits the same intents from taps and swipes.
+                <code>TouchInputSource</code> emits the same intents from taps, drags and flicks.
               </p>
             </li>
             <li>
               <span class="chip" style="--c: var(--runtime)">runtime</span>
               <p>
                 <code>handleIntent</code> turns the intent into an engine action: <code>Move</code>,
-                <code>Rotate</code>, <code>SetSoftDrop</code> or <code>HardDrop</code>. On-screen
-                buttons use the same entry point.
+                <code>Rotate</code>, <code>SetSoftDrop</code>, <code>HardDrop</code> or
+                <code>Hold</code>. On-screen buttons use the same entry point.
               </p>
             </li>
             <li>
@@ -498,13 +499,17 @@
                 <div class="chips">
                   <span class="chip" style="--c: var(--react)">components/</span>
                 </div>
-                <p>React screens: HUD, next preview, overlays, controls hint.</p>
+                <p>
+                  React screens: HUD, hold and next previews, overlays, settings window, controls
+                  hint.
+                </p>
               </div>
               <div class="layer" style="border-color: var(--react)">
                 <div class="chips"><span class="chip" style="--c: var(--react)">hooks/</span></div>
                 <p>
                   <code>useGameController</code>, <code>useGameSelector</code>,
-                  <code>useInputSources</code>, <code>useHighScore</code>.
+                  <code>useInputSources</code>, <code>useHighScore</code>,
+                  <code>useEffectSettings</code>.
                 </p>
               </div>
               <div class="layer">
@@ -537,7 +542,9 @@
               </div>
             </div>
             <p class="down">
-              Imports only point downward. The engine imports nothing outside itself.
+              Imports only point downward. The engine imports nothing outside itself. The dev-only
+              art gallery in <code>gallery/</code> sits beside <code>src/</code> and imports from
+              it, never the reverse.
             </p>
           </div>
           <div class="rules">
@@ -583,7 +590,7 @@
           <h2>Tested where the logic lives</h2>
           <div class="bars" id="bars"></div>
           <p class="note">
-            Total: 99 unit tests, all passing, in about half a second with no browser. CI runs Lint,
+            Total: 328 unit tests, all passing, in a few seconds with no browser. CI runs Lint,
             Typecheck, Test and Build as four parallel GitHub jobs, each its own status check.
           </p>
         </div>
@@ -592,7 +599,7 @@
           <table class="stack">
             <thead>
               <tr>
-                <th>Roadmap item</th>
+                <th>Addition</th>
                 <th>Plugs in at</th>
                 <th>Engine changes</th>
               </tr>
@@ -624,7 +631,7 @@
           [
             'Drawing',
             'Canvas 2D behind a Renderer interface',
-            'About 250 rectangles a frame is trivial for Canvas. A PixiJS sprite renderer can replace it for the pixel-art pass. Phaser would take over the loop and input.',
+            'About 250 sprites a frame take Canvas well under a millisecond, so a PixiJS renderer would add weight without a visible gain. Phaser would take over the loop and input.',
           ],
           [
             'Time and chance',
@@ -648,21 +655,25 @@
           ],
         ];
         const extend = [
-          ['Pixel-art graphics', 'A new class that implements Renderer', 'None'],
+          ['Level themes', 'New palettes and landscape colors in graphics/', 'None'],
           [
-            'Screen shake, sound',
+            'Wall-kick nudge, sound',
             'A listener on onEvents (WallKick, HardDrop, LinesCleared)',
             'None',
           ],
           ['Gamepad', 'A new class that implements InputSource', 'None'],
-          ['Hold piece, T-spins', 'New actions and reducer cases', 'Yes, test-first'],
+          ['T-spins, combos', 'New actions and reducer cases', 'Yes, test-first'],
           ['Online leaderboard', 'TanStack Query in hooks/ plus a small backend', 'None'],
         ];
         const tests = [
-          ['src/engine', 67, 'engine'],
-          ['src/input', 15, 'input'],
-          ['src/lib', 9, 'browser'],
-          ['src/runtime', 8, 'runtime'],
+          ['src/graphics', 144, 'render'],
+          ['src/engine', 90, 'engine'],
+          ['src/input', 39, 'input'],
+          ['src/components', 17, 'react'],
+          ['src/lib', 17, 'browser'],
+          ['src/runtime', 9, 'runtime'],
+          ['src/render', 7, 'render'],
+          ['gallery', 5, 'browser'],
         ];
         const escape = (text) =>
           String(text).replace(
@@ -708,7 +719,7 @@
             layer: 'input',
             folder: 'src/input',
             title: 'TouchInputSource',
-            sub: 'tap zones, swipe down',
+            sub: 'drag, flick, tap zones',
           },
           clock: {
             col: 1,
@@ -755,7 +766,7 @@
             layer: 'react',
             folder: 'src/hooks + components',
             title: 'React HUD',
-            sub: 'score, next, overlays',
+            sub: 'score, previews, settings',
           },
           effects: {
             col: 2,
@@ -764,7 +775,7 @@
             layer: 'browser',
             folder: 'roadmap',
             title: 'Effects and audio',
-            sub: 'shake, sounds',
+            sub: 'kick nudge, sounds',
             dashed: true,
           },
         };
