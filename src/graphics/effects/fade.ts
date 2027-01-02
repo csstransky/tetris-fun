@@ -1,7 +1,7 @@
 import { BLOCK_SIZE, BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
-import { followThroughProgress } from '@/render/effects/impact.ts';
-import { keepInsideWell } from '@/render/effects/LineClearEffect.ts';
-import type { DrawCommand, LineClearEffect } from '@/render/effects/LineClearEffect.ts';
+import { followThroughProgress } from '@/graphics/effects/impact.ts';
+import { keepInsideWell } from '@/graphics/effects/LineClearEffect.ts';
+import type { DrawCommand, LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 
 /**
  * The quiet effect: the rows hold still through the impact, then dither away. No movement and

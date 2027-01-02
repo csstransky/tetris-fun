@@ -1,16 +1,16 @@
 import { BOARD_COLUMNS } from '@/engine/index.ts';
 import { EFFECT_COLORS, TETROMINO_RAMPS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
-import { followThroughProgress, impactProgress } from '@/render/effects/impact.ts';
-import { WELL_WIDTH, keepInsideWell } from '@/render/effects/LineClearEffect.ts';
-import type { DrawCommand, LineClearEffect } from '@/render/effects/LineClearEffect.ts';
+import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
+import { WELL_WIDTH, keepInsideWell } from '@/graphics/effects/LineClearEffect.ts';
+import type { DrawCommand, LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import {
   blockCommand,
   clampToUnit,
   clearedBlocks,
   randomFor,
   scaledCount,
-} from '@/render/effects/parts.ts';
+} from '@/graphics/effects/parts.ts';
 
 /** Share of the follow-through the front takes to cross a row. */
 const SWEEP_SHARE = 0.45;

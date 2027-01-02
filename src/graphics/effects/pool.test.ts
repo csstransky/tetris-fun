@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { noise } from '@/graphics/generators.ts';
-import { EFFECT_END_PROGRESS } from '@/render/effects/impact.ts';
+import { EFFECT_END_PROGRESS } from '@/graphics/effects/impact.ts';
 import { BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
 import {
   WELL_HEIGHT,
   commandBounds,
   isInsideWell,
   keepInsideWell,
-} from '@/render/effects/LineClearEffect.ts';
-import type { LineClearEffect } from '@/render/effects/LineClearEffect.ts';
-import { fade } from '@/render/effects/fade.ts';
-import { LINE_CLEAR_EFFECTS, pickLineClearEffect } from '@/render/effects/pool.ts';
-import { PROGRESS_SAMPLES, sampleScene } from '@/render/effects/testScenes.ts';
+} from '@/graphics/effects/LineClearEffect.ts';
+import type { LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
+import { fade } from '@/graphics/effects/fade.ts';
+import { LINE_CLEAR_EFFECTS, pickLineClearEffect } from '@/graphics/effects/pool.ts';
+import { PROGRESS_SAMPLES, sampleScene } from '@/graphics/effects/testScenes.ts';
 
 /** Keeps every frame cheap to draw, even for a Tetris. */
 const MAXIMUM_COMMANDS = 800;

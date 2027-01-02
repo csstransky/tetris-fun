@@ -1,12 +1,12 @@
 import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE, BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
-import { followThroughProgress, impactProgress } from '@/render/effects/impact.ts';
-import { WELL_WIDTH, keepInsideWell } from '@/render/effects/LineClearEffect.ts';
+import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
+import { WELL_WIDTH, keepInsideWell } from '@/graphics/effects/LineClearEffect.ts';
 import type {
   DrawCommand,
   LineClearEffect,
   LineClearScene,
-} from '@/render/effects/LineClearEffect.ts';
+} from '@/graphics/effects/LineClearEffect.ts';
 import {
   blockCommand,
   clampToUnit,
@@ -14,7 +14,7 @@ import {
   easeOut,
   randomFor,
   steppedLine,
-} from '@/render/effects/parts.ts';
+} from '@/graphics/effects/parts.ts';
 
 /** The slash crosses the well in this long: two frames, a smear rather than a sweep. */
 const SWEEP_MILLISECONDS = 33;

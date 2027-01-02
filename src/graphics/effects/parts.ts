@@ -1,8 +1,8 @@
 import type { Tetromino } from '@/engine/index.ts';
 import { noise } from '@/graphics/generators.ts';
 import { BLOCK_SIZE, BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
-import { POWER_SCALE } from '@/render/effects/impact.ts';
-import type { DrawCommand, LineClearScene } from '@/render/effects/LineClearEffect.ts';
+import { POWER_SCALE } from '@/graphics/effects/impact.ts';
+import type { DrawCommand, LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
 
 /** @returns A repeatable random number from 0 to 1 for part `index` of a clear. */
 export const randomFor = (scene: LineClearScene, index: number): number => noise(scene.seed, index);

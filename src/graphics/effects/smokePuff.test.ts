@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { smokePuff } from '@/render/effects/smokePuff.ts';
-import { sampleScene } from '@/render/effects/testScenes.ts';
+import { smokePuff } from '@/graphics/effects/smokePuff.ts';
+import { sampleScene } from '@/graphics/effects/testScenes.ts';
 
 const gemCount = (power: 1 | 4): number =>
   smokePuff

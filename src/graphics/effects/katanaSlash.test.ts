@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { EFFECT_COLORS } from '@/graphics/palette.ts';
-import { katanaSlash } from '@/render/effects/katanaSlash.ts';
-import type { DrawCommand } from '@/render/effects/LineClearEffect.ts';
-import { sampleScene } from '@/render/effects/testScenes.ts';
+import { katanaSlash } from '@/graphics/effects/katanaSlash.ts';
+import type { DrawCommand } from '@/graphics/effects/LineClearEffect.ts';
+import { sampleScene } from '@/graphics/effects/testScenes.ts';
 
 const whiteRuns = (commands: readonly DrawCommand[]): DrawCommand[] =>
   commands.filter(

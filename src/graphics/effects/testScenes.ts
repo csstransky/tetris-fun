@@ -1,6 +1,6 @@
 import { BOARD_COLUMNS, Tetromino, VISIBLE_ROWS } from '@/engine/index.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
-import type { LineClearPower, LineClearScene } from '@/render/effects/LineClearEffect.ts';
+import type { LineClearPower, LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
 
 const PIECE_CYCLE = Object.values(Tetromino);
 

@@ -1,6 +1,6 @@
 import { forEachOpaquePixel } from '@/graphics/Sprite.ts';
 import type { Sprite } from '@/graphics/Sprite.ts';
-import { DITHER_LEVELS, isPixelDrawn } from '@/render/effects/dither.ts';
+import { DITHER_LEVELS, isPixelDrawn } from '@/graphics/effects/dither.ts';
 import { createPixelCanvas, getSpriteImage } from '@/render/spriteAtlas.ts';
 
 const ditheredSprites = new Map<string, HTMLCanvasElement>();

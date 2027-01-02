@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { dissolve } from '@/render/effects/dissolve.ts';
-import { sampleScene } from '@/render/effects/testScenes.ts';
+import { dissolve } from '@/graphics/effects/dissolve.ts';
+import { sampleScene } from '@/graphics/effects/testScenes.ts';
 
 const dustCount = (power: 1 | 4, progress: number): number =>
   dissolve

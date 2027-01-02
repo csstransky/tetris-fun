@@ -1,8 +1,8 @@
 import { HIDDEN_ROWS, getCell } from '@/engine/index.ts';
 import type { Board, LineClear, Tetromino } from '@/engine/index.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
-import { powerForLineCount } from '@/render/effects/impact.ts';
-import type { ClearedRow, LineClearScene } from '@/render/effects/LineClearEffect.ts';
+import { powerForLineCount } from '@/graphics/effects/impact.ts';
+import type { ClearedRow, LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
 
 /** Spreads seeds apart so clears that differ by one line still look unrelated. */
 const SEED_STRIDE = 64;

@@ -1,5 +1,5 @@
-import { DITHER_LEVELS, ditherLevel } from '@/render/effects/dither.ts';
-import type { DrawCommand } from '@/render/effects/LineClearEffect.ts';
+import { DITHER_LEVELS, ditherLevel } from '@/graphics/effects/dither.ts';
+import type { DrawCommand } from '@/graphics/effects/LineClearEffect.ts';
 import { getDitherPattern, getDitheredSpriteImage } from '@/render/ditheredImages.ts';
 
 /**

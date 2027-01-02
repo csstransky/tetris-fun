@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { flameBurst } from '@/render/effects/flameBurst.ts';
-import { sampleScene } from '@/render/effects/testScenes.ts';
+import { flameBurst } from '@/graphics/effects/flameBurst.ts';
+import { sampleScene } from '@/graphics/effects/testScenes.ts';
 
 const flameTops = (power: 1 | 4): number[] =>
   flameBurst

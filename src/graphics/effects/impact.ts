@@ -1,5 +1,5 @@
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
-import type { LineClearPower } from '@/render/effects/LineClearEffect.ts';
+import type { LineClearPower } from '@/graphics/effects/LineClearEffect.ts';
 
 /**
  * End of the impact, as a share of the line-clear pause: the hit-stop. The contact frame holds

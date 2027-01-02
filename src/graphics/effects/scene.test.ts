@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HIDDEN_ROWS, TOTAL_ROWS, Tetromino, createGame } from '@/engine/index.ts';
 import type { Board } from '@/engine/index.ts';
-import { buildLineClearScene } from '@/render/effects/scene.ts';
+import { buildLineClearScene } from '@/graphics/effects/scene.ts';
 
 const boardWithFullBottomRow = (): Board => {
   const board = createGame(1).board.map((row) => [...row]);

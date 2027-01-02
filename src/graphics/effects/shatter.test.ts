@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { shatter } from '@/render/effects/shatter.ts';
-import { sampleScene } from '@/render/effects/testScenes.ts';
+import { shatter } from '@/graphics/effects/shatter.ts';
+import { sampleScene } from '@/graphics/effects/testScenes.ts';
 
 describe('shatter', () => {
   it('breaks every block into four shards', () => {

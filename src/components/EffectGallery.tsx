@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { fade } from '@/render/effects/fade.ts';
-import type { LineClearEffect } from '@/render/effects/LineClearEffect.ts';
-import { LINE_CLEAR_EFFECTS } from '@/render/effects/pool.ts';
+import { fade } from '@/graphics/effects/fade.ts';
+import type { LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
+import { LINE_CLEAR_EFFECTS } from '@/graphics/effects/pool.ts';
 import { NATIVE_SIZE, PixelArtRenderer } from '@/render/PixelArtRenderer.ts';
 import {
   FRAME_MILLISECONDS,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DITHER_LEVELS, ditherLevel, isPixelDrawn } from '@/render/effects/dither.ts';
+import { DITHER_LEVELS, ditherLevel, isPixelDrawn } from '@/graphics/effects/dither.ts';
 
 const pixelsDrawnInTile = (level: number): number => {
   let count = 0;

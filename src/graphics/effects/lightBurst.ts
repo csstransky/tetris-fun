@@ -1,13 +1,13 @@
 import { EFFECT_COLORS } from '@/graphics/palette.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
-import { followThroughProgress, impactProgress } from '@/render/effects/impact.ts';
-import { WELL_WIDTH, keepInsideWell } from '@/render/effects/LineClearEffect.ts';
+import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
+import { WELL_WIDTH, keepInsideWell } from '@/graphics/effects/LineClearEffect.ts';
 import type {
   DrawCommand,
   LineClearEffect,
   LineClearPower,
-} from '@/render/effects/LineClearEffect.ts';
-import { blockCommand, clearedBlocks } from '@/render/effects/parts.ts';
+} from '@/graphics/effects/LineClearEffect.ts';
+import { blockCommand, clearedBlocks } from '@/graphics/effects/parts.ts';
 
 /** The core grows through these sizes, in art pixels, like a light switching on in steps. */
 const CORE_SIZES = [2, 4, 8, 12, BLOCK_SIZE] as const;

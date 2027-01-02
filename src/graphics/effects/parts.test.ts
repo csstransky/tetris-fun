@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { commandBounds } from '@/render/effects/LineClearEffect.ts';
-import { clearedBlocks, steppedLine } from '@/render/effects/parts.ts';
-import type { DrawCommand, PixelRectangle } from '@/render/effects/LineClearEffect.ts';
-import { sampleScene } from '@/render/effects/testScenes.ts';
+import { commandBounds } from '@/graphics/effects/LineClearEffect.ts';
+import { clearedBlocks, steppedLine } from '@/graphics/effects/parts.ts';
+import type { DrawCommand, PixelRectangle } from '@/graphics/effects/LineClearEffect.ts';
+import { sampleScene } from '@/graphics/effects/testScenes.ts';
 
 const boundsOf = (command: DrawCommand | undefined): PixelRectangle | undefined =>
   command === undefined ? undefined : commandBounds(command);

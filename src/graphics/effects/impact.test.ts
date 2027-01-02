@@ -8,7 +8,7 @@ import {
   settleOffset,
   settleProgress,
   shakeOffset,
-} from '@/render/effects/impact.ts';
+} from '@/graphics/effects/impact.ts';
 
 describe('phases', () => {
   it('runs impact, follow-through and settle one after the other', () => {

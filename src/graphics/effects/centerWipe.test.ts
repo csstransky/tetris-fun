@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { centerWipe } from '@/render/effects/centerWipe.ts';
-import { sampleScene } from '@/render/effects/testScenes.ts';
+import { centerWipe } from '@/graphics/effects/centerWipe.ts';
+import { sampleScene } from '@/graphics/effects/testScenes.ts';
 
 const blocksLeft = (progress: number): number[] =>
   centerWipe

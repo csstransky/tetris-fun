@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { orbBurst } from '@/render/effects/orbBurst.ts';
-import { sampleScene } from '@/render/effects/testScenes.ts';
+import { orbBurst } from '@/graphics/effects/orbBurst.ts';
+import { sampleScene } from '@/graphics/effects/testScenes.ts';
 
 const orbCount = (power: 1 | 3 | 4, progress: number): number =>
   orbBurst.commands(sampleScene(power, progress)).length;

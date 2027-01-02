@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { EFFECT_COLORS } from '@/graphics/palette.ts';
-import { lightBurst } from '@/render/effects/lightBurst.ts';
-import { commandBounds } from '@/render/effects/LineClearEffect.ts';
-import { sampleScene } from '@/render/effects/testScenes.ts';
+import { lightBurst } from '@/graphics/effects/lightBurst.ts';
+import { commandBounds } from '@/graphics/effects/LineClearEffect.ts';
+import { sampleScene } from '@/graphics/effects/testScenes.ts';
 
 const whiteHeight = (progress: number): number =>
   Math.max(
