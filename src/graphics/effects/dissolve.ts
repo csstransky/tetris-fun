@@ -1,26 +1,30 @@
-import { BOARD_COLUMNS } from '@/engine/index.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
 import { followThroughProgress, impactProgress } from '@/graphics/effects/impact.ts';
 import { WELL_WIDTH } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
-import { clampToUnit } from '@/graphics/effects/easing.ts';
-import { blockCommand, clearedBlocks, randomFor, scaledCount } from '@/graphics/effects/parts.ts';
+import { blockCommand, clearedBlocks, randomFor } from '@/graphics/effects/parts.ts';
 
-/** Share of the follow-through the front takes to cross a row. */
-const SWEEP_SHARE = 0.45;
-/** Share of the follow-through one speck of dust lives. */
-const DUST_LIFE = 0.4;
-/** Specks each block gives off at power 1. */
-const DUST_PER_BLOCK = 3;
-/** How far dust rises and drifts with the wind over its life, in art pixels. */
-const DUST_RISE = 14;
-const DUST_DRIFT = 10;
+/** Side of one grain of a block, in art pixels: each block breaks into 4 × 4 of them. */
+const GRAIN_SIZE = 4;
+const GRAINS_PER_SIDE = BLOCK_SIZE / GRAIN_SIZE;
+/**
+ * Shares of the follow-through: the front crossing a row, the most a grain lags behind it, and a
+ * grain's flight. Together they fill it exactly, so the last grain vanishes as the effect ends.
+ */
+const SWEEP_SHARE = 0.5;
+const LAG_SHARE = 0.1;
+const FLIGHT_SHARE = 1 - SWEEP_SHARE - LAG_SHARE;
+/** How far the wind carries an average grain at power 1, and how much farther per power. */
+const DRIFT = 36;
+const DRIFT_PER_POWER = 12;
+/** The highest a grain rises over its flight, in art pixels. */
+const RISE = 20;
 
 /**
- * Crumbling into dust: a front sweeps across each row from one side, and each block it reaches
- * comes apart pixel by pixel into specks that drift up on the wind, darkening through the
- * block's own colors until they are gone.
+ * Blown away as dust: the wind wears each row down from its far end, and every block it reaches
+ * breaks into grains of its own colors that stream across the part already cleared, shrinking
+ * until they are gone.
  */
 export const dissolve = defineLineClearEffect({
   id: 'dust',
@@ -60,37 +64,39 @@ export const dissolve = defineLineClearEffect({
       return commands;
     }
 
-    const fromLeft = randomFor(scene, 200) < 0.5;
-    const wind = fromLeft ? 1 : -1;
-    const dustPerBlock = scaledCount(scene, DUST_PER_BLOCK);
+    const wind = randomFor(scene, 200) < 0.5 ? 1 : -1;
+    const drift = DRIFT + DRIFT_PER_POWER * (scene.power - 1);
     for (const block of blocks) {
-      const order = fromLeft ? block.column : BOARD_COLUMNS - 1 - block.column;
-      const reachedAt = (order / (BOARD_COLUMNS - 1)) * SWEEP_SHARE;
-      const crumbled = clampToUnit((followThrough - reachedAt) / (1 - SWEEP_SHARE - DUST_LIFE / 2));
-      if (crumbled < 1) {
-        commands.push(blockCommand(block, block.x, block.y, 1 - crumbled));
-      }
       const ramp = palette.ramps[block.tetromino];
-      for (let speck = 0; speck < dustPerBlock; speck += 1) {
-        const seedIndex = 1000 + (block.index * 16 + speck) * 4;
-        const bornAt = reachedAt + randomFor(scene, seedIndex) * 0.1;
-        const life = (followThrough - bornAt) / DUST_LIFE;
-        if (life <= 0 || life >= 1) {
-          continue;
+      for (let grain = 0; grain < GRAINS_PER_SIDE ** 2; grain += 1) {
+        const seedIndex = 1000 + (block.index * GRAINS_PER_SIDE ** 2 + grain) * 3;
+        const offsetX = (grain % GRAINS_PER_SIDE) * GRAIN_SIZE;
+        const offsetY = Math.floor(grain / GRAINS_PER_SIDE) * GRAIN_SIZE;
+        const x = block.x + offsetX;
+        const y = block.y + offsetY;
+        const distanceFromFarEnd = wind === 1 ? WELL_WIDTH - GRAIN_SIZE - x : x;
+        const looseAt =
+          (distanceFromFarEnd / WELL_WIDTH) * SWEEP_SHARE + randomFor(scene, seedIndex) * LAG_SHARE;
+        const flight = (followThrough - looseAt) / FLIGHT_SHARE;
+        if (flight <= 0) {
+          commands.push({
+            kind: 'sprite',
+            sprite: block.sprite,
+            x,
+            y,
+            source: { x: offsetX, y: offsetY, width: GRAIN_SIZE, height: GRAIN_SIZE },
+          });
+        } else if (flight < 1) {
+          const size = Math.ceil(GRAIN_SIZE * (1 - flight));
+          commands.push({
+            kind: 'rectangle',
+            color: flight < 0.5 ? ramp.light : ramp.base,
+            x: Math.round(x + wind * flight * drift * (0.5 + randomFor(scene, seedIndex + 1))),
+            y: Math.round(y - flight * RISE * randomFor(scene, seedIndex + 2)),
+            width: size,
+            height: size,
+          });
         }
-        const startX = block.x + Math.floor(randomFor(scene, seedIndex + 1) * BLOCK_SIZE);
-        const startY = block.y + Math.floor(randomFor(scene, seedIndex + 2) * BLOCK_SIZE);
-        const color = life < 0.33 ? ramp.light : life < 0.66 ? ramp.base : ramp.shadow;
-        commands.push({
-          kind: 'rectangle',
-          color,
-          x: Math.round(
-            startX + wind * life * DUST_DRIFT * (0.5 + randomFor(scene, seedIndex + 3)),
-          ),
-          y: Math.round(startY - life * DUST_RISE),
-          width: 1,
-          height: 1,
-        });
       }
     }
     return commands;
