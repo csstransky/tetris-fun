@@ -21,7 +21,7 @@ export const FLASH_MILLISECONDS = 30;
 export const POWER_SCALE: Readonly<Record<LineClearPower, number>> = { 1: 1, 2: 1.5, 3: 2, 4: 3 };
 
 /** The widest the board shakes at each power, in art pixels. */
-export const SHAKE_AMPLITUDE: Readonly<Record<LineClearPower, number>> = { 1: 0, 2: 0, 3: 1, 4: 2 };
+export const SHAKE_AMPLITUDE: Readonly<Record<LineClearPower, number>> = { 1: 0, 2: 0, 3: 2, 4: 4 };
 
 /** Changes of direction while the board shakes. */
 const SHAKE_SWINGS = 6;
