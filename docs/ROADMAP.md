@@ -4,7 +4,7 @@ Future requirements, roughly in priority order. Check this list before adding sc
 
 ## Visuals
 
-- **Level themes**: every few levels, an NES-style palette swap of the block ramps and the forest moving through the times of day, with line-clear effects themed per level band instead of the random pool.
+- **Backgrounds matched to themes**: today's backgrounds are four basic seasons that change every two levels, out of step with the nine line-clear themes. Design one background for each theme instead, such as a space station behind Light burst or a desert tomb behind Dust. Both are already looked up from the level number alone, so the work is new art in `src/graphics/backgrounds/` and nine entries in `LEVEL_BACKGROUNDS`.
 - **Lock animation** in the pixel-art style, drawn from sprites in `src/graphics/`.
 - **Juice effects driven by game events** (the engine already emits `WallKick`, `HardDrop`, `PieceLocked`):
   - a subtle 2–3 px, ~80 ms nudge in the kick direction on wall kicks

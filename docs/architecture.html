@@ -480,7 +480,8 @@
                 <p>
                   <code>useGameController</code>, <code>useGameSelector</code>,
                   <code>useInputSources</code>, <code>useHighScore</code>,
-                  <code>useEffectSettings</code>.
+                  <code>useLevelBackground</code>, <code>useEffectSettings</code>,
+                  <code>useParticleSetting</code>.
                 </p>
               </div>
               <div class="layer">
@@ -499,8 +500,9 @@
                   <span class="chip" style="--c: var(--render)">graphics/</span>
                 </div>
                 <p>
-                  Pure data: the palette, every sprite as text pixel maps, and the line-clear
-                  effects as functions returning draw commands. No DOM, no React.
+                  Pure data: the palettes, every sprite as text pixel maps, the backgrounds, the
+                  line-clear effects as functions returning draw commands, and which of them each
+                  level uses. No DOM, no React.
                 </p>
               </div>
               <div class="layer" style="border-color: var(--engine)">
@@ -570,8 +572,8 @@
               <tr>
                 <td data-l="Folder">graphics/</td>
                 <td data-l="Covers">
-                  Every sprite is valid, and every line-clear effect ends on time and stays in the
-                  well
+                  Every sprite is valid, every line-clear effect ends on time and stays in the well,
+                  every palette's pieces are easy to tell apart, and each level gets its own look
                 </td>
               </tr>
               <tr>
@@ -665,7 +667,11 @@
           ],
         ];
         const extend = [
-          ['Level themes', 'New palettes and landscape colors in graphics/', 'None'],
+          [
+            'A background for each theme',
+            'New files in graphics/backgrounds/ and entries in LEVEL_BACKGROUNDS',
+            'None',
+          ],
           [
             'Wall-kick nudge, sound',
             'A listener on onEvents (WallKick, HardDrop, LinesCleared)',
