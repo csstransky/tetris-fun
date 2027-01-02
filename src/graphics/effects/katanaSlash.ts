@@ -4,14 +4,8 @@ import { followThroughProgress, impactProgress } from '@/graphics/effects/impact
 import { WELL_WIDTH, keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
 import type { LineClearEffect, LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
-import {
-  blockCommand,
-  clampToUnit,
-  clearedBlocks,
-  easeOut,
-  randomFor,
-  steppedLine,
-} from '@/graphics/effects/parts.ts';
+import { clampToUnit, easeOut } from '@/graphics/effects/easing.ts';
+import { blockCommand, clearedBlocks, randomFor, steppedLine } from '@/graphics/effects/parts.ts';
 
 /** The slash crosses the well in this long: two frames, a smear rather than a sweep. */
 const SWEEP_MILLISECONDS = 33;

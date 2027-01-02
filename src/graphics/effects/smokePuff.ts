@@ -5,13 +5,8 @@ import { followThroughProgress, impactProgress } from '@/graphics/effects/impact
 import { keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
 import type { LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
-import {
-  blockCommand,
-  clearedBlocks,
-  easeOut,
-  randomFor,
-  scaledCount,
-} from '@/graphics/effects/parts.ts';
+import { easeOut } from '@/graphics/effects/easing.ts';
+import { blockCommand, clearedBlocks, randomFor, scaledCount } from '@/graphics/effects/parts.ts';
 
 /** Share of the follow-through the smoke takes to play its frames. */
 const SMOKE_SHARE = 0.8;

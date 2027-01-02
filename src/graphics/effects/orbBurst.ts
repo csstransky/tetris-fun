@@ -5,7 +5,7 @@ import { followThroughProgress } from '@/graphics/effects/impact.ts';
 import { WELL_WIDTH, isInsideWell, keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
 import type { LineClearEffect, LineClearScene } from '@/graphics/effects/LineClearEffect.ts';
-import { easeOut } from '@/graphics/effects/parts.ts';
+import { easeOut } from '@/graphics/effects/easing.ts';
 
 /** One ring of orbs flying out from the center of the clear. */
 interface Ring {

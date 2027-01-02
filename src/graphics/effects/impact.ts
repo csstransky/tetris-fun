@@ -1,3 +1,4 @@
+import { clampToUnit } from '@/graphics/effects/easing.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
 import type { LineClearPower } from '@/graphics/effects/LineClearEffect.ts';
 
@@ -24,8 +25,6 @@ export const SHAKE_AMPLITUDE: Readonly<Record<LineClearPower, number>> = { 1: 0,
 
 /** Changes of direction while the board shakes. */
 const SHAKE_SWINGS = 6;
-
-const clampToUnit = (value: number): number => Math.min(Math.max(value, 0), 1);
 
 /** @returns The power of a clear of this many lines, from 1 to 4. */
 export const powerForLineCount = (lineCount: number): LineClearPower => {

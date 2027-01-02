@@ -5,13 +5,8 @@ import { followThroughProgress, impactProgress } from '@/graphics/effects/impact
 import { WELL_WIDTH, keepInsideWell } from '@/graphics/effects/DrawCommand.ts';
 import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
 import type { LineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
-import {
-  blockCommand,
-  clampToUnit,
-  clearedBlocks,
-  randomFor,
-  scaledCount,
-} from '@/graphics/effects/parts.ts';
+import { clampToUnit } from '@/graphics/effects/easing.ts';
+import { blockCommand, clearedBlocks, randomFor, scaledCount } from '@/graphics/effects/parts.ts';
 
 /** Share of the follow-through the front takes to cross a row. */
 const SWEEP_SHARE = 0.45;
