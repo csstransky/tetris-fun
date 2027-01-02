@@ -2,11 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { Tetromino } from '@/engine/index.ts';
 import { CLASSIC_ART } from '@/graphics/effects/testScenes.ts';
 import { BLOCK_SIZE } from '@/graphics/sprites/blocks.ts';
-import {
-  LANDSCAPE_HEIGHT,
-  LANDSCAPE_LAYERS,
-  LANDSCAPE_WIDTH,
-} from '@/graphics/sprites/landscape.ts';
 import { BUTTON_FRAME, PANEL_FRAME } from '@/graphics/sprites/scenery.ts';
 import { KEY_CAP, KEY_CAP_SLICES } from '@/graphics/sprites/keys.ts';
 import { TOGGLE_OFF, TOGGLE_ON } from '@/graphics/sprites/icons.ts';
@@ -65,29 +60,5 @@ describe('effect sprites', () => {
 
   it('draws both switch positions at the same size', () => {
     expect(TOGGLE_ON).toMatchObject({ width: TOGGLE_OFF.width, height: TOGGLE_OFF.height });
-  });
-});
-
-describe('landscape', () => {
-  it('repeats each tiling layer a whole number of times across the strip', () => {
-    for (const layer of LANDSCAPE_LAYERS.filter((candidate) => candidate.repeat)) {
-      expect(LANDSCAPE_WIDTH % layer.sprite.width, layer.sprite.name).toBe(0);
-    }
-  });
-
-  it('keeps every layer inside the strip vertically', () => {
-    for (const layer of LANDSCAPE_LAYERS) {
-      expect(layer.row, layer.sprite.name).toBeGreaterThanOrEqual(0);
-      expect(layer.row + layer.sprite.height, layer.sprite.name).toBeLessThanOrEqual(
-        LANDSCAPE_HEIGHT,
-      );
-    }
-  });
-
-  it('ends at the bottom with ground that covers the full width', () => {
-    const ground = LANDSCAPE_LAYERS.at(-1);
-
-    expect(ground?.repeat).toBe(true);
-    expect((ground?.row ?? 0) + (ground?.sprite.height ?? 0)).toBe(LANDSCAPE_HEIGHT);
   });
 });

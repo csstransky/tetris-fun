@@ -27,7 +27,7 @@ body,
 }
 
 /*
- * The forest strip sits on the bottom edge and repeats sideways at 4× on every screen; the sky
+ * The landscape strip sits on the bottom edge and repeats sideways at 4× on every screen; the sky
  * color fills above it on tall screens, and short ones crop sky off the top first.
  */
 body {
@@ -35,7 +35,7 @@ body {
   background-image: var(--sprite-landscape);
   background-repeat: repeat-x;
   background-position: left bottom;
-  background-size: 512px auto;
+  background-size: 1024px auto;
 }
 
 button {

@@ -1,24 +1,21 @@
-import {
-  LANDSCAPE_COLORS,
-  LANDSCAPE_HEIGHT,
-  LANDSCAPE_LAYERS,
-  LANDSCAPE_WIDTH,
-} from '@/graphics/sprites/landscape.ts';
+import { LANDSCAPE_HEIGHT, LANDSCAPE_WIDTH } from '@/graphics/backgrounds/Background.ts';
+import type { Background } from '@/graphics/backgrounds/Background.ts';
 import { createPixelCanvas, getSpriteImage } from '@/render/spriteAtlas.ts';
 
 /**
- * Paints the landscape strip: the flat sky, then each layer back to front. Layers that cross the
- * strip's left or right edge are drawn again on the other side, so the strip tiles seamlessly.
+ * Paints a background's landscape strip: the flat sky, then each layer back to front. Layers that
+ * cross the strip's left or right edge are drawn again on the other side, so the strip tiles
+ * seamlessly.
  *
  * @returns A canvas of `LANDSCAPE_WIDTH` × `LANDSCAPE_HEIGHT` art pixels.
  */
-const paintLandscape = (): HTMLCanvasElement => {
+const paintLandscape = (background: Background): HTMLCanvasElement => {
   const { canvas, context } = createPixelCanvas(LANDSCAPE_WIDTH, LANDSCAPE_HEIGHT);
 
-  context.fillStyle = LANDSCAPE_COLORS.sky;
+  context.fillStyle = background.sky;
   context.fillRect(0, 0, LANDSCAPE_WIDTH, LANDSCAPE_HEIGHT);
 
-  for (const layer of LANDSCAPE_LAYERS) {
+  for (const layer of background.layers) {
     const image = getSpriteImage(layer.sprite);
     const copies = layer.repeat ? Math.ceil(LANDSCAPE_WIDTH / layer.sprite.width) : 1;
     for (let copy = 0; copy < copies; copy += 1) {
@@ -31,10 +28,15 @@ const paintLandscape = (): HTMLCanvasElement => {
   return canvas;
 };
 
-let landscapeDataUrl: string | null = null;
+const landscapeDataUrls = new Map<Background, string>();
 
 /** The landscape strip as a PNG data URL, painted on first use and cached. */
-export const getLandscapeDataUrl = (): string => {
-  landscapeDataUrl ??= paintLandscape().toDataURL('image/png');
-  return landscapeDataUrl;
+export const getLandscapeDataUrl = (background: Background): string => {
+  const cached = landscapeDataUrls.get(background);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const dataUrl = paintLandscape(background).toDataURL('image/png');
+  landscapeDataUrls.set(background, dataUrl);
+  return dataUrl;
 };

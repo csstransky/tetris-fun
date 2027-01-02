@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import type { BlockArt } from '@/graphics/BlockArt.ts';
+import { LANDSCAPE_WIDTH, spritesOf } from '@/graphics/backgrounds/Background.ts';
+import type { Background } from '@/graphics/backgrounds/Background.ts';
+import { LEVEL_BACKGROUNDS } from '@/graphics/levels/levelBackgrounds.ts';
 import { LINE_CLEAR_THEMES } from '@/graphics/levels/lineClearThemes.ts';
 import { UI_COLORS } from '@/graphics/palette.ts';
 import type { ColorRamp } from '@/graphics/palette.ts';
@@ -18,11 +21,6 @@ import {
   ARROW_UP_ICON,
   KEY_CAP,
 } from '@/graphics/sprites/keys.ts';
-import {
-  LANDSCAPE_COLORS,
-  LANDSCAPE_SPRITES,
-  LANDSCAPE_WIDTH,
-} from '@/graphics/sprites/landscape.ts';
 import { BUTTON_FRAME, PANEL_FRAME } from '@/graphics/sprites/scenery.ts';
 import { getLandscapeDataUrl } from '@/render/landscape.ts';
 import { getSpriteDataUrl } from '@/render/spriteAtlas.ts';
@@ -35,6 +33,9 @@ const ZOOM = 4;
 type SpriteGroup = readonly [title: string, sprites: readonly Sprite[]];
 
 const ART_CHOICES = LINE_CLEAR_THEMES.map(({ art }) => [art, art.palette.name] as const);
+const BACKGROUND_CHOICES = [...new Set(LEVEL_BACKGROUNDS)].map(
+  (background) => [background, background.name] as const,
+);
 
 /** The sprites a palette colors. */
 const boardSpriteGroups = (art: BlockArt): readonly SpriteGroup[] => [
@@ -60,7 +61,6 @@ const SCREEN_SPRITE_GROUPS: readonly SpriteGroup[] = [
     [PANEL_FRAME, BUTTON_FRAME, PAUSE_ICON, PLAY_ICON, WRENCH_ICON, TOGGLE_OFF, TOGGLE_ON],
   ],
   ['Keys', [KEY_CAP, ARROW_LEFT_ICON, ARROW_RIGHT_ICON, ARROW_UP_ICON, ARROW_DOWN_ICON]],
-  ['Landscape', LANDSCAPE_SPRITES],
 ];
 
 const RAMP_TONES: readonly (keyof ColorRamp)[] = ['outline', 'shadow', 'base', 'light', 'shine'];
@@ -117,18 +117,27 @@ const SpriteGroups = ({ groups }: { readonly groups: readonly SpriteGroup[] }) =
   ));
 
 /**
- * Every sprite enlarged and labeled with its name, plus the colors, in the palette picked at the
- * top, so art can be reviewed and discussed by name. Development only: open the dev server with
- * `/gallery/sprites/`.
+ * Every sprite enlarged and labeled with its name, plus the colors, in the palette and background
+ * picked at the top, so art can be reviewed and discussed by name. Development only: open the dev
+ * server with `/gallery/sprites/`.
  */
 export const SpriteGallery = () => {
   const [art, setArt] = useState<BlockArt>(LINE_CLEAR_THEMES[0].art);
+  const [background, setBackground] = useState<Background>(LEVEL_BACKGROUNDS[0]);
   const { palette } = art;
 
   return (
     <main className={styles.gallery}>
       <h1 className={styles.title}>Sprites</h1>
-      <Choice label="Palette" options={ART_CHOICES} value={art} onChange={setArt} />
+      <div className={styles.controls}>
+        <Choice label="Palette" options={ART_CHOICES} value={art} onChange={setArt} />
+        <Choice
+          label="Background"
+          options={BACKGROUND_CHOICES}
+          value={background}
+          onChange={setBackground}
+        />
+      </div>
 
       <SpriteGroups groups={boardSpriteGroups(art)} />
       <section>
@@ -148,12 +157,12 @@ export const SpriteGallery = () => {
         <h2 className={styles.heading}>Landscape strip</h2>
         <img
           className={styles.sprite}
-          src={getLandscapeDataUrl()}
+          src={getLandscapeDataUrl(background)}
           width={LANDSCAPE_WIDTH * ZOOM}
           alt="The page background: sky, clouds, mountains, forest and ground"
         />
       </section>
-      <Swatches title="Landscape colors" colors={LANDSCAPE_COLORS} />
+      <SpriteGroups groups={[['Background', spritesOf(background)]]} />
 
       <SpriteGroups groups={SCREEN_SPRITE_GROUPS} />
       <Swatches title="Screen colors" colors={UI_COLORS} />

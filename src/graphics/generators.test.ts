@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { defineCloudLayer, defineMountainRange, definePineTree } from '@/graphics/generators.ts';
+import {
+  defineCloudLayer,
+  defineLeafyTree,
+  defineMountainRange,
+  defineParticleTile,
+  definePineTree,
+} from '@/graphics/generators.ts';
 import { TRANSPARENT_PIXEL } from '@/graphics/Sprite.ts';
 import type { Sprite } from '@/graphics/Sprite.ts';
 
@@ -69,6 +75,66 @@ describe('definePineTree', () => {
   it('comes out the same for the same seed and differently for another', () => {
     expect(definePineTree('again', shape, PINE_COLORS).rows).toEqual(tree.rows);
     expect(definePineTree('other', { ...shape, seed: 2 }, PINE_COLORS).rows).not.toEqual(tree.rows);
+  });
+});
+
+describe('a snowy pine', () => {
+  const shape = { width: 45, height: 98, tiers: 7, trunkHeight: 10, seed: 1 };
+  const snowColors = { ...PINE_COLORS, W: '#ffffff', w: '#eeeeee' };
+  const bare = definePineTree('bare', shape, snowColors);
+  const snowy = definePineTree('snowy', { ...shape, isSnowy: true }, snowColors);
+
+  it('keeps the shape of the bare tree', () => {
+    expect(silhouette(snowy)).toEqual(silhouette(bare));
+  });
+
+  it('carries snow along the outside of its branches, never on the trunk', () => {
+    expect(bare.rows.join('')).not.toMatch(/[Ww]/);
+    expect(
+      snowy.rows.slice(0, -10).filter((row) => /^\.*W.*W\.*$/.test(row)).length,
+    ).toBeGreaterThan(40);
+    expect(snowy.rows.slice(-10).join('')).not.toMatch(/[Ww]/);
+  });
+});
+
+describe('defineLeafyTree', () => {
+  const colors = { ...PINE_COLORS, H: '#666666', R: '#ff0000' };
+  const shape = { width: 56, height: 88, trunkHeight: 24, seed: 3 };
+  const count = (rows: readonly string[], character: string): number =>
+    rows.join('').split(character).length - 1;
+
+  it('is lit from the upper left', () => {
+    const { rows } = defineLeafyTree('tree', shape, colors);
+    const canopy = rows.slice(0, 64);
+    expect(count(canopy.slice(0, 32), 'H')).toBeGreaterThan(count(canopy.slice(32), 'H'));
+  });
+
+  it('stands on a trunk that reaches the ground without a gap under the leaves', () => {
+    const { rows } = defineLeafyTree('tree', shape, colors);
+    for (const row of rows.slice(-34)) {
+      expect(row.charAt(28)).not.toBe(TRANSPARENT_PIXEL);
+    }
+  });
+
+  it('grows berries only when asked, and no trunk at a height of 0', () => {
+    const bush = { width: 30, height: 18, trunkHeight: 0, seed: 1 };
+    const leafOnlyColors = { H: '#000000', G: '#111111', D: '#222222', K: '#333333' };
+    expect(() => defineLeafyTree('bush', bush, leafOnlyColors)).not.toThrow();
+    expect(
+      count(defineLeafyTree('berries', { ...bush, berryShare: 0.2 }, colors).rows, 'R'),
+    ).toBeGreaterThan(5);
+  });
+});
+
+describe('defineParticleTile', () => {
+  it('draws the same whole specks wherever they land, wrapping at the edges', () => {
+    const tile = defineParticleTile(
+      'specks',
+      { size: 32, count: 4, seed: 5, shapes: [['XX', 'XX']] },
+      { X: '#ffffff' },
+    );
+    expect(tile).toMatchObject({ width: 32, height: 32 });
+    expect(tile.rows.join('').replaceAll('.', '')).toHaveLength(16);
   });
 });
 

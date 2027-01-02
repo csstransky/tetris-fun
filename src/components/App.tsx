@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useGameController, useHighScore, useInputSources } from '@/hooks/useGame.ts';
+import { useLevelBackground } from '@/hooks/useLevelLook.ts';
 import styles from '@/components/App.module.css';
 import { ControlsHint } from '@/components/ControlsHint.tsx';
 import { GameCanvas } from '@/components/GameCanvas.tsx';
@@ -16,6 +17,7 @@ import { SettingsModal } from '@/components/SettingsModal.tsx';
  */
 export const App = () => {
   const controller = useGameController();
+  useLevelBackground(controller);
   const highScore = useHighScore(controller);
   const screenRef = useRef<HTMLDivElement>(null);
   const boardCanvasRef = useRef<HTMLCanvasElement>(null);

@@ -15,9 +15,7 @@ import {
   KEY_CAP,
   KEY_CAP_SLICES,
 } from '@/graphics/sprites/keys.ts';
-import { LANDSCAPE_COLORS } from '@/graphics/sprites/landscape.ts';
 import { BUTTON_FRAME, PANEL_FRAME } from '@/graphics/sprites/scenery.ts';
-import { getLandscapeDataUrl } from '@/render/landscape.ts';
 import { getSpriteDataUrl } from '@/render/spriteAtlas.ts';
 
 /** Sprites the stylesheets use, by the custom property suffix they are published under. */
@@ -41,21 +39,19 @@ const toKebabCase = (name: string): string =>
   name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
 /**
- * Publishes the palette and sprites as CSS custom properties on `root`, so stylesheets share one
- * source of color with the canvas: `--color-text-dim` for `UI_COLORS.textDim`, `--sprite-panel`
- * (a `url(...)`) for the panel frame, `--key-cap-slice` for cutting the key cap, plus
- * `--sprite-landscape` and `--color-sky` for the page background. Call once, before the first
- * render.
+ * Publishes the colors and sprites that are the same at every level as CSS custom properties on
+ * `root`, so stylesheets share one source of color with the canvas: `--color-text-dim` for
+ * `UI_COLORS.textDim`, `--sprite-panel` (a `url(...)`) for the panel frame, and `--key-cap-slice`
+ * for cutting the key cap. Call once, before the first render. The page background changes with the
+ * level; see `installBackground`.
  */
 export const installTheme = (root: HTMLElement): void => {
   for (const [name, color] of Object.entries(UI_COLORS)) {
     root.style.setProperty(`--color-${toKebabCase(name)}`, color);
   }
-  root.style.setProperty('--color-sky', LANDSCAPE_COLORS.sky);
   for (const [name, sprite] of Object.entries(CSS_SPRITES)) {
     root.style.setProperty(`--sprite-${name}`, `url("${getSpriteDataUrl(sprite)}")`);
   }
   const { top, right, bottom, left } = KEY_CAP_SLICES;
   root.style.setProperty('--key-cap-slice', `${top} ${right} ${bottom} ${left}`);
-  root.style.setProperty('--sprite-landscape', `url("${getLandscapeDataUrl()}")`);
 };

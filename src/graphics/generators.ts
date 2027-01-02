@@ -69,15 +69,20 @@ export interface PineTreeShape {
   readonly trunkHeight: number;
   /** Varies the jagged edge and needle strokes, so trees of the same shape differ. */
   readonly seed: number;
+  /** Lays snow on the slopes of the branches. */
+  readonly isSnowy?: boolean;
 }
+
+/** What the trunk of any tree is drawn from, in art pixels. */
+type TrunkShape = Pick<PineTreeShape, 'height' | 'trunkHeight' | 'seed'>;
 
 /**
  * Added to a tree's seed so that each detail draws its own noise instead of repeating another's
  * pattern.
  */
-const PINE_SEED_OFFSETS = { edge: 7, bark: 13 } as const;
+const PINE_SEED_OFFSETS = { edge: 7, bark: 13, snow: 19 } as const;
 
-/** The trunk of a pine. */
+/** The trunk of a tree. */
 const TRUNK = {
   /** Thickness at the ground, as a fraction of the tree's height. */
   thickness: 0.1,
@@ -85,7 +90,7 @@ const TRUNK = {
   taper: 0.6,
 } as const;
 
-/** The bark on a pine's trunk, drawn as short vertical strips that are each one tone. */
+/** The bark on a trunk, drawn as short vertical strips that are each one tone. */
 const BARK = {
   /** Rows before a column of bark may change tone. */
   stripHeight: 4,
@@ -127,8 +132,22 @@ const NEEDLES = {
   brightReach: 0.5,
 } as const;
 
+/** The snow on a pine's branches, lying along the sloped top of each tier. */
+const SNOW = {
+  /** Columns of snow in from the canopy's edge: at least this many. */
+  minimumDepth: 2,
+  /** Up to this many more columns, varied row by row. */
+  extraDepth: 5,
+  /** Share of each tier, from its top, that holds snow; the underside of the branches stays bare. */
+  tierShare: 0.7,
+  /** Snow never reaches further in than this share of the way, so thin tops stay dark inside. */
+  widestShare: 0.45,
+  /** Columns of shaded snow along its inner edge. */
+  shadedColumns: 1,
+} as const;
+
 /**
- * One pixel of a pine's trunk, which narrows from the ground up to the branches. The bark is lit
+ * One pixel of a tree's trunk, which narrows from the ground up to the branches. The bark is lit
  * along the left edge and shaded along the right, with broken vertical grooves between.
  *
  * @param offset - Columns right of the trunk's center; negative to the left.
@@ -136,7 +155,7 @@ const NEEDLES = {
  * @returns `L` for lit bark, `T` for plain bark, `S` for shaded bark, or a transparent pixel
  *   outside the trunk.
  */
-const pineTreeTrunkPixelAt = (offset: number, row: number, shape: PineTreeShape): string => {
+const treeTrunkPixelAt = (offset: number, row: number, shape: TrunkShape): string => {
   const footHalfWidth = Math.round((shape.height * TRUNK.thickness) / 2);
   const progress = (row + 1) / shape.trunkHeight;
   const halfWidth = Math.round(footHalfWidth * interpolate(TRUNK.taper, 1, progress));
@@ -170,19 +189,47 @@ const pineTreeCanopyHalfWidthAt = (row: number, shape: PineTreeShape): number =>
 };
 
 /**
+ * @param offset - Columns right of the trunk's center; negative to the left.
+ * @returns `W` for snow, `w` for its shaded edge, or `null` where a pine's canopy has none.
+ */
+const pineTreeSnowPixelAt = (offset: number, row: number, shape: PineTreeShape): string | null => {
+  const tierHeight = (shape.height - shape.trunkHeight) / shape.tiers;
+  const isUnderside = (row % tierHeight) / tierHeight > SNOW.tierShare;
+  if (isUnderside) {
+    return null;
+  }
+  const side = offset < 0 ? 0 : 1;
+  const extraDepth = noise(row * 2 + side, shape.seed + PINE_SEED_OFFSETS.snow) * SNOW.extraDepth;
+  const halfWidth = pineTreeCanopyHalfWidthAt(row, shape);
+  const depth = Math.min(
+    SNOW.minimumDepth + Math.floor(extraDepth),
+    Math.ceil(halfWidth * SNOW.widestShare),
+  );
+  const fromEdge = halfWidth - Math.abs(offset);
+  if (fromEdge >= depth) {
+    return null;
+  }
+  return fromEdge >= depth - SNOW.shadedColumns ? 'w' : 'W';
+};
+
+/**
  * One pixel of a pine's canopy: an edge of mixed needles around a dark body crossed by broken
  * needle strokes.
  *
  * @param offset - Columns right of the trunk's center; negative to the left.
  * @param row - Rows below the tip of the tree.
- * @returns `G` for bright needles, `D` for dark needles, `K` for the body, or a transparent pixel
- *   outside the canopy.
+ * @returns `G` for bright needles, `D` for dark needles, `K` for the body, `W` or `w` for snow, or a
+ *   transparent pixel outside the canopy.
  */
 const pineTreeCanopyPixelAt = (offset: number, row: number, shape: PineTreeShape): string => {
   const distance = Math.abs(offset);
   const halfWidth = pineTreeCanopyHalfWidthAt(row, shape);
   if (distance > halfWidth) {
     return TRANSPARENT_PIXEL;
+  }
+  const snow = shape.isSnowy === true ? pineTreeSnowPixelAt(offset, row, shape) : null;
+  if (snow !== null) {
+    return snow;
   }
   /** Gives the left and right of the same row or stroke different noise. */
   const numberedBySide = (index: number): number => index * 2 + (offset < 0 ? 0 : 1);
@@ -212,7 +259,8 @@ const pineTreeCanopyPixelAt = (offset: number, row: number, shape: PineTreeShape
  * dense at the branch tips, standing on a tapered trunk of grooved bark.
  *
  * @param colors - Must define `K` for the shadowed body, `D` and `G` for dark and bright
- *   needles, and `L`, `T` and `S` for lit, plain and shaded bark.
+ *   needles, and `L`, `T` and `S` for lit, plain and shaded bark. A snowy pine also needs `W` and
+ *   `w` for lit and shaded snow.
  */
 export const definePineTree = (
   name: string,
@@ -224,7 +272,163 @@ export const definePineTree = (
   return generateSprite(name, shape.width, shape.height, colors, (column, row) =>
     row < canopyHeight
       ? pineTreeCanopyPixelAt(column - center, row, shape)
-      : pineTreeTrunkPixelAt(column - center, row - canopyHeight, shape),
+      : treeTrunkPixelAt(column - center, row - canopyHeight, shape),
+  );
+};
+
+/** A round bunch of leaves in a {@link defineLeafyTree}, in fractions of the canopy's size. */
+interface LeafClump {
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+}
+
+/** The bunches of a canopy, back to front: the crown, its shoulders, then the skirt in front. */
+const LEAF_CLUMPS: readonly LeafClump[] = [
+  { x: 0.5, y: 0.26, radius: 0.27 },
+  { x: 0.27, y: 0.42, radius: 0.25 },
+  { x: 0.74, y: 0.4, radius: 0.25 },
+  { x: 0.5, y: 0.5, radius: 0.27 },
+  { x: 0.2, y: 0.68, radius: 0.2 },
+  { x: 0.8, y: 0.66, radius: 0.2 },
+  { x: 0.38, y: 0.76, radius: 0.22 },
+  { x: 0.63, y: 0.75, radius: 0.23 },
+];
+
+/** Share of a canopy's height, from the bottom, where the trunk shows through between bunches. */
+const TRUNK_SHOWS_SHARE = 0.3;
+
+/** The leaves of a canopy. */
+const LEAVES = {
+  /** Size of one leaf, in art pixels. */
+  width: 2,
+  height: 1,
+  /** How far the edge of a bunch wanders, as a fraction of its radius. */
+  raggedness: 0.16,
+  /** How far noise shifts the light on a leaf, where 1 is the whole range from lit to shaded. */
+  flicker: 0.5,
+  /** How lit a leaf must be for each tone, from -1 (lower right) to 1 (upper left). */
+  highlightAbove: 0.62,
+  lightAbove: 0.08,
+  darkAbove: -0.5,
+} as const;
+
+/** The shape of a {@link defineLeafyTree}, in art pixels. */
+export interface LeafyTreeShape {
+  readonly width: number;
+  readonly height: number;
+  /** Height of the bare trunk below the leaves; `0` makes a bush. */
+  readonly trunkHeight: number;
+  /** Varies the leaves, so trees of the same shape differ. */
+  readonly seed: number;
+  /** Share of leaves that are berries. None by default. */
+  readonly berryShare?: number;
+}
+
+/**
+ * One pixel of a round canopy: overlapping bunches of leaves, each lit from the upper left and dark
+ * along its lower right, where it stands out from the bunch behind.
+ *
+ * @returns `H`, `G`, `D` or `K` from the brightest leaves to the darkest, `R` for a berry, or a
+ *   transparent pixel outside the canopy.
+ */
+const leafyCanopyPixelAt = (column: number, row: number, shape: LeafyTreeShape): string => {
+  const canopyHeight = shape.height - shape.trunkHeight;
+  const leaf = Math.floor(column / LEAVES.width) + Math.floor(row / LEAVES.height) * shape.width;
+  const raggedness = (noise(leaf, shape.seed) - 0.5) * 2 * LEAVES.raggedness;
+  const clump = LEAF_CLUMPS.findLast(({ x, y, radius }) => {
+    const across = (column + 0.5) / shape.width - x;
+    const down = (row + 0.5) / canopyHeight - y;
+    return Math.hypot(across, down) < radius * (1 + raggedness);
+  });
+  if (clump === undefined) {
+    return TRANSPARENT_PIXEL;
+  }
+  if (noise(leaf, shape.seed + 2) < (shape.berryShare ?? 0)) {
+    return 'R';
+  }
+  const across = ((column + 0.5) / shape.width - clump.x) / clump.radius;
+  const down = ((row + 0.5) / canopyHeight - clump.y) / clump.radius;
+  const flicker = (noise(leaf, shape.seed + 1) - 0.5) * LEAVES.flicker;
+  const light = -(across + down) / Math.SQRT2 + flicker;
+  if (light > LEAVES.highlightAbove) {
+    return 'H';
+  }
+  if (light > LEAVES.lightAbove) {
+    return 'G';
+  }
+  return light > LEAVES.darkAbove ? 'D' : 'K';
+};
+
+/**
+ * A round, leafy tree in the same style as the pines: overlapping bunches of leaves on a tapered
+ * trunk of grooved bark. Without a trunk it is a bush.
+ *
+ * @param colors - Must define `H`, `G`, `D` and `K` for leaves from bright to dark; `L`, `T` and `S`
+ *   for lit, plain and shaded bark when it has a trunk; and `R` when it has berries.
+ */
+export const defineLeafyTree = (
+  name: string,
+  shape: LeafyTreeShape,
+  colors: SpriteColors,
+): Sprite => {
+  const center = Math.floor(shape.width / 2);
+  const canopyHeight = shape.height - shape.trunkHeight;
+  return generateSprite(name, shape.width, shape.height, colors, (column, row) => {
+    const leaf = row < canopyHeight ? leafyCanopyPixelAt(column, row, shape) : TRANSPARENT_PIXEL;
+    if (leaf !== TRANSPARENT_PIXEL || shape.trunkHeight === 0) {
+      return leaf;
+    }
+    return row < canopyHeight * (1 - TRUNK_SHOWS_SHARE)
+      ? TRANSPARENT_PIXEL
+      : treeTrunkPixelAt(column - center, Math.max(row - canopyHeight, 0), shape);
+  });
+};
+
+/** One kind of speck in a {@link defineParticleTile}, as rows of pixel characters. */
+export type ParticleShape = readonly string[];
+
+/** The layout of a {@link defineParticleTile}, in art pixels. */
+export interface ParticleTileShape {
+  /** Width and height of the tile. */
+  readonly size: number;
+  readonly count: number;
+  readonly seed: number;
+  /** Scattered in turn, so each shape appears equally often. */
+  readonly shapes: readonly ParticleShape[];
+}
+
+/**
+ * Scatters specks such as snowflakes or petals over a tile that repeats in both directions. Each
+ * falls somewhere in its own slice of the tile's height, so they spread out evenly.
+ *
+ * @param colors - Must define every character used in the shapes.
+ */
+export const defineParticleTile = (
+  name: string,
+  { size, count, seed, shapes }: ParticleTileShape,
+  colors: SpriteColors,
+): Sprite => {
+  const pixels = new Map<number, string>();
+  for (let particle = 0; particle < count; particle += 1) {
+    const left = Math.floor(noise(particle * 2, seed) * size);
+    const top = Math.floor(((particle + noise(particle * 2 + 1, seed)) / count) * size);
+    shapes[particle % shapes.length]?.forEach((shapeRow, rowOffset) => {
+      Array.from(shapeRow).forEach((character, columnOffset) => {
+        if (character !== TRANSPARENT_PIXEL) {
+          const column = (left + columnOffset) % size;
+          const row = (top + rowOffset) % size;
+          pixels.set(row * size + column, character);
+        }
+      });
+    });
+  }
+  return generateSprite(
+    name,
+    size,
+    size,
+    colors,
+    (column, row) => pixels.get(row * size + column) ?? TRANSPARENT_PIXEL,
   );
 };
 
