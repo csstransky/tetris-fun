@@ -6,27 +6,8 @@ import {
   resolveEffectSettings,
   saveEffectSettings,
 } from '@/lib/effectSettings.ts';
-import type { KeyValueStorage } from '@/lib/highScoreStorage.ts';
+import { brokenStorage, memoryStorage } from '@/lib/testStorage.ts';
 import { DEFAULT_EFFECT_SETTINGS } from '@/render/Renderer.ts';
-
-const memoryStorage = (initial: Record<string, string> = {}): KeyValueStorage => {
-  const values = new Map(Object.entries(initial));
-  return {
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, value) => {
-      values.set(key, value);
-    },
-  };
-};
-
-const brokenStorage: KeyValueStorage = {
-  getItem: () => {
-    throw new Error('denied');
-  },
-  setItem: () => {
-    throw new Error('full');
-  },
-};
 
 describe('effect settings storage', () => {
   it('saves settings and reads them back', () => {
