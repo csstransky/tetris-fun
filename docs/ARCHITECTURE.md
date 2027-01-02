@@ -73,10 +73,10 @@ The look is NES-era 8-bit art: chunky pixels, dark outlines and a single shine, 
 | 1     | Center wipe       | Classic         | Spring     |
 | 2     | Shatter           | Stained glass   | Spring     |
 | 3     | Katana slash      | Edo             | Summer     |
-| 4     | Smoke puff        | Smoke and bone  | Summer     |
+| 4     | Dust              | Buried treasure | Summer     |
 | 5     | Simple fade       | Pastel sorbet   | Fall       |
 | 6     | Flame burst       | Fire            | Fall       |
-| 7     | Dust              | Buried treasure | Winter     |
+| 7     | Smoke puff        | Smoke and bone  | Winter     |
 | 8     | Orb burst         | 8-bit robot     | Winter     |
 | 9     | Light burst       | Space station   | Spring     |
 
