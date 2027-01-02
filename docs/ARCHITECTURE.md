@@ -96,6 +96,8 @@ Clears are meant to feel heavy, borrowing hit-stop from action games: on contact
 
 Keys follow the Guideline defaults (arrows, Space, Z / X rotate, C / Shift hold) with WASD and Q as alternates. Ctrl is left out of rotation because browsers reserve Ctrl shortcuts (Ctrl+W closes the tab).
 
+Enter and Space also press buttons, so they belong to a button the player reached with Tab (that is how settings opens without a mouse) until the next game key or click. A button that merely kept the focus after a click never swallows a hard drop.
+
 ### Touch
 
 Modeled on the swipe controls of the official Tetris mobile app. Each finger is tracked on its own, so one can drag while another taps.

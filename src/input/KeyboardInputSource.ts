@@ -2,6 +2,7 @@ import { DEFAULT_HANDLING, HorizontalDirection } from '@/engine/index.ts';
 import type { HandlingSettings } from '@/engine/index.ts';
 import { InputIntent } from '@/input/InputSource.ts';
 import type { DetachInput, InputSource, IntentHandler } from '@/input/InputSource.ts';
+import { isInsideInteractiveElement } from '@/input/interactiveElements.ts';
 
 /**
  * Physical key codes (`KeyboardEvent.code`), so WASD stays in place on any keyboard layout.
@@ -137,12 +138,17 @@ export const advanceAutoShift = (
 /** Enough moves to cross the board, used when the auto repeat rate is instant. */
 const SLIDE_TO_WALL_MOVES = 10;
 
+/** Keys that press a focused button, as well as being game controls. */
+const BUTTON_KEYS: ReadonlySet<string> = new Set(['Enter', 'Space']);
+
 const intentForDirection = (direction: HorizontalDirection): InputIntent => {
   return direction === HorizontalDirection.Left ? InputIntent.MoveLeft : InputIntent.MoveRight;
 };
 
 /**
- * Keyboard controls (arrows + WASD). Listens on the whole window so focus doesn't matter.
+ * Keyboard controls (arrows + WASD). Listens on the whole window so focus doesn't matter, with one
+ * exception: Enter and Space press a button the player reached with Tab. Any other game key, or a
+ * click, gives them back to the game, so a button left focused never swallows a hard drop.
  *
  * Ignores the operating system's key repeat and times held left/right keys itself with
  * {@link advanceAutoShift}, so repeat speed is the same on every machine.
@@ -164,6 +170,7 @@ export class KeyboardInputSource implements InputSource {
     let isSoftDropHeld = false;
     let frameHandle: number | null = null;
     let previousTimestamp: number | null = null;
+    let isTabbing = false;
 
     const emitMoves = (moveCount: number): void => {
       const direction = getActiveDirection(autoShift);
@@ -191,12 +198,27 @@ export class KeyboardInputSource implements InputSource {
       }
     };
 
+    const isForButton = (event: KeyboardEvent): boolean =>
+      isTabbing && BUTTON_KEYS.has(event.code) && isInsideInteractiveElement(event.target);
+
+    const stopTabbing = (): void => {
+      isTabbing = false;
+    };
+
     const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.code === 'Tab') {
+        isTabbing = true;
+        return;
+      }
+      if (isForButton(event)) {
+        return;
+      }
       const binding = KEY_BINDINGS[event.code];
       if (binding === undefined || event.ctrlKey || event.metaKey || event.altKey) {
         return;
       }
       event.preventDefault();
+      stopTabbing();
       if (event.repeat) {
         return;
       }
@@ -220,7 +242,7 @@ export class KeyboardInputSource implements InputSource {
 
     const handleKeyUp = (event: KeyboardEvent): void => {
       const binding = KEY_BINDINGS[event.code];
-      if (binding === undefined) {
+      if (binding === undefined || isForButton(event)) {
         return;
       }
       event.preventDefault();
@@ -251,11 +273,13 @@ export class KeyboardInputSource implements InputSource {
     view.addEventListener('keydown', handleKeyDown);
     view.addEventListener('keyup', handleKeyUp);
     view.addEventListener('blur', releaseAll);
+    view.addEventListener('pointerdown', stopTabbing, { capture: true });
 
     return () => {
       view.removeEventListener('keydown', handleKeyDown);
       view.removeEventListener('keyup', handleKeyUp);
       view.removeEventListener('blur', releaseAll);
+      view.removeEventListener('pointerdown', stopTabbing, { capture: true });
       releaseAll();
       if (frameHandle !== null) {
         view.cancelAnimationFrame(frameHandle);
