@@ -12,7 +12,7 @@ import type {
   TouchGesture,
 } from '@/input/TouchInputSource.ts';
 
-/** A tall board like a phone's: 200 × 400 at (100, 50). Centre is (200, 250). */
+/** A tall board like a phone's: 200 × 400 at (100, 50). Center is (200, 250). */
 const area: Area = { left: 100, top: 50, width: 200, height: 400 };
 const COLUMN_WIDTH = 20;
 const board: BoardMeasurement = { bounds: area, columnWidthPixels: COLUMN_WIDTH };
@@ -79,7 +79,7 @@ describe('taps', () => {
     expect(perform(at(250, 300, 0), at(250, 300, TAP_MAXIMUM_DURATION_MILLISECONDS))).toEqual([]);
   });
 
-  it("splits left from right at the board's centre, even far outside the board", () => {
+  it("splits left from right at the board's center, even far outside the board", () => {
     expect(perform(at(199, 300, 0), at(199, 300, 80))).toEqual([
       InputIntent.RotateCounterClockwise,
     ]);
@@ -90,7 +90,7 @@ describe('taps', () => {
 });
 
 describe('dragging sideways', () => {
-  it('moves one column for every column width travelled', () => {
+  it('moves one column for every column width traveled', () => {
     expect(
       perform(at(200, 300, 0), at(230, 302, 100), at(270, 302, 300), at(270, 302, 600)),
     ).toEqual([InputIntent.MoveRight, InputIntent.MoveRight, InputIntent.MoveRight]);
@@ -127,7 +127,7 @@ describe('dragging down', () => {
     expect(gesture.moveTo({ x: 200, y: 105 }, 600)).toEqual([InputIntent.SoftDropEnd]);
   });
 
-  it('ends soft drop when the gesture is cancelled', () => {
+  it('ends soft drop when the gesture is canceled', () => {
     const gesture = landAt(200, 100);
     gesture.moveTo({ x: 200, y: 130 }, 200);
     expect(gesture.cancel()).toEqual([InputIntent.SoftDropEnd]);
@@ -272,7 +272,7 @@ describe('holding still', () => {
     ]);
   });
 
-  it('ends the soft drop when the gesture is cancelled', () => {
+  it('ends the soft drop when the gesture is canceled', () => {
     const gesture = landAt(250, 300);
     gesture.holdStill();
     expect(gesture.cancel()).toEqual([InputIntent.SoftDropEnd]);
@@ -291,5 +291,48 @@ describe('where presses are accepted', () => {
   it('takes the mouse only on the board', () => {
     expect(acceptsPress('mouse', insideBoard, area)).toBe(true);
     expect(acceptsPress('mouse', besideBoard, area)).toBe(false);
+  });
+});
+
+describe('dragging while no piece can move', () => {
+  const land = (canMovePiece: () => boolean): TouchGesture =>
+    createTouchGesture({ x: 200, y: 200 }, 0, board, canMovePiece);
+
+  it('holds sideways moves back and makes them once a piece can move', () => {
+    let canMove = false;
+    const gesture = land(() => canMove);
+    expect(gesture.moveTo({ x: 200 + COLUMN_WIDTH * 3, y: 200 }, 200)).toEqual([]);
+    expect(gesture.catchUp()).toEqual([]);
+    canMove = true;
+    expect(gesture.catchUp()).toEqual([
+      InputIntent.MoveRight,
+      InputIntent.MoveRight,
+      InputIntent.MoveRight,
+    ]);
+    expect(gesture.catchUp()).toEqual([]);
+  });
+
+  it('only counts where the finger ends up, not the way there', () => {
+    let canMove = false;
+    const gesture = land(() => canMove);
+    gesture.moveTo({ x: 200 + COLUMN_WIDTH * 4, y: 200 }, 200);
+    gesture.moveTo({ x: 200 - COLUMN_WIDTH, y: 200 }, 400);
+    canMove = true;
+    expect(gesture.catchUp()).toEqual([InputIntent.MoveLeft]);
+  });
+
+  it('does not mistake the drag for a tap or a still finger', () => {
+    const gesture = land(() => false);
+    gesture.moveTo({ x: 200 + COLUMN_WIDTH, y: 200 }, 100);
+    expect(gesture.holdStill()).toEqual([]);
+    expect(gesture.release({ x: 200 + COLUMN_WIDTH, y: 200 }, 200)).toEqual([]);
+  });
+
+  it('does not let a flick drift the next piece sideways', () => {
+    let canMove = false;
+    const gesture = land(() => canMove);
+    gesture.moveTo({ x: 200 + COLUMN_WIDTH, y: 300 }, 50);
+    canMove = true;
+    expect(gesture.catchUp()).toEqual([]);
   });
 });

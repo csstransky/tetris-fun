@@ -2,7 +2,7 @@ import type { NineSliceSprite } from '@/graphics/Sprite.ts';
 import { getSpriteImage } from '@/render/spriteAtlas.ts';
 
 /**
- * Draws a nine-slice sprite over a rectangle: corners once, edges and centre repeated tile by
+ * Draws a nine-slice sprite over a rectangle: corners once, edges and center repeated tile by
  * tile, never stretched.
  *
  * @param width - In art pixels; a multiple of `sprite.slice`, at least three slices.

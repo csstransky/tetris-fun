@@ -1,8 +1,21 @@
-import { TETROMINO_RAMPS, UI_COLORS } from '@/graphics/palette.ts';
+import { EFFECT_COLORS, TETROMINO_RAMPS, UI_COLORS } from '@/graphics/palette.ts';
 import type { ColorRamp } from '@/graphics/palette.ts';
 import type { Sprite } from '@/graphics/Sprite.ts';
 import { BLOCK_SPRITES, GHOST_SPRITES } from '@/graphics/sprites/blocks.ts';
-import { PAUSE_ICON, PLAY_ICON } from '@/graphics/sprites/icons.ts';
+import {
+  FLAME_FRAMES,
+  GEM_SPRITES,
+  ORB_FRAMES,
+  SMOKE_PUFF_FRAMES,
+  SPARKLE_FRAMES,
+} from '@/graphics/sprites/effects.ts';
+import {
+  PAUSE_ICON,
+  PLAY_ICON,
+  TOGGLE_OFF,
+  TOGGLE_ON,
+  WRENCH_ICON,
+} from '@/graphics/sprites/icons.ts';
 import {
   ARROW_DOWN_ICON,
   ARROW_LEFT_ICON,
@@ -18,7 +31,7 @@ import {
 import { BOARD_FRAME, BUTTON_FRAME, PANEL_FRAME, WELL_TILE } from '@/graphics/sprites/scenery.ts';
 import { getLandscapeDataUrl } from '@/render/landscape.ts';
 import { getSpriteDataUrl } from '@/render/spriteAtlas.ts';
-import styles from '@/components/SpriteGallery.module.css';
+import styles from '@gallery/sprites/SpriteGallery.module.css';
 
 /** Screen pixels per art pixel in the gallery. */
 const ZOOM = 4;
@@ -27,9 +40,22 @@ const SPRITE_GROUPS: readonly (readonly [title: string, sprites: readonly Sprite
   ['Blocks', Object.values(BLOCK_SPRITES)],
   ['Ghosts', Object.values(GHOST_SPRITES)],
   ['Board', [WELL_TILE, BOARD_FRAME]],
-  ['Screen', [PANEL_FRAME, BUTTON_FRAME, PAUSE_ICON, PLAY_ICON]],
+  [
+    'Screen',
+    [PANEL_FRAME, BUTTON_FRAME, PAUSE_ICON, PLAY_ICON, WRENCH_ICON, TOGGLE_OFF, TOGGLE_ON],
+  ],
   ['Keys', [KEY_CAP, ARROW_LEFT_ICON, ARROW_RIGHT_ICON, ARROW_UP_ICON, ARROW_DOWN_ICON]],
   ['Landscape', LANDSCAPE_SPRITES],
+  [
+    'Line-clear effects',
+    [
+      ...SMOKE_PUFF_FRAMES,
+      ...FLAME_FRAMES,
+      ...ORB_FRAMES,
+      ...SPARKLE_FRAMES,
+      ...Object.values(GEM_SPRITES),
+    ],
+  ],
 ];
 
 const RAMP_TONES: readonly (keyof ColorRamp)[] = ['outline', 'shadow', 'base', 'light', 'shine'];
@@ -43,8 +69,8 @@ const Swatch = ({ name, color }: { readonly name: string; readonly color: string
 );
 
 /**
- * Every sprite enlarged and labelled with its name, plus the palette, so art can be reviewed and
- * discussed by name. Development only: open the dev server with `?sprites`.
+ * Every sprite enlarged and labeled with its name, plus the palette, so art can be reviewed and
+ * discussed by name. Development only: open the dev server with `/gallery/sprites/`.
  */
 export const SpriteGallery = () => (
   <main className={styles.gallery}>
@@ -94,7 +120,7 @@ export const SpriteGallery = () => (
     </section>
 
     <section>
-      <h2 className={styles.heading}>Landscape colours</h2>
+      <h2 className={styles.heading}>Landscape colors</h2>
       <ul className={styles.grid}>
         {Object.entries(LANDSCAPE_COLORS).map(([name, color]) => (
           <Swatch key={name} name={name} color={color} />
@@ -103,7 +129,16 @@ export const SpriteGallery = () => (
     </section>
 
     <section>
-      <h2 className={styles.heading}>Screen colours</h2>
+      <h2 className={styles.heading}>Effect colors</h2>
+      <ul className={styles.grid}>
+        {Object.entries(EFFECT_COLORS).map(([name, color]) => (
+          <Swatch key={name} name={name} color={color} />
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2 className={styles.heading}>Screen colors</h2>
       <ul className={styles.grid}>
         {Object.entries(UI_COLORS).map(([name, color]) => (
           <Swatch key={name} name={name} color={color} />

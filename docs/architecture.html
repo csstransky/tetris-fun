@@ -15,7 +15,7 @@
       rel="stylesheet"
     />
     <style>
-      /* Standalone architecture overview. Open this file in a browser. Colours follow the tetromino palette, one per source folder. */
+      /* Standalone architecture overview. Open this file in a browser. Colors follow the tetromino palette, one per source folder. */
       :root {
         color-scheme: light dark;
         --bg: light-dark(#ffffff, #0b0d17);
@@ -301,32 +301,6 @@
         font-weight: 600;
         white-space: nowrap;
       }
-      .bars {
-        display: grid;
-        gap: 10px;
-        margin-top: 8px;
-      }
-      .bar {
-        display: grid;
-        grid-template-columns: 8.5em minmax(0, 1fr) 3em;
-        gap: 12px;
-        align-items: center;
-        font-size: 15px;
-      }
-      .bar .track {
-        height: 22px;
-        border-radius: 4px;
-        background: var(--band);
-      }
-      .bar .fill {
-        height: 100%;
-        border-radius: 4px;
-        background: var(--c);
-      }
-      .bar b {
-        text-align: right;
-        font-variant-numeric: tabular-nums;
-      }
       .note {
         font-size: 14px;
         color: var(--soft);
@@ -371,9 +345,6 @@
         .layer {
           grid-template-columns: minmax(0, 1fr);
         }
-        .bar {
-          grid-template-columns: 6.5em minmax(0, 1fr) 2.5em;
-        }
       }
     </style>
   </head>
@@ -383,10 +354,10 @@
         <h1>Tetris Fun architecture</h1>
         <p class="lead">
           <strong>A pure, deterministic game engine sits at the core.</strong> Thin adapters around
-          it handle time, input, drawing and React. Every block below is coloured by the folder its
+          it handle time, input, drawing and React. Every block below is colored by the folder its
           code lives in.
         </p>
-        <div class="legend" aria-label="Colour key">
+        <div class="legend" aria-label="Color key">
           <span style="color: var(--input)"><i></i>src/input</span>
           <span style="color: var(--runtime)"><i></i>src/runtime</span>
           <span style="color: var(--engine)"><i></i>src/engine</span>
@@ -427,16 +398,17 @@
             <li>
               <span class="chip" style="--c: var(--engine)">engine</span>
               <p>
-                <code>dispatch(Tick)</code> runs <code>reduceGame</code>: gravity, soft drop and
-                lock delay. When nothing changes, the same state object comes back.
+                <code>dispatch(Tick)</code> runs <code>reduceGame</code>: gravity, soft drop, lock
+                delay and the line-clear pause. When nothing changes, the same state object comes
+                back.
               </p>
             </li>
             <li>
               <span class="chip" style="--c: var(--render)">render</span>
               <p>
                 <code>onFrame</code> hands the state to <code>PixelArtRenderer</code>, which draws
-                the board, ghost and falling piece from sprites, or skips the frame if the object is
-                unchanged.
+                the board, ghost and falling piece from sprites, plays the line-clear effects during
+                the line-clear pause, or skips the frame if the object is unchanged.
               </p>
             </li>
             <li>
@@ -464,15 +436,15 @@
               <span class="chip" style="--c: var(--input)">input</span>
               <p>
                 It emits a device-free <code>InputIntent</code> such as <code>moveLeft</code>.
-                <code>TouchInputSource</code> emits the same intents from taps and swipes.
+                <code>TouchInputSource</code> emits the same intents from taps, drags and flicks.
               </p>
             </li>
             <li>
               <span class="chip" style="--c: var(--runtime)">runtime</span>
               <p>
                 <code>handleIntent</code> turns the intent into an engine action: <code>Move</code>,
-                <code>Rotate</code>, <code>SetSoftDrop</code> or <code>HardDrop</code>. On-screen
-                buttons use the same entry point.
+                <code>Rotate</code>, <code>SetSoftDrop</code>, <code>HardDrop</code> or
+                <code>Hold</code>. On-screen buttons use the same entry point.
               </p>
             </li>
             <li>
@@ -498,13 +470,17 @@
                 <div class="chips">
                   <span class="chip" style="--c: var(--react)">components/</span>
                 </div>
-                <p>React screens: HUD, next preview, overlays, controls hint.</p>
+                <p>
+                  React screens: HUD, hold and next previews, overlays, settings window, controls
+                  hint.
+                </p>
               </div>
               <div class="layer" style="border-color: var(--react)">
                 <div class="chips"><span class="chip" style="--c: var(--react)">hooks/</span></div>
                 <p>
                   <code>useGameController</code>, <code>useGameSelector</code>,
-                  <code>useInputSources</code>, <code>useHighScore</code>.
+                  <code>useInputSources</code>, <code>useHighScore</code>,
+                  <code>useEffectSettings</code>.
                 </p>
               </div>
               <div class="layer">
@@ -522,7 +498,10 @@
                 <div class="chips">
                   <span class="chip" style="--c: var(--render)">graphics/</span>
                 </div>
-                <p>Pure data: the palette and every sprite as text pixel maps. No DOM, no React.</p>
+                <p>
+                  Pure data: the palette, every sprite as text pixel maps, and the line-clear
+                  effects as functions returning draw commands. No DOM, no React.
+                </p>
               </div>
               <div class="layer" style="border-color: var(--engine)">
                 <div class="chips">
@@ -534,7 +513,9 @@
               </div>
             </div>
             <p class="down">
-              Imports only point downward. The engine imports nothing outside itself.
+              Imports only point downward. The engine imports nothing outside itself. The dev-only
+              art gallery in <code>gallery/</code> sits beside <code>src/</code> and imports from
+              it, never the reverse.
             </p>
           </div>
           <div class="rules">
@@ -578,10 +559,49 @@
       <div class="wrap two">
         <div>
           <h2>Tested where the logic lives</h2>
-          <div class="bars" id="bars"></div>
+          <table class="stack">
+            <thead>
+              <tr>
+                <th>Folder</th>
+                <th>What the tests cover</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-l="Folder">graphics/</td>
+                <td data-l="Covers">
+                  Every sprite is valid, and every line-clear effect ends on time and stays in the
+                  well
+                </td>
+              </tr>
+              <tr>
+                <td data-l="Folder">engine/</td>
+                <td data-l="Covers">
+                  The rules: board, rotation, scoring, randomizer, lock delay and the line-clear
+                  pause
+                </td>
+              </tr>
+              <tr>
+                <td data-l="Folder">input/</td>
+                <td data-l="Covers">Held-key timing and touch gestures</td>
+              </tr>
+              <tr>
+                <td data-l="Folder">runtime/</td>
+                <td data-l="Covers">The game loop and the store React reads</td>
+              </tr>
+              <tr>
+                <td data-l="Folder">lib/</td>
+                <td data-l="Covers">Saving the high score and settings</td>
+              </tr>
+              <tr>
+                <td data-l="Folder">components/</td>
+                <td data-l="Covers">The controls legend matches the real keys</td>
+              </tr>
+            </tbody>
+          </table>
           <p class="note">
-            Total: 99 unit tests, all passing, in about half a second with no browser. CI runs Lint,
-            Typecheck, Test and Build as four parallel GitHub jobs, each its own status check.
+            300+ unit tests run in a few seconds with no browser. CI runs Lint, Typecheck, Test and
+            Build as four parallel GitHub jobs, each its own status check.
           </p>
         </div>
         <div>
@@ -589,7 +609,7 @@
           <table class="stack">
             <thead>
               <tr>
-                <th>Roadmap item</th>
+                <th>Addition</th>
                 <th>Plugs in at</th>
                 <th>Engine changes</th>
               </tr>
@@ -621,7 +641,7 @@
           [
             'Drawing',
             'Canvas 2D behind a Renderer interface',
-            'About 250 rectangles a frame is trivial for Canvas. A PixiJS sprite renderer can replace it for the pixel-art pass. Phaser would take over the loop and input.',
+            'About 250 sprites a frame take Canvas well under a millisecond, so a PixiJS renderer would add weight without a visible gain. Phaser would take over the loop and input.',
           ],
           [
             'Time and chance',
@@ -645,21 +665,15 @@
           ],
         ];
         const extend = [
-          ['Pixel-art graphics', 'A new class that implements Renderer', 'None'],
+          ['Level themes', 'New palettes and landscape colors in graphics/', 'None'],
           [
-            'Screen shake, sound',
+            'Wall-kick nudge, sound',
             'A listener on onEvents (WallKick, HardDrop, LinesCleared)',
             'None',
           ],
           ['Gamepad', 'A new class that implements InputSource', 'None'],
-          ['Hold piece, T-spins', 'New actions and reducer cases', 'Yes, test-first'],
+          ['T-spins, combos', 'New actions and reducer cases', 'Yes, test-first'],
           ['Online leaderboard', 'TanStack Query in hooks/ plus a small backend', 'None'],
-        ];
-        const tests = [
-          ['src/engine', 67, 'engine'],
-          ['src/input', 15, 'input'],
-          ['src/lib', 9, 'browser'],
-          ['src/runtime', 8, 'runtime'],
         ];
         const escape = (text) =>
           String(text).replace(
@@ -679,14 +693,6 @@
               `<tr><td data-l="Item">${escape(item)}</td><td data-l="Plugs in at">${escape(where)}</td><td data-l="Engine" class="${engine === 'None' ? '' : 'yes'}">${escape(engine)}</td></tr>`,
           )
           .join('');
-        const most = Math.max(...tests.map((t) => t[1]));
-        document.getElementById('bars').innerHTML = tests
-          .map(
-            ([name, count, layer]) =>
-              `<div class="bar"><code>${escape(name)}</code><div class="track"><div class="fill" style="--c:var(--${layer});width:${((count / most) * 100).toFixed(1)}%"></div></div><b>${count}</b></div>`,
-          )
-          .join('');
-
         const svg = document.getElementById('arch');
         const nodes = {
           keyboard: {
@@ -705,7 +711,7 @@
             layer: 'input',
             folder: 'src/input',
             title: 'TouchInputSource',
-            sub: 'tap zones, swipe down',
+            sub: 'drag, flick, tap zones',
           },
           clock: {
             col: 1,
@@ -743,7 +749,7 @@
             layer: 'render',
             folder: 'src/render',
             title: 'PixelArtRenderer',
-            sub: 'sprites, ghost, frame',
+            sub: 'sprites, ghost, line clears',
           },
           react: {
             col: 2,
@@ -752,7 +758,7 @@
             layer: 'react',
             folder: 'src/hooks + components',
             title: 'React HUD',
-            sub: 'score, next, overlays',
+            sub: 'score, previews, settings',
           },
           effects: {
             col: 2,
@@ -761,7 +767,7 @@
             layer: 'browser',
             folder: 'roadmap',
             title: 'Effects and audio',
-            sub: 'shake, sounds',
+            sub: 'kick nudge, sounds',
             dashed: true,
           },
         };
@@ -860,10 +866,10 @@
 
           for (const [key, n] of Object.entries(nodes)) {
             const r = b[key];
-            const colour = `var(--${n.layer})`;
-            out += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="10" style="fill:color-mix(in srgb, ${colour} ${n.main ? 18 : 11}%, var(--bg));stroke:${colour};stroke-width:${n.main ? 2.6 : 1.6}${n.dashed ? ';stroke-dasharray:6 5' : ''}"/>`;
+            const color = `var(--${n.layer})`;
+            out += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="10" style="fill:color-mix(in srgb, ${color} ${n.main ? 18 : 11}%, var(--bg));stroke:${color};stroke-width:${n.main ? 2.6 : 1.6}${n.dashed ? ';stroke-dasharray:6 5' : ''}"/>`;
             const top = n.main ? r.y + 28 : r.y + 21;
-            out += `<text class="nf" x="${r.x + 12}" y="${top}" style="fill:${colour}">${escape(n.folder)}</text>`;
+            out += `<text class="nf" x="${r.x + 12}" y="${top}" style="fill:${color}">${escape(n.folder)}</text>`;
             out += `<text class="nt" x="${r.x + 12}" y="${top + 20}"${n.main ? ' style="font-size:17px"' : ''}>${escape(n.title)}</text>`;
             out += `<text class="ns" x="${r.x + 12}" y="${top + 38}">${escape(n.sub)}</text>`;
             if (n.sub2)

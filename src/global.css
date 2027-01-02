@@ -1,5 +1,5 @@
 /*
- * Colours and sprites arrive as custom properties from src/render/installTheme.ts. Press Start 2P
+ * Colors and sprites arrive as custom properties from src/render/installTheme.ts. Press Start 2P
  * is drawn on an 8-pixel grid, so font sizes stay multiples of 8px to keep its pixels square.
  */
 :root {
@@ -28,7 +28,7 @@ body,
 
 /*
  * The forest strip sits on the bottom edge and repeats sideways at 4× on every screen; the sky
- * colour fills above it on tall screens, and short ones crop sky off the top first.
+ * color fills above it on tall screens, and short ones crop sky off the top first.
  */
 body {
   overscroll-behavior: none;

@@ -86,7 +86,7 @@ describe('createSpawnPiece', () => {
     L: [3, 4, 5],
   };
 
-  it.each(ALL_TETROMINOES)('spawns %s centred, rounding left', (tetromino) => {
+  it.each(ALL_TETROMINOES)('spawns %s centered, rounding left', (tetromino) => {
     const columns = new Set(getPieceCells(createSpawnPiece(tetromino)).map((cell) => cell.column));
     expect([...columns].sort((first, second) => first - second)).toEqual(
       expectedColumns[tetromino],

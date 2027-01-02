@@ -14,7 +14,7 @@ const EMBLEM_SIZE = 10;
 
 /**
  * Each tetromino's emblem, written with its ramp: `K` outline, `S` shadow, `B` base, `L` light and
- * `W` shine. Besides colour, the emblem shape tells pieces apart for colour-blind players.
+ * `W` shine. Besides color, the emblem shape tells pieces apart for color-blind players.
  */
 const EMBLEMS: Readonly<Record<Tetromino, readonly string[]>> = {
   I: [

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  clearCompletedLines,
   collides,
   createEmptyBoard,
+  findCompletedRows,
   getCell,
   mergePiece,
+  removeRows,
 } from '@/engine/board.ts';
 import { BOARD_COLUMNS, TOTAL_ROWS } from '@/engine/constants.ts';
 import { boardFromRows, boardToRows } from '@/engine/testHelpers.ts';
@@ -64,27 +65,34 @@ describe('mergePiece', () => {
   });
 });
 
-describe('clearCompletedLines', () => {
-  it('returns the same board when nothing is complete', () => {
-    const board = boardFromRows(['#########.']);
-    const result = clearCompletedLines(board);
-    expect(result.board).toBe(board);
-    expect(result.clearedRowIndexes).toEqual([]);
+describe('findCompletedRows', () => {
+  it('finds nothing when no row is full', () => {
+    expect(findCompletedRows(boardFromRows(['#########.']))).toEqual([]);
   });
 
-  it.each([1, 2, 3, 4])('clears %i full rows and drops the rows above', (lineCount) => {
+  it('lists full rows top to bottom, skipping the rows between them', () => {
+    const board = boardFromRows(['##########', '#.#.#.#.#.', '##########', '.#.#.#.#.#']);
+    expect(findCompletedRows(board)).toEqual([TOTAL_ROWS - 4, TOTAL_ROWS - 2]);
+  });
+});
+
+describe('removeRows', () => {
+  it('returns the same board when there is nothing to remove', () => {
+    const board = boardFromRows(['#########.']);
+    expect(removeRows(board, [])).toBe(board);
+  });
+
+  it.each([1, 2, 3, 4])('removes %i full rows and drops the rows above', (lineCount) => {
     const fullRows = Array.from({ length: lineCount }, () => '##########');
     const board = boardFromRows(['#.........', ...fullRows]);
-    const result = clearCompletedLines(board);
-    expect(result.clearedRowIndexes).toHaveLength(lineCount);
-    expect(boardToRows(result.board).at(-1)).toBe('T.........');
-    expect(result.board).toHaveLength(TOTAL_ROWS);
+    const result = removeRows(board, findCompletedRows(board));
+    expect(boardToRows(result).at(-1)).toBe('T.........');
+    expect(result).toHaveLength(TOTAL_ROWS);
   });
 
-  it('clears non-adjacent rows and keeps the rows between them', () => {
+  it('removes non-adjacent rows and keeps the rows between them', () => {
     const board = boardFromRows(['##########', '#.#.#.#.#.', '##########', '.#.#.#.#.#']);
-    const result = clearCompletedLines(board);
-    expect(result.clearedRowIndexes).toEqual([TOTAL_ROWS - 4, TOTAL_ROWS - 2]);
-    expect(boardToRows(result.board).slice(-2)).toEqual(['T.T.T.T.T.', '.T.T.T.T.T']);
+    const result = removeRows(board, [TOTAL_ROWS - 4, TOTAL_ROWS - 2]);
+    expect(boardToRows(result).slice(-2)).toEqual(['T.T.T.T.T.', '.T.T.T.T.T']);
   });
 });

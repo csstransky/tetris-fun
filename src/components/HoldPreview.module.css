@@ -12,7 +12,7 @@
   touch-action: manipulation;
 }
 
-/* Centres the piece in whatever height is left under the heading. */
+/* Centers the piece in whatever height is left under the heading. */
 .piece {
   flex: 1;
   display: flex;

@@ -1,0 +1,19 @@
+.screen {
+  display: grid;
+  min-height: 100%;
+  place-items: center;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  text-align: center;
+}
+
+.link {
+  padding: 4px 8px;
+  text-decoration: none;
+  text-transform: capitalize;
+}

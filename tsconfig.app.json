@@ -14,7 +14,7 @@
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
-    "paths": { "@/*": ["./src/*"] },
+    "paths": { "@/*": ["./src/*"], "@gallery/*": ["./gallery/*"] },
 
     /* Type safety (see docs/ARCHITECTURE.md for why each flag is on or off) */
     "strict": true,
@@ -25,5 +25,5 @@
     "noFallthroughCasesInSwitch": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src"]
+  "include": ["src", "gallery"]
 }

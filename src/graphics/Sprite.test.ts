@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   TRANSPARENT_PIXEL,
-  defineBevelledNineSlice,
+  defineBeveledNineSlice,
   defineSprite,
   forEachOpaquePixel,
 } from '@/graphics/Sprite.ts';
@@ -23,9 +23,9 @@ describe('defineSprite', () => {
     );
   });
 
-  it('rejects a character that has no colour', () => {
+  it('rejects a character that has no color', () => {
     expect(() => defineSprite('typo', ['XY'], { X: '#ffffff' })).toThrow(
-      '"typo" row 0 uses "Y", which has no colour',
+      '"typo" row 0 uses "Y", which has no color',
     );
   });
 });
@@ -43,9 +43,9 @@ describe('forEachOpaquePixel', () => {
   });
 });
 
-describe('defineBevelledNineSlice', () => {
+describe('defineBeveledNineSlice', () => {
   const colors = { K: '#000000', L: '#ffffff', S: '#808080', C: '#ff0000' };
-  const frame = defineBevelledNineSlice('frame', { lit: 'KL', shaded: 'KS', center: 'C' }, colors);
+  const frame = defineBeveledNineSlice('frame', { lit: 'KL', shaded: 'KS', center: 'C' }, colors);
 
   it('is three slices wide and high', () => {
     expect(frame).toMatchObject({ slice: 2, width: 6, height: 6 });
@@ -56,7 +56,7 @@ describe('defineBevelledNineSlice', () => {
   });
 
   it('can leave the middle see-through', () => {
-    const hollow = defineBevelledNineSlice(
+    const hollow = defineBeveledNineSlice(
       'hollow',
       { lit: 'K', shaded: 'K', center: TRANSPARENT_PIXEL },
       colors,
@@ -67,7 +67,7 @@ describe('defineBevelledNineSlice', () => {
 
   it('rejects mismatched bands', () => {
     expect(() =>
-      defineBevelledNineSlice('uneven', { lit: 'KL', shaded: 'K', center: 'C' }, colors),
+      defineBeveledNineSlice('uneven', { lit: 'KL', shaded: 'K', center: 'C' }, colors),
     ).toThrow('"uneven" needs as many shaded bands as lit bands');
   });
 });

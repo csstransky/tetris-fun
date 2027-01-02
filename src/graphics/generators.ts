@@ -51,7 +51,7 @@ const UNSIGNED_32_BIT_RANGE = 2 ** 32;
  *
  * @returns A number from 0 (inclusive) to 1 (exclusive).
  */
-const noise = (first: number, second: number): number => {
+export const noise = (first: number, second: number): number => {
   const combined = Math.imul(first, HASH_PRIMES.first) + Math.imul(second, HASH_PRIMES.second);
   const mixed = Math.imul(combined ^ (combined >>> HASH_SHIFTS.beforeMix), HASH_PRIMES.mix);
   const unsignedHash = (mixed ^ (mixed >>> HASH_SHIFTS.afterMix)) >>> 0;
@@ -60,7 +60,7 @@ const noise = (first: number, second: number): number => {
 
 /** The shape of a {@link definePineTree} tree, in art pixels. */
 export interface PineTreeShape {
-  /** Odd, so the trunk sits on a centre column. */
+  /** Odd, so the trunk sits on a center column. */
   readonly width: number;
   readonly height: number;
   /** How many jagged layers of branches the canopy has. */
@@ -308,7 +308,7 @@ export const defineMountainRange = (
 
 /** One slanted bank of cloud in a {@link defineCloudLayer}. */
 export interface CloudBank {
-  /** Centre of the top row, in art pixels. */
+  /** Center of the top row, in art pixels. */
   readonly column: number;
   /** Top row, in art pixels. */
   readonly row: number;
@@ -316,7 +316,7 @@ export interface CloudBank {
   readonly widths: readonly number[];
   /** Columns each row shifts by from the one above; negative leans the bank to the left. */
   readonly lean: number;
-  /** A thin wisp, drawn entirely in the rim colour. */
+  /** A thin wisp, drawn entirely in the rim color. */
   readonly wisp: boolean;
 }
 

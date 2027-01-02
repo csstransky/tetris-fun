@@ -1,15 +1,15 @@
-/* Upright phones: fills its square row in the column beside the board. */
-.pauseButton {
-  grid-area: pause;
+/* Square buttons that show a single icon: pause and settings. */
+.iconButton {
   display: grid;
   place-items: center;
+  min-width: 0;
+  min-height: 0;
   padding: 0;
 }
 
-.pauseIcon,
-.playIcon {
-  width: 32px;
-  height: 32px;
+.icon {
+  width: 16px;
+  height: 16px;
   background-size: 100% 100%;
 }
 
@@ -21,25 +21,31 @@
   background-image: var(--sprite-icon-play);
 }
 
-/* Everywhere else it is a small square tucked under the panel above it. */
+.wrenchIcon {
+  background-image: var(--sprite-icon-wrench);
+}
+
+/* Everywhere but upright phones they are small squares, tucked under the panel above them. */
 @media (min-width: 800px), (orientation: landscape) {
-  .pauseButton {
-    justify-self: start;
-    align-self: start;
+  .iconButton {
     width: 48px;
     height: 48px;
+  }
+
+  .icon {
+    width: 32px;
+    height: 32px;
   }
 }
 
 /* Large panels: wide screens, and screens on their side with room for them (see App.module.css). */
 @media (min-width: 800px), (orientation: landscape) and (min-height: 560px) {
-  .pauseButton {
+  .iconButton {
     width: 64px;
     height: 64px;
   }
 
-  .pauseIcon,
-  .playIcon {
+  .icon {
     width: 16px;
     height: 16px;
   }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   gravityIntervalMilliseconds,
   levelForTotalLines,
+  lineClearDurationMilliseconds,
   scoreForClearedLines,
 } from '@/engine/scoring.ts';
 
@@ -42,5 +43,36 @@ describe('gravityIntervalMilliseconds', () => {
     }
     expect(gravityIntervalMilliseconds(30)).toBe(gravityIntervalMilliseconds(20));
     expect(gravityIntervalMilliseconds(20)).toBeGreaterThan(0);
+  });
+});
+
+describe('lineClearDurationMilliseconds', () => {
+  it.each([
+    [1, 1, 190],
+    [4, 1, 400],
+    [1, 10, 147.25],
+    [4, 10, 310],
+    [1, 17, 114],
+    [4, 17, 240],
+  ])('%i lines at level %i pause for %f ms', (lines, level, expected) => {
+    expect(lineClearDurationMilliseconds(lines, level)).toBeCloseTo(expected);
+  });
+
+  it('grows by the same amount for every extra line', () => {
+    const single = lineClearDurationMilliseconds(1, 5);
+    const step = lineClearDurationMilliseconds(2, 5) - single;
+    expect(step).toBeGreaterThan(0);
+    expect(lineClearDurationMilliseconds(3, 5) - single).toBeCloseTo(step * 2);
+    expect(lineClearDurationMilliseconds(4, 5) - single).toBeCloseTo(step * 3);
+  });
+
+  it('is never longer at a higher level, and stops shrinking at the floor', () => {
+    for (let level = 1; level < 25; level += 1) {
+      expect(lineClearDurationMilliseconds(4, level + 1)).toBeLessThanOrEqual(
+        lineClearDurationMilliseconds(4, level),
+      );
+    }
+    expect(lineClearDurationMilliseconds(4, 30)).toBe(lineClearDurationMilliseconds(4, 17));
+    expect(lineClearDurationMilliseconds(4, 0)).toBe(lineClearDurationMilliseconds(4, 1));
   });
 });

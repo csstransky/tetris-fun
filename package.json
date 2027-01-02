@@ -12,8 +12,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "eslint .",
-    "format": "prettier --write --no-error-on-unmatched-pattern src docs .github \"*.{js,ts,json,md,html}\"",
-    "format:check": "prettier --check --no-error-on-unmatched-pattern src docs .github \"*.{js,ts,json,md,html}\"",
+    "format": "prettier --write --no-error-on-unmatched-pattern src gallery docs .github \"*.{js,ts,json,md,html}\"",
+    "format:check": "prettier --check --no-error-on-unmatched-pattern src gallery docs .github \"*.{js,ts,json,md,html}\"",
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run build"

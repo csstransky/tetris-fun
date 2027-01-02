@@ -1,0 +1,25 @@
+import { BLOCK_SIZE, BLOCK_SPRITES } from '@/graphics/sprites/blocks.ts';
+import { defineLineClearEffect } from '@/graphics/effects/LineClearEffect.ts';
+import { followThroughProgress } from '@/graphics/effects/impact.ts';
+import type { DrawCommand } from '@/graphics/effects/DrawCommand.ts';
+
+/**
+ * The quiet effect: the rows hold still through the impact, then dither away. No movement and
+ * no flashes, for the Simple setting and for players who prefer reduced motion.
+ */
+export const fade = defineLineClearEffect({
+  id: 'fade',
+  name: 'Simple fade',
+  draw: (scene) => {
+    const coverage = 1 - followThroughProgress(scene.progress);
+    return scene.rows.flatMap((row) =>
+      row.cells.map((tetromino, column): DrawCommand => ({
+        kind: 'sprite',
+        sprite: BLOCK_SPRITES[tetromino],
+        x: column * BLOCK_SIZE,
+        y: row.y,
+        coverage,
+      })),
+    );
+  },
+});

@@ -1,6 +1,12 @@
 import { UI_COLORS } from '@/graphics/palette.ts';
 import type { Sprite } from '@/graphics/Sprite.ts';
-import { PAUSE_ICON, PLAY_ICON } from '@/graphics/sprites/icons.ts';
+import {
+  PAUSE_ICON,
+  PLAY_ICON,
+  TOGGLE_OFF,
+  TOGGLE_ON,
+  WRENCH_ICON,
+} from '@/graphics/sprites/icons.ts';
 import {
   ARROW_DOWN_ICON,
   ARROW_LEFT_ICON,
@@ -20,6 +26,9 @@ const CSS_SPRITES: Readonly<Record<string, Sprite>> = {
   button: BUTTON_FRAME,
   'icon-pause': PAUSE_ICON,
   'icon-play': PLAY_ICON,
+  'icon-wrench': WRENCH_ICON,
+  'toggle-on': TOGGLE_ON,
+  'toggle-off': TOGGLE_OFF,
   'key-cap': KEY_CAP,
   'icon-arrow-left': ARROW_LEFT_ICON,
   'icon-arrow-right': ARROW_RIGHT_ICON,
@@ -33,7 +42,7 @@ const toKebabCase = (name: string): string =>
 
 /**
  * Publishes the palette and sprites as CSS custom properties on `root`, so stylesheets share one
- * source of colour with the canvas: `--color-text-dim` for `UI_COLORS.textDim`, `--sprite-panel`
+ * source of color with the canvas: `--color-text-dim` for `UI_COLORS.textDim`, `--sprite-panel`
  * (a `url(...)`) for the panel frame, `--key-cap-slice` for cutting the key cap, plus
  * `--sprite-landscape` and `--color-sky` for the page background. Call once, before the first
  * render.
